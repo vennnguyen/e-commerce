@@ -8,6 +8,7 @@ import {
   sendVerificationEmail,
 } from "@/lib/auth/send-auth-email";
 import { nextCookies } from "better-auth/next-js";
+import { createRedisSecondaryStorage } from "@/lib/auth/redis-storage";
 function getAppUrl(): string {
   const raw =
     process.env.BETTER_AUTH_APP_URL ||
@@ -83,6 +84,9 @@ export const auth = betterAuth({
     }
   }),nextCookies()],
   database: pool,
+  // Redis: lưu session (gồm cả session khách/anonymous) + rate-limit.
+  // Không cấu hình REDIS_URL / REDIS_HOST thì trả về undefined → chỉ dùng Postgres như cũ.
+  secondaryStorage: createRedisSecondaryStorage(),
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -183,6 +187,9 @@ export const auth = betterAuth({
     },
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
+    // Backend NestJS kiểm tra session bằng bảng "session" trong Postgres,
+    // nên vẫn phải ghi session vào DB song song với Redis.
+    storeSessionInDatabase: true,
   },
 
   account: {

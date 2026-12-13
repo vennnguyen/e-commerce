@@ -32,6 +32,16 @@ export const envSchema = z.looseObject({
   //BetterAuth
 
   BETTER_AUTH_SECRET: z.string().min(1),
+
+  //Redis (cache + session) – tất cả đều optional, thiếu thì dùng mặc định
+  REDIS_ENABLED: z.enum(['true', 'false']).optional(),
+  REDIS_URL: z.string().trim().optional(),
+  REDIS_HOST: z.string().trim().optional(),
+  REDIS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  REDIS_PASSWORD: z.string().optional(),
+  REDIS_DB: z.coerce.number().int().min(0).optional(),
+  REDIS_KEY_PREFIX: z.string().optional(),
+  CACHE_DEFAULT_TTL_SECONDS: z.coerce.number().int().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

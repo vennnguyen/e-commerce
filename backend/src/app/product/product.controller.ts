@@ -114,7 +114,7 @@ export class ProductController {
   })
   async getLanding(@Query('limit') limit?: string) {
     const limitNum = Math.min(Math.max(parseInt(limit || '8', 10) || 8, 1), 20);
-    return this.productSearchService.getFeatured(limitNum);
+    return this.productSearchService.getLanding(limitNum);
   }
 
   @Get(':id/pricing')
@@ -142,7 +142,7 @@ export class ProductController {
     schema: { example: ResEx.product.one },
   })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
-    const product = await this.productService.findOne(id);
+    const product = await this.productService.findOneCached(id);
     void this.productService.incrementView(id);
     return product;
   }

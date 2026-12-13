@@ -15,6 +15,8 @@ import {
   apiNotFound,
 } from 'src/shared/helpers/api-i18n';
 import { PinoLogger } from 'nestjs-pino';
+import { CacheService } from 'src/config/redis/cache.service';
+import { CacheKeys, CacheTtl } from 'src/config/redis/cache-keys';
 
 @Injectable()
 export class ProductService {
@@ -25,6 +27,7 @@ export class ProductService {
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
     private readonly logger: PinoLogger,
+    private readonly cache: CacheService,
   ) {
     this.logger.setContext(ProductService.name);
   }
@@ -56,6 +59,7 @@ export class ProductService {
 
     const product = this.productRepository.create(dto);
     const saved = await this.productRepository.save(product);
+    await this.invalidateCache();
 
     return this.findOne(saved.id);
   }
@@ -71,6 +75,23 @@ export class ProductService {
     });
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
     return product;
+  }
+
+  /** Bản có cache, dùng cho API public GET /product/:id */
+  async findOneCached(id: string) {
+    return this.cache.getOrSet(
+      CacheKeys.product.detail(id),
+      CacheTtl.productDetail,
+      () => this.findOne(id),
+    );
+  }
+
+  /**
+   * Xoá toàn bộ cache sản phẩm (detail, featured, landing, search, suggest).
+   * Sản phẩm thay đổi có thể ảnh hưởng tới rất nhiều danh sách nên xoá cả namespace cho chắc.
+   */
+  async invalidateCache() {
+    await this.cache.delByPrefix(CacheKeys.product.namespace);
   }
 
   async incrementView(id: string) {
@@ -123,13 +144,14 @@ export class ProductService {
     }
 
     if (dto.categoryId) {
-      const category = await this.productRepository.findOne({
+      const category = await this.categoryRepository.findOne({
         where: { id: dto.categoryId },
       });
       if (!category) apiBadRequest('Danh mục không tồn tại');
     }
 
     await this.productRepository.update(id, dto);
+    await this.invalidateCache();
     return this.findOne(id);
   }
 
@@ -137,6 +159,7 @@ export class ProductService {
     const product = await this.productRepository.findOne({ where: { id } });
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
     await this.productRepository.softDelete(id);
+    await this.invalidateCache();
     return { success: true };
   }
 }

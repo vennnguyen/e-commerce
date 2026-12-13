@@ -10,6 +10,8 @@ import { Category } from './entities/category.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import { Product } from '../product/entities/product.entity';
+import { CacheService } from 'src/config/redis/cache.service';
+import { CacheKeys, CacheTtl } from 'src/config/redis/cache-keys';
 
 @Injectable()
 export class CategoryService {
@@ -18,7 +20,19 @@ export class CategoryService {
     private readonly categoryRepository: Repository<Category>,
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
+    private readonly cache: CacheService,
   ) {}
+
+  /**
+   * Xoá cache danh mục. Dữ liệu sản phẩm trong cache có kèm tên danh mục
+   * nên khi danh mục đổi thì xoá luôn cache sản phẩm.
+   */
+  private async invalidateCache() {
+    await Promise.all([
+      this.cache.delByPrefix(CacheKeys.category.namespace),
+      this.cache.delByPrefix(CacheKeys.product.namespace),
+    ]);
+  }
   async create(dto: CreateCategoryDto) {
     const slugExists = await this.categoryRepository.findOne({
       where: { slug: dto.slug },
@@ -36,17 +50,29 @@ export class CategoryService {
       }
     }
     const category = this.categoryRepository.create(dto);
-    return this.categoryRepository.save(category);
+    const saved = await this.categoryRepository.save(category);
+    await this.invalidateCache();
+    return saved;
   }
 
   async findAll() {
-    return await this.categoryRepository.find({
-      where: { isActive: true },
-      order: { display_order: 'ASC', createdAt: 'DESC' },
-    });
+    return this.cache.getOrSet(
+      CacheKeys.category.list(),
+      CacheTtl.categoryList,
+      () =>
+        this.categoryRepository.find({
+          where: { isActive: true },
+          order: { display_order: 'ASC', createdAt: 'DESC' },
+        }),
+    );
   }
 
   async findOne(id: string) {
+    const cached = await this.cache.get<Category>(
+      CacheKeys.category.detail(id),
+    );
+    if (cached) return cached;
+
     const category = await this.categoryRepository.findOne({
       where: { id, isActive: true },
       relations: { children: true },
@@ -54,6 +80,11 @@ export class CategoryService {
     if (!category) {
       throw new NotFoundException('Không tìm thấy danh mục với ID đã cho');
     }
+    await this.cache.set(
+      CacheKeys.category.detail(id),
+      category,
+      CacheTtl.categoryDetail,
+    );
     return category;
   }
 
@@ -84,6 +115,7 @@ export class CategoryService {
       }
     }
     await this.categoryRepository.update(id, updateCategoryDto);
+    await this.invalidateCache();
     return this.findOne(id);
   }
 
@@ -107,6 +139,7 @@ export class CategoryService {
       throw new ConflictException('Không thể xóa danh mục có sản phẩm');
     }
     await this.categoryRepository.softDelete(id);
+    await this.invalidateCache();
     return { success: true, message: 'Danh mục đã được xóa thành công' };
   }
 }

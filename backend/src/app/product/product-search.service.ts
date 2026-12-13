@@ -4,6 +4,9 @@ import { PinoLogger } from 'nestjs-pino';
 import { SortBy } from 'src/app/product/dto/search-product.dto';
 import { Product } from 'src/app/product/entities/product.entity';
 import { Repository, SelectQueryBuilder } from 'typeorm';
+import { createHash } from 'node:crypto';
+import { CacheService } from 'src/config/redis/cache.service';
+import { CacheKeys, CacheTtl } from 'src/config/redis/cache-keys';
 
 export interface ProductSearchBody {
   id: string;
@@ -32,12 +35,23 @@ export interface SearchResult {
   totalPages: number;
 }
 
+export interface SearchOptions {
+  page?: number;
+  limit?: number;
+  categoryId?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  isActive?: boolean;
+  sortBy?: SortBy;
+}
+
 @Injectable()
 export class ProductSearchService {
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
     private readonly logger: PinoLogger,
+    private readonly cache: CacheService,
   ) {
     this.logger.setContext(ProductSearchService.name);
   }
@@ -87,7 +101,7 @@ export class ProductSearchService {
               'relevance_score',
             )
             .setParameter('exactQuery', normalizedQuery)
-            .setParameter('startQuery', '${normalizedQuery}%')
+            .setParameter('startQuery', `${normalizedQuery}%`)
             .orderBy('relevance_score', 'ASC')
             .addOrderBy('product.name', 'ASC');
         } else {
@@ -120,15 +134,32 @@ export class ProductSearchService {
 
   async searchProducts(
     query: string | undefined,
-    options: {
-      page?: number;
-      limit?: number;
-      categoryId?: string;
-      minPrice?: number;
-      maxPrice?: number;
-      isActive?: boolean;
-      sortBy?: SortBy;
-    } = {},
+    options: SearchOptions = {},
+  ): Promise<SearchResult> {
+    const normalized = {
+      query: query?.trim().toLowerCase() ?? '',
+      page: options.page ?? 1,
+      limit: options.limit ?? 20,
+      categoryId: options.categoryId ?? null,
+      minPrice: options.minPrice ?? null,
+      maxPrice: options.maxPrice ?? null,
+      isActive: options.isActive ?? true,
+      sortBy: options.sortBy ?? SortBy.RELEVANCE,
+    };
+    const paramsHash = createHash('sha1')
+      .update(JSON.stringify(normalized))
+      .digest('hex');
+
+    return this.cache.getOrSet(
+      CacheKeys.product.search(paramsHash),
+      CacheTtl.productSearch,
+      () => this.searchProductsFromDb(query, options),
+    );
+  }
+
+  private async searchProductsFromDb(
+    query: string | undefined,
+    options: SearchOptions,
   ): Promise<SearchResult> {
     const {
       page = 1,
@@ -202,11 +233,21 @@ export class ProductSearchService {
     query: string,
     size = 5,
   ): Promise<Array<{ name: string; slug: string }>> {
-    try {
-      if (!query || !query.trim()) {
-        return [];
-      }
+    if (!query || !query.trim()) {
+      return [];
+    }
+    return this.cache.getOrSet(
+      CacheKeys.product.suggest(query.trim().toLowerCase(), size),
+      CacheTtl.productSuggest,
+      () => this.suggestFromDb(query, size),
+    );
+  }
 
+  private async suggestFromDb(
+    query: string,
+    size: number,
+  ): Promise<Array<{ name: string; slug: string }>> {
+    try {
       const searchTerm = `${query.trim().toLowerCase()}%`;
 
       const products = await this.productRepository
@@ -235,6 +276,14 @@ export class ProductSearchService {
   }
 
   async getFeatured(limit = 8): Promise<ProductSearchBody[]> {
+    return this.cache.getOrSet(
+      CacheKeys.product.featured(limit),
+      CacheTtl.productList,
+      () => this.getFeaturedFromDb(limit),
+    );
+  }
+
+  private async getFeaturedFromDb(limit: number): Promise<ProductSearchBody[]> {
     const products = await this.productRepository
       .createQueryBuilder('product')
       .leftJoinAndSelect('product.category', 'category')
@@ -249,6 +298,14 @@ export class ProductSearchService {
   }
 
   async getLanding(limit = 8): Promise<ProductSearchBody[]> {
+    return this.cache.getOrSet(
+      CacheKeys.product.landing(limit),
+      CacheTtl.productList,
+      () => this.getLandingFromDb(limit),
+    );
+  }
+
+  private async getLandingFromDb(limit: number): Promise<ProductSearchBody[]> {
     const products = await this.productRepository
       .createQueryBuilder('product')
       .leftJoinAndSelect('product.category', 'category')
