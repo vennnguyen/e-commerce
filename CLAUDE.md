@@ -64,7 +64,7 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every PR. Th
 ## Environment
 
 - The backend loads `.env.dev` then `.env` (`.env.prod` then `.env` when `NODE_ENV=production`). The env is validated with zod in `backend/src/config/env.validation.ts`, and startup fails if a required variable is missing: `CLIENT_URL`, `INTERNAL_API_SECRET`, `BETTER_AUTH_SECRET`, `SMTP_USER/PASS/FROM`, `DB_*`.
-- `backend/.env.example` is out of date. It uses `THROTTLE_*` where the code reads `THROTTLER_*`, it lacks `INTERNAL_API_SECRET`, and it lists placeholders (Elasticsearch, Redis, Supabase, PayOS) for features that are not implemented yet. Treat `env.validation.ts` and `src/config/**` as the source of truth.
+- `backend/.env.example` lists every variable the backend reads, plus a "planned" section for services not wired up yet (Redis, Elasticsearch, Supabase, PayOS). It is committed, so it holds local-dev defaults and empty secrets only. When you add an env var, add it there and to `env.validation.ts`.
 - The migration CLI (`src/config/database/data-source.ts`) reads `.env.dev` directly, not through ConfigModule.
 - The frontend needs the same `DB_*` (it connects to Postgres directly), `BETTER_AUTH_SECRET`, `INTERNAL_API_SECRET` (must match the backend), `NEXT_PUBLIC_API_URL` (the backend origin), and `GOOGLE_CLIENT_ID/SECRET`.
 

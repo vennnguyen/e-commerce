@@ -8,12 +8,15 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from 'src/app/product/entities/product.entity';
 import { Category } from 'src/app/category/entities/category.entity';
-import { Not, Repository } from 'typeorm';
+import { ProductVariantService } from 'src/app/product/product-variant.service';
+import { assertOptionsWithVariants } from 'src/app/product/product-variant.validation';
+import { DataSource, EntityManager, Not, Repository } from 'typeorm';
 import {
   apiBadRequest,
   apiConflict,
   apiNotFound,
 } from 'src/shared/helpers/api-i18n';
+import { resolveVariantUnitPrice } from 'src/shared/utils/product.-price.util';
 import { PinoLogger } from 'nestjs-pino';
 
 @Injectable()
@@ -24,12 +27,18 @@ export class ProductService {
 
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    private readonly dataSource: DataSource,
+    private readonly variantService: ProductVariantService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductService.name);
   }
 
   async create(dto: CreateProductDto) {
+    const { options, variants, attributes, ...fields } = dto;
+    delete fields.hasVariants; // derived from variants
+    assertOptionsWithVariants(options, variants);
+
     const existingSlug = await this.productRepository.findOne({
       where: { slug: dto.slug },
     });
@@ -54,10 +63,35 @@ export class ProductService {
       throw new BadRequestException('Danh mục không tồn tại');
     }
 
-    const product = this.productRepository.create(dto);
-    const saved = await this.productRepository.save(product);
+    const productId = await this.dataSource.transaction(async (manager) => {
+      const hasVariants = (variants?.length ?? 0) > 0;
+      const product = await manager.save(
+        manager.create(Product, { ...fields, hasVariants }),
+      );
 
-    return this.findOne(saved.id);
+      if (options) {
+        await this.variantService.syncOptionsAndVariants(
+          manager,
+          product.id,
+          options,
+          variants,
+        );
+      }
+      if (attributes) {
+        await this.variantService.replaceAttributes(
+          manager,
+          product.id,
+          attributes,
+        );
+      }
+      if (hasVariants) {
+        await this.syncVariantStock(manager, product.id);
+      }
+
+      return product.id;
+    });
+
+    return this.findOne(productId);
   }
 
   findAll() {
@@ -67,10 +101,20 @@ export class ProductService {
   async findOne(id: string) {
     const product = await this.productRepository.findOne({
       where: { id },
-      relations: { category: true },
+      relations: {
+        category: true,
+        options: { values: true },
+        variants: { optionValues: true },
+        attributes: true,
+      },
+      order: {
+        options: { displayOrder: 'ASC', values: { displayOrder: 'ASC' } },
+        variants: { id: 'ASC' },
+        attributes: { displayOrder: 'ASC' },
+      },
     });
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
-    return product;
+    return this.toProductDetail(product);
   }
 
   async incrementView(id: string) {
@@ -88,12 +132,7 @@ export class ProductService {
   async findPricing(id: string) {
     const product = await this.productRepository.findOne({
       where: { id },
-      select: {
-        id: true,
-        price: true,
-        compareAtPrice: true,
-        stockQuantity: true,
-      },
+      relations: { variants: { optionValues: { optionValue: true } } },
     });
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
 
@@ -101,12 +140,24 @@ export class ProductService {
       price: product.price,
       compareAtPrice: product.compareAtPrice,
       stockQuantity: product.stockQuantity,
+      variantPricing: (product.variants ?? [])
+        .filter((variant) => variant.isActive)
+        .map((variant) => ({
+          id: variant.id,
+          price: resolveVariantUnitPrice(product, variant),
+          compareAtPrice: variant.compareAtPrice,
+          stockQuantity: variant.stockQuantity,
+        })),
     };
   }
 
   async update(id: string, dto: UpdateProductDto) {
     const product = await this.productRepository.findOne({ where: { id } });
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
+
+    const { options, variants, attributes, ...fields } = dto;
+    delete fields.hasVariants; // derived from variants
+    assertOptionsWithVariants(options, variants);
 
     if (dto.slug) {
       const dup = await this.productRepository.findOne({
@@ -123,13 +174,38 @@ export class ProductService {
     }
 
     if (dto.categoryId) {
-      const category = await this.productRepository.findOne({
+      const category = await this.categoryRepository.findOne({
         where: { id: dto.categoryId },
       });
       if (!category) apiBadRequest('Danh mục không tồn tại');
     }
 
-    await this.productRepository.update(id, dto);
+    await this.dataSource.transaction(async (manager) => {
+      if (Object.keys(fields).length > 0) {
+        await manager.update(Product, id, fields);
+      }
+
+      let hasVariants = product.hasVariants;
+      if (options) {
+        await this.variantService.syncOptionsAndVariants(
+          manager,
+          id,
+          options,
+          variants,
+        );
+        hasVariants = variants.length > 0;
+        await manager.update(Product, id, { hasVariants });
+      }
+      if (attributes) {
+        await this.variantService.replaceAttributes(manager, id, attributes);
+      }
+      // Recompute even when only product fields changed, so a stockQuantity
+      // sent for a product with variants cannot drift from their sum.
+      if (hasVariants) {
+        await this.syncVariantStock(manager, id);
+      }
+    });
+
     return this.findOne(id);
   }
 
@@ -138,5 +214,63 @@ export class ProductService {
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
     await this.productRepository.softDelete(id);
     return { success: true };
+  }
+
+  /** A product with variants stocks what its active variants stock. */
+  private async syncVariantStock(manager: EntityManager, productId: string) {
+    const stockQuantity = await this.variantService.sumActiveVariantStock(
+      manager,
+      productId,
+    );
+    await manager.update(Product, productId, { stockQuantity });
+  }
+
+  /** Flattens each variant's option values to { option, value, label } in option order. */
+  private toProductDetail(product: Product) {
+    const options = product.options ?? [];
+    const valueIndex = new Map<
+      string,
+      {
+        optionOrder: number;
+        optionId: string;
+        option: string;
+        value: string;
+        label: string;
+      }
+    >();
+    options.forEach((option, optionOrder) => {
+      for (const value of option.values ?? []) {
+        valueIndex.set(value.id, {
+          optionOrder,
+          optionId: option.id,
+          option: option.name,
+          value: value.value,
+          label: value.label,
+        });
+      }
+    });
+
+    return {
+      ...product,
+      variants: (product.variants ?? []).map(
+        ({ optionValues, ...variant }) => ({
+          ...variant,
+          optionValues: (optionValues ?? [])
+            .map((link) => ({
+              optionValueId: link.optionValueId,
+              ...valueIndex.get(link.optionValueId),
+            }))
+            .filter((selection) => selection.option !== undefined)
+            .sort((a, b) => a.optionOrder - b.optionOrder)
+            .map(({ optionValueId, optionId, option, value, label }) => ({
+              optionValueId,
+              optionId,
+              option,
+              value,
+              label,
+            })),
+        }),
+      ),
+    };
   }
 }
