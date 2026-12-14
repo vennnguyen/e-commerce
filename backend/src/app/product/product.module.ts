@@ -11,9 +11,11 @@ import { ProductOptionValue } from './entities/product-option-value.entity';
 import { ProductVariant } from './entities/product-variant.entity';
 import { VariantOptionValue } from './entities/variant-option-value.entity';
 import { ProductAttribute } from './entities/product-attribute.entity';
+import { StorageModule } from '../storage/storage.module';
 
 @Module({
   imports: [
+    StorageModule,
     TypeOrmModule.forFeature([
       Product,
       Category,
