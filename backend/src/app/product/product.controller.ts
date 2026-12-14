@@ -17,6 +17,7 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { ResEx } from 'src/swagger/response-examples';
@@ -50,14 +51,13 @@ export class ProductController {
     return this.productService.create(createProductDto);
   }
 
-  @Get()
-  findAll() {
-    return this.productService.findAll();
-  }
-
+  // There is no `GET /product`: as in the reference spec, catalog listing
+  // (pagination, category incl. subcategories, price, sort) is `GET /product/search`.
   @Get('search')
   @ApiOperation({
-    summary: 'Tìm kiếm sản phầm',
+    summary: 'Tìm kiếm / danh sách sản phẩm (PostgreSQL)',
+    description:
+      'Dùng cho cả trang danh mục: bỏ trống `query` để lấy danh sách. Lọc theo danh mục bao gồm cả danh mục con.',
     operationId: 'product_search',
   })
   @ApiOkResponse({
@@ -98,6 +98,7 @@ export class ProductController {
     description: 'Ví dụ phản hồi',
     schema: { example: ResEx.product.list },
   })
+  @ApiQuery({ name: 'limit', required: false, example: 8 })
   async getFeatured(@Query('limit') limit?: string) {
     const limitNum = Math.min(Math.max(parseInt(limit || '8', 10) || 8, 1), 20);
     return this.productSearchService.getFeatured(limitNum);
@@ -112,9 +113,10 @@ export class ProductController {
     description: 'Ví dụ phản hồi',
     schema: { example: ResEx.product.list },
   })
+  @ApiQuery({ name: 'limit', required: false, example: 8 })
   async getLanding(@Query('limit') limit?: string) {
     const limitNum = Math.min(Math.max(parseInt(limit || '8', 10) || 8, 1), 20);
-    return this.productSearchService.getFeatured(limitNum);
+    return this.productSearchService.getLanding(limitNum);
   }
 
   @Get(':id/pricing')

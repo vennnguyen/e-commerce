@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -64,6 +65,10 @@ export class SearchProductDto {
   @Max(100)
   limit?: number = 20;
 
+  @ApiPropertyOptional({
+    description:
+      'Lọc theo danh mục. Bao gồm cả sản phẩm thuộc danh mục con (subcategory).',
+  })
   @IsOptional()
   @IsUUID()
   categoryId?: string;

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, RequestMethod } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { IncomingMessage } from 'http';
@@ -14,6 +14,8 @@ import { CORRELATION_ID_HEADER } from 'src/core/middlewares/correlation-id.middl
         const isDev = config.get<string>('NODE_ENV') === 'development';
 
         return {
+          // nestjs-pino defaults to the legacy '*' path, which Nest 11 warns about.
+          forRoutes: [{ path: '{*splat}', method: RequestMethod.ALL }],
           pinoHttp: {
             level: isDev ? 'debug' : 'info',
 

@@ -33,7 +33,7 @@ Planned services that are not wired up yet: Redis, Elasticsearch, Supabase (imag
 
 ## Commands
 
-Local infrastructure (Postgres on 5432, Redis on 36379):
+Local infrastructure (Postgres on host port **5433**, chosen so it does not clash with a natively installed Postgres on 5432; Redis on 36379):
 ```bash
 cd backend && docker compose -f docker-compose.dev.yml up -d
 ```
@@ -85,8 +85,8 @@ This is the main thing to understand before changing anything user- or session-r
 - **Validation.** The global `ValidationPipe` uses `whitelist` + `forbidNonWhitelisted` + implicit conversion, so every accepted body or query field needs class-validator decorators on its DTO.
 - **Authorization.** Protect routes with `@RequireRoles(UserRole.ADMIN)` from `src/core/decorators/roles-with-guard.decorator.ts`, which applies `AuthGuard` + `RolesGuard`. Use `@UseGuards(AuthGuard)` alone for "any logged-in user".
 - **Errors.** Every error is shaped by `AllExceptionsFilter` through `src/shared/helpers/api-error-response.ts`. Throw Nest `HttpException`s. User-facing messages are in Vietnamese, and the helpers in `src/shared/helpers/api-i18n.ts` map message keys to Vietnamese text.
-- **Entities.** Entities extend `BaseUuidEntity` (uuidv7 `id` assigned in `@BeforeInsert`, plus `createdAt`/`updatedAt` timestamptz). `SnakeNamingStrategy` maps camelCase properties to snake_case columns. `synchronize` is always false, so every schema change needs a migration. Money columns use `numeric(18,2)` with `decimal-column.transformer.ts`.
-- **Product model.** A product has options, option values, variants and attributes; variants link to option values through `variant_option_value`. Catalog search is `ProductSearchService`, which uses TypeORM query builders (not Elasticsearch).
+- **Entities.** Entities extend `BaseUuidEntity` (uuidv7 `id` assigned in `@BeforeInsert`, plus `createdAt`/`updatedAt` timestamptz). `SnakeNamingStrategy` maps camelCase properties to snake_case columns. `synchronize` is always false, so every schema change needs a migration. `InitialSchema1793000000000` is the baseline that creates the pre-existing tables on an empty database; it skips itself when `user` already exists, so never edit it, only add new migrations after it. Money columns use `numeric(18,2)` with `decimal-column.transformer.ts`.
+- **Product model.** A product has options, option values, variants and attributes; variants link to option values through `variant_option_value`. Catalog search is `ProductSearchService`, which uses TypeORM query builders (not Elasticsearch). As in the reference spec there is no `GET /product`: catalog listing is `GET /product/search` with an empty `query` (its `categoryId` filter includes subcategories), and `/featured` and `/landing` return the same paged `{products, total, page, limit, totalPages}` shape.
 - **Swagger.** Swagger tags and summaries are written in Vietnamese. Response examples live centrally in `src/swagger/response-examples.ts` (`ResEx`), so add new examples there.
 - **Imports.** Imports are absolute from the `src/...` root (for example `import { X } from 'src/shared/...'`).
 - **Cross-cutting.** Logging uses `nestjs-pino` (inject `PinoLogger`). Every route gets a correlation-ID middleware, and a global `ThrottlerGuard` applies to all routes.

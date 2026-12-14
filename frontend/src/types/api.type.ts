@@ -93,11 +93,13 @@ export interface ResetPasswordResponse {
   message?: string;
 }
 
+/** Query for GET /product/search, which also serves catalog listing (leave `query` empty). */
 export interface ProductSearchQuery {
   query?: string;
   page?: number;
   limit?: number;
-  categoryId?: number;
+  /** Includes products of all subcategories. */
+  categoryId?: string;
   minPrice?: number;
   maxPrice?: number;
   isActive?: boolean;
@@ -106,6 +108,7 @@ export interface ProductSearchQuery {
     | "price_asc"
     | "price_desc"
     | "rating_desc"
+    | "popular"
     | "name_asc"
     | "name_desc"
     | "created_desc";
@@ -158,7 +161,7 @@ export interface ProductAttribute {
 }
 
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   shortDescription: string;
@@ -169,7 +172,7 @@ export interface Product {
   sku: string;
   isActive: boolean;
   isFeatured: boolean;
-  categoryId: number;
+  categoryId: string;
   categoryName: string;
   ratingAverage: number;
   reviewCount: number;
@@ -181,11 +184,36 @@ export interface Product {
   options?: ProductOption[];
 }
 
+/** One card in GET /product/search, /featured and /landing. */
+export interface ProductListItem {
+  id: string;
+  name: string;
+  slug: string;
+  shortDescription: string;
+  description: string;
+  price: number;
+  compareAtPrice: number | null;
+  stockQuantity: number;
+  sku: string;
+  isActive: boolean;
+  isFeatured: boolean;
+  hasVariants: boolean;
+  categoryId: string;
+  categoryName: string;
+  ratingAverage: number;
+  reviewCount: number;
+  viewCount: number;
+  /** Primary image, null when the product has none. */
+  imageUrl: string | null;
+}
+
+/** Paged response of GET /product/search, /featured and /landing. */
 export interface ProductResponse {
-  products: Product[];
+  products: ProductListItem[];
   total: number;
   page: number;
   limit: number;
+  totalPages: number;
 }
 
 export interface ProductImage {

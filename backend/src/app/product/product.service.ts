@@ -94,10 +94,6 @@ export class ProductService {
     return this.findOne(productId);
   }
 
-  findAll() {
-    return `This action returns all product`;
-  }
-
   async findOne(id: string) {
     const product = await this.productRepository.findOne({
       where: { id },
