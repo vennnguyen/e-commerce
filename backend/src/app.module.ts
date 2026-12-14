@@ -61,6 +61,7 @@ const envFile =
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(CorrelationIdMiddleware).forRoutes('*');
+    // Nest 11 / path-to-regexp v8 syntax: a bare '*' logs a deprecation warning.
+    consumer.apply(CorrelationIdMiddleware).forRoutes('{*splat}');
   }
 }

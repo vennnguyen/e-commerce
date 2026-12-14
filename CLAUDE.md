@@ -33,7 +33,7 @@ Planned services that are not wired up yet: Redis, Elasticsearch, Supabase (imag
 
 ## Commands
 
-Local infrastructure (Postgres on 5432, Redis on 36379):
+Local infrastructure (Postgres on host port **5433**, chosen so it does not clash with a natively installed Postgres on 5432; Redis on 36379):
 ```bash
 cd backend && docker compose -f docker-compose.dev.yml up -d
 ```
