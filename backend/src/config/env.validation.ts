@@ -32,6 +32,13 @@ export const envSchema = z.looseObject({
   //BetterAuth
 
   BETTER_AUTH_SECRET: z.string().min(1),
+
+  //Supabase Storage (product images). Optional: without it the app still
+  //starts and only the upload endpoints answer 503.
+  SUPABASE_URL: z.url().optional().or(z.literal('')),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_BUCKET_NAME: z.string().optional(),
+  SUPABASE_STORAGE_PUBLIC_URL: z.url().optional().or(z.literal('')),
 });
 
 export type Env = z.infer<typeof envSchema>;

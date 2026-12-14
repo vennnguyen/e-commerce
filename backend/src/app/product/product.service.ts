@@ -18,6 +18,7 @@ import {
 } from 'src/shared/helpers/api-i18n';
 import { resolveVariantUnitPrice } from 'src/shared/utils/product.-price.util';
 import { PinoLogger } from 'nestjs-pino';
+import { StorageService } from 'src/app/storage/storage.service';
 
 @Injectable()
 export class ProductService {
@@ -29,6 +30,7 @@ export class ProductService {
     private readonly categoryRepository: Repository<Category>,
     private readonly dataSource: DataSource,
     private readonly variantService: ProductVariantService,
+    private readonly storage: StorageService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductService.name);
@@ -102,11 +104,13 @@ export class ProductService {
         options: { values: true },
         variants: { optionValues: true },
         attributes: true,
+        images: true,
       },
       order: {
         options: { displayOrder: 'ASC', values: { displayOrder: 'ASC' } },
         variants: { id: 'ASC' },
         attributes: { displayOrder: 'ASC' },
+        images: { displayOrder: 'ASC', id: 'ASC' },
       },
     });
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
@@ -248,6 +252,14 @@ export class ProductService {
 
     return {
       ...product,
+      images: (product.images ?? []).map((image) => ({
+        id: image.id,
+        variantId: image.variantId,
+        imageUrl: this.storage.publicUrl(image.imageKey),
+        altText: image.altText,
+        displayOrder: image.displayOrder,
+        isPrimary: image.isPrimary,
+      })),
       variants: (product.variants ?? []).map(
         ({ optionValues, ...variant }) => ({
           ...variant,

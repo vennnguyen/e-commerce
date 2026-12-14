@@ -20,7 +20,7 @@ The product is an online store for mobile phones. Work proceeds in four phases:
 3. i18n (next-intl on the frontend, nestjs-i18n on the backend), admin panel, landing page and hero section
 4. Elasticsearch/ELK search, monitoring (Axiom logs, Sentry errors), production deployment (Docker, nginx, VPS)
 
-Planned services that are not wired up yet: Redis, Elasticsearch, Supabase (image storage), PayOS, Axiom, Sentry, framer-motion.
+Planned services that are not wired up yet: Redis, Elasticsearch, PayOS, Axiom, Sentry, framer-motion.
 
 **The backend API must match the reference spec.** The spec is published at `https://api-ecommerce.mtikcodepro.com/docs-json` (Swagger UI: `/docs`). Fetch it before adding or changing an endpoint, and match its paths, HTTP methods, DTO names and Swagger tags. Points where the current code differs:
 
@@ -64,7 +64,7 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every PR. Th
 ## Environment
 
 - The backend loads `.env.dev` then `.env` (`.env.prod` then `.env` when `NODE_ENV=production`). The env is validated with zod in `backend/src/config/env.validation.ts`, and startup fails if a required variable is missing: `CLIENT_URL`, `INTERNAL_API_SECRET`, `BETTER_AUTH_SECRET`, `SMTP_USER/PASS/FROM`, `DB_*`.
-- `backend/.env.example` lists every variable the backend reads, plus a "planned" section for services not wired up yet (Redis, Elasticsearch, Supabase, PayOS). It is committed, so it holds local-dev defaults and empty secrets only. When you add an env var, add it there and to `env.validation.ts`.
+- `backend/.env.example` lists every variable the backend reads, plus a "planned" section for services not wired up yet (Redis, Elasticsearch, PayOS). It is committed, so it holds local-dev defaults and empty secrets only. When you add an env var, add it there and to `env.validation.ts`.
 - The migration CLI (`src/config/database/data-source.ts`) reads `.env.dev` directly, not through ConfigModule.
 - The frontend needs the same `DB_*` (it connects to Postgres directly), `BETTER_AUTH_SECRET`, `INTERNAL_API_SECRET` (must match the backend), `NEXT_PUBLIC_API_URL` (the backend origin), and `GOOGLE_CLIENT_ID/SECRET`.
 
@@ -87,6 +87,8 @@ This is the main thing to understand before changing anything user- or session-r
 - **Errors.** Every error is shaped by `AllExceptionsFilter` through `src/shared/helpers/api-error-response.ts`. Throw Nest `HttpException`s. User-facing messages are in Vietnamese, and the helpers in `src/shared/helpers/api-i18n.ts` map message keys to Vietnamese text.
 - **Entities.** Entities extend `BaseUuidEntity` (uuidv7 `id` assigned in `@BeforeInsert`, plus `createdAt`/`updatedAt` timestamptz). `SnakeNamingStrategy` maps camelCase properties to snake_case columns. `synchronize` is always false, so every schema change needs a migration. `InitialSchema1793000000000` is the baseline that creates the pre-existing tables on an empty database; it skips itself when `user` already exists, so never edit it, only add new migrations after it. Money columns use `numeric(18,2)` with `decimal-column.transformer.ts`.
 - **Product model.** A product has options, option values, variants and attributes; variants link to option values through `variant_option_value`. Catalog search is `ProductSearchService`, which uses TypeORM query builders (not Elasticsearch). As in the reference spec there is no `GET /product`: catalog listing is `GET /product/search` with an empty `query` (its `categoryId` filter includes subcategories), and `/featured` and `/landing` return the same paged `{products, total, page, limit, totalPages}` shape.
+- **Images.** `StorageService` (`src/app/storage`) talks to Supabase Storage over its REST API with the secret key (`sb_secret_...` goes on the `apikey` header only; a legacy `service_role` JWT also goes on `Authorization`); the `SUPABASE_*` vars are optional and upload answers 503 without them. Rows store the object key (`product-<id>/<uuidv7>.<ext>`), never a URL: build URLs at response time with `StorageService.publicUrl()`. Uploads are checked by magic bytes (JPEG/PNG/GIF/WebP), not by the client's Content-Type. At most one `is_primary` image per product (partial unique index); deleting the primary promotes the next one.
+- **Booleans in query strings.** Implicit conversion turns `"false"` into `true` before `@Transform` runs, so boolean transforms must read the raw `obj[key]`, not `value` (see `toBoolean` in the product DTOs).
 - **Swagger.** Swagger tags and summaries are written in Vietnamese. Response examples live centrally in `src/swagger/response-examples.ts` (`ResEx`), so add new examples there.
 - **Imports.** Imports are absolute from the `src/...` root (for example `import { X } from 'src/shared/...'`).
 - **Cross-cutting.** Logging uses `nestjs-pino` (inject `PinoLogger`). Every route gets a correlation-ID middleware, and a global `ThrottlerGuard` applies to all routes.

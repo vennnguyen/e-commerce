@@ -216,15 +216,35 @@ export interface ProductResponse {
   totalPages: number;
 }
 
+/**
+ * `imageUrl` is the full public URL; `imageKey` is the storage path the
+ * backend stores (only on /product-image responses, not on product detail).
+ */
 export interface ProductImage {
-  id: number;
-  productId: number;
-  variantId?: number | null;
+  id: string;
+  productId?: string;
+  variantId: string | null;
   imageUrl: string;
-  altText?: string;
+  imageKey?: string;
+  altText: string | null;
   displayOrder: number;
   isPrimary: boolean;
-  createdAt: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UploadedImageFile {
+  originalName: string;
+  filename: string;
+  path: string;
+  publicUrl: string;
+  size: number;
+  mimetype: string;
+}
+
+export interface UploadImagesResponse {
+  files: UploadedImageFile[];
+  message: string;
 }
 
 export interface ProductReview {

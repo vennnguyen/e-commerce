@@ -272,4 +272,34 @@ export const ResEx = {
       ],
     },
   },
+  productImage: {
+    one: {
+      id: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b',
+      productId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      variantId: null,
+      imageUrl:
+        'https://xyz.supabase.co/storage/v1/object/public/products/product-a1b2c3d4-e5f6-7890-abcd-ef1234567890/0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.jpg',
+      imageKey:
+        'product-a1b2c3d4-e5f6-7890-abcd-ef1234567890/0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.jpg',
+      altText: 'Ảnh chính',
+      displayOrder: 0,
+      isPrimary: true,
+      createdAt: '2026-03-20T10:00:00.000Z',
+      updatedAt: '2026-03-20T10:00:00.000Z',
+    },
+    upload: {
+      files: [
+        {
+          originalName: 'a.jpg',
+          filename: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.jpg',
+          path: 'product-a1b2c3d4-e5f6-7890-abcd-ef1234567890/0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.jpg',
+          publicUrl:
+            'https://xyz.supabase.co/storage/v1/object/public/products/product-a1b2c3d4-e5f6-7890-abcd-ef1234567890/0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.jpg',
+          size: 102400,
+          mimetype: 'image/jpeg',
+        },
+      ],
+      message: 'Đã tải lên 1 ảnh',
+    },
+  },
 };

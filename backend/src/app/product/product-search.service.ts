@@ -4,6 +4,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { SortBy } from 'src/app/product/dto/search-product.dto';
 import { Product } from 'src/app/product/entities/product.entity';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
+import { StorageService } from 'src/app/storage/storage.service';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 
 export interface ProductSearchBody {
@@ -53,19 +54,12 @@ function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
-/**
- * Image keys become public URLs once Supabase storage is wired up (roadmap
- * phase 2); until then the stored key is returned unchanged.
- */
-function toImageUrl(imageKey: string | null | undefined): string | null {
-  return imageKey || null;
-}
-
 @Injectable()
 export class ProductSearchService {
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
+    private readonly storage: StorageService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductSearchService.name);
@@ -84,7 +78,7 @@ export class ProductSearchService {
         'product.primaryImage',
         ProductImage,
         'image',
-        'image.product_id = product.id AND image.is_primary = true',
+        'image.productId = product.id AND image.isPrimary = true',
       );
   }
 
@@ -184,7 +178,7 @@ export class ProductSearchService {
       ratingAverage: product.ratingAverage,
       reviewCount: product.reviewCount,
       viewCount: product.viewCount,
-      imageUrl: toImageUrl(product.primaryImage?.image_key),
+      imageUrl: this.storage.publicUrl(product.primaryImage?.imageKey),
     }));
   }
 

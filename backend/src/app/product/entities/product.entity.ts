@@ -2,6 +2,7 @@ import { Category } from 'src/app/category/entities/category.entity';
 import { ProductAttribute } from 'src/app/product/entities/product-attribute.entity';
 import { ProductOption } from 'src/app/product/entities/product-option.entity';
 import { ProductVariant } from 'src/app/product/entities/product-variant.entity';
+import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
 import { BaseUuidEntity } from 'src/config/database/base-uuid.entity';
 import {
   decimalColumn,
@@ -94,4 +95,7 @@ export class Product extends BaseUuidEntity {
 
   @OneToMany(() => ProductAttribute, (attribute) => attribute.product)
   attributes: ProductAttribute[];
+
+  @OneToMany(() => ProductImage, (image) => image.product)
+  images: ProductImage[];
 }
