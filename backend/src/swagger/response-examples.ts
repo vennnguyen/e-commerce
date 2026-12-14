@@ -173,7 +173,13 @@ export const ResEx = {
           stockQuantity: 50,
           isActive: true,
           optionValues: [
-            { option: 'Dung lượng', value: '128gb', label: '128GB' },
+            {
+              optionValueId: 'val11111-1111-1111-1111-111111111111',
+              optionId: 'opt11111-1111-1111-1111-111111111111',
+              option: 'Dung lượng',
+              value: '128gb',
+              label: '128GB',
+            },
           ],
         },
       ],
