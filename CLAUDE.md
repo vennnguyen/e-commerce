@@ -22,10 +22,11 @@ The product is an online store for mobile phones. Work proceeds in four phases:
 
 Planned services that are not wired up yet: Redis, Elasticsearch, PayOS, Axiom, Sentry, framer-motion.
 
-**The backend API must match the reference spec.** The spec is published at `https://api-ecommerce.mtikcodepro.com/docs-json` (Swagger UI: `/docs`). Fetch it before adding or changing an endpoint, and match its paths, HTTP methods, DTO names and Swagger tags. Points where the current code differs:
+**The backend API must match the reference spec.** The spec is published at `https://api-ecommerce.mtikcodepro.com/docs-json` (Swagger UI: `/docs`). Fetch it before adding or changing an endpoint, and match its paths, HTTP methods, operationIds, DTO names and Swagger tags. Points worth knowing:
 
-- Updates use **`PUT /:id`**, not `PATCH`, everywhere except the payments status routes (`PATCH /payments/{id}/complete|refund`) and `PATCH /profile`.
-- The current user's addresses live under `/profile/addresses`, not a top-level `/address` resource. There is no generic `/user` CRUD, only `GET /user/get-user`.
+- The spec shows numeric ids; this codebase uses uuidv7 strings everywhere (validate path ids with `ParseUUIDPipe`). Keep it that way.
+- Updates use **`PUT /:id`**, not `PATCH`, everywhere except the payments status routes (`PATCH /payments/{id}/complete|refund`), `PATCH /profile` and `PATCH /profile/addresses/{id}`.
+- The current user's addresses live under `/profile/addresses` (`ProfileModule` uses `AddressService`; there is no `/address` route). There is no generic `/user` CRUD, only `GET /user/get-user`, where non-admins may only read themselves. Profile and address routes reject guests (anonymous users) with 403.
 - Image upload is multipart (`POST /product-image/upload` and `/upload-and-create`, field `files`, at most 10 files of 5 MB each). Images are stored in Supabase.
 - Search exists twice: `/product/search|suggest` queries Postgres, and `/elk-product/search|suggest` queries Elasticsearch.
 - Merging an anonymous user's cart into their new account is a server-to-server call, `POST /internal/cart/merge`, guarded by `x-internal-secret` like `internal/email`.

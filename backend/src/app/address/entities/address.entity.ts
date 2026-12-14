@@ -9,39 +9,40 @@ import {
   ManyToOne,
 } from 'typeorm';
 
+/** A saved shipping address. At most one live default per user. */
 @Entity()
-@Index('user_default_address', ['user_id'], {
+@Index('user_default_address', ['userId'], {
   unique: true,
   where: '"is_default" = true AND "deleted_at" IS NULL',
 })
 export class Address extends BaseUuidEntity {
   @Index()
   @Column({ type: 'uuid' })
-  user_id: string;
+  userId: string;
 
-  @Column({ type: 'varchar', length: 20 })
-  full_name: string;
+  @Column({ type: 'varchar', length: 100 })
+  fullName: string;
 
   @Column({ type: 'varchar', length: 20 })
   phone: string;
 
-  @Column({ type: 'varchar', length: 225 })
-  address_line1: string;
+  @Column({ type: 'varchar', length: 255 })
+  addressLine1: string;
 
-  @Column({ type: 'varchar', length: 225, nullable: true })
-  address_line2: string | null;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  addressLine2: string | null;
 
-  @Column({ type: 'varchar', length: 20 })
+  @Column({ type: 'varchar', length: 100 })
   ward: string;
 
-  @Column({ type: 'varchar', length: 20 })
+  @Column({ type: 'varchar', length: 100 })
   district: string;
 
-  @Column({ type: 'varchar', length: 20 })
+  @Column({ type: 'varchar', length: 100 })
   city: string;
 
   @Column({ type: 'varchar', length: 20, nullable: true })
-  postal_code: string;
+  postalCode: string | null;
 
   @Column({ default: false })
   isDefault: boolean;
@@ -49,7 +50,6 @@ export class Address extends BaseUuidEntity {
   @DeleteDateColumn({ type: 'timestamptz', nullable: true })
   deletedAt: Date | null;
 
-  //relations
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User;
