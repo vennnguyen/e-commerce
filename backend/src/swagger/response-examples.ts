@@ -302,4 +302,40 @@ export const ResEx = {
       message: 'Đã tải lên 1 ảnh',
     },
   },
+  cart: {
+    view: {
+      id: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4b01',
+      items: [
+        {
+          id: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4b02',
+          productId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          variantId: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+          quantity: 2,
+          name: 'iPhone 15 Pro',
+          slug: 'iphone-15-pro',
+          sku: 'IP15P-256-BLK',
+          variantName: '256GB / Đen',
+          options: [
+            { name: 'Dung lượng', value: '256GB' },
+            { name: 'Màu sắc', value: 'Đen' },
+          ],
+          imageUrl:
+            'https://xyz.supabase.co/storage/v1/object/public/products/product-a1b2c3d4-e5f6-7890-abcd-ef1234567890/0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.jpg',
+          unitPrice: 29990000,
+          compareAtPrice: 32990000,
+          lineTotal: 59980000,
+          stockQuantity: 15,
+          status: 'available',
+        },
+      ],
+      totalItems: 1,
+      totalQuantity: 2,
+      subtotal: 59980000,
+      hasUnavailableItems: false,
+    },
+    merge: {
+      mergedItems: 2,
+      cartId: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4b01',
+    },
+  },
 };
