@@ -8,6 +8,7 @@ import {
   sendVerificationEmail,
 } from "@/lib/auth/send-auth-email";
 import { nextCookies } from "better-auth/next-js";
+import { USER_ROLE } from "@/lib/auth/roles";
 function getAppUrl(): string {
   const raw =
     process.env.BETTER_AUTH_APP_URL ||
@@ -141,7 +142,7 @@ export const auth = betterAuth({
       role: {
         type: "string",
         required: false,
-        defaultValue: "customer",
+        defaultValue: USER_ROLE.CUSTOMER,
         input: false,
 
       }
@@ -156,7 +157,7 @@ export const auth = betterAuth({
             return {
               data: {
                 ...user,
-                role: "unregistered",
+                role: USER_ROLE.UNREGISTER,
               }
             }
           }
@@ -164,8 +165,11 @@ export const auth = betterAuth({
       },
       update: {
         after : async (user) => {
-          if(!user.isAnonymous && user.role === "unregistered"){
-            await pool.query(`UPDATE "users" SET role = 'customer' WHERE id = $1`, [user.id]);
+          if(!user.isAnonymous && user.role === USER_ROLE.UNREGISTER){
+            await pool.query(`UPDATE "user" SET role = $1 WHERE id = $2`, [
+              USER_ROLE.CUSTOMER,
+              user.id,
+            ]);
           }
         }
       }

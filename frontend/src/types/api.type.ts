@@ -149,7 +149,7 @@ export interface ProductHighlight {
 }
 
 export interface ProductAttribute {
-  id: number;
+  id: string;
   key: string;
   value: string;
   group?: string | null;
@@ -227,7 +227,7 @@ export interface ProductPricing {
   compareAtPrice: number | null;
   stockQuantity: number;
   variantPricing: Array<{
-    id: number;
+    id: string;
     price: number;
     compareAtPrice: number | null;
     stockQuantity: number;
@@ -235,30 +235,37 @@ export interface ProductPricing {
 }
 
 export interface ProductOptionValue {
-  id: number;
+  id: string;
   value: string;
   label: string;
   priceModifier?: number;
   displayOrder?: number;
   metadata?: Record<string, unknown> | null;
-  optionId?: number;
+  optionId?: string;
 }
 
 export interface ProductOption {
-  id: number;
+  id: string;
   name: string;
   type?: string;
   displayOrder?: number;
   values?: ProductOptionValue[];
 }
 
+/** One option value picked by a variant, as flattened by GET /product/:id (in option order). */
 export interface ProductVariantOptionSelection {
+  optionValueId: string;
+  optionId: string;
+  /** Option name, e.g. "Màu sắc". */
   option: string;
+  /** Option value code, e.g. "black". */
   value: string;
+  /** Display label, e.g. "Đen". */
+  label: string;
 }
 
 export interface ProductVariant {
-  id: number;
+  id: string;
   sku: string;
   slug?: string;
   barcode?: string;
@@ -269,20 +276,7 @@ export interface ProductVariant {
   weight?: number | null;
   imageUrl?: string | null;
   isActive: boolean;
-  optionValues?: Array<{
-    optionValue?: {
-      id?: number;
-      optionId?: number;
-      value?: string;
-      label?: string;
-      priceModifier?: number;
-      metadata?: Record<string, unknown> | null;
-      option?: {
-        id?: number;
-        name?: string;
-      };
-    };
-  }>;
+  optionValues?: ProductVariantOptionSelection[];
 }
 
 export interface Category {
