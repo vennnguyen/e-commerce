@@ -1,0 +1,99 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Repository layout
+
+Two independent pnpm projects (no root workspace). Run every command from inside the relevant folder.
+
+- `backend/`: NestJS 11 + TypeORM + PostgreSQL REST API (port 8080)
+- `frontend/`: Next.js 16 (App Router, React 19, React Compiler) + better-auth + next-intl + TanStack Query + shadcn/ui (port 3000)
+
+`frontend/CLAUDE.md` / `frontend/AGENTS.md` apply to frontend work: Next.js 16 has breaking changes, so read the docs in `frontend/node_modules/next/dist/docs/` before writing Next.js code.
+
+## Roadmap and reference API
+
+The product is an online store for mobile phones. Work proceeds in four phases:
+
+1. Environment, backend/frontend/database bootstrap, better-auth, CI/CD with GitHub Actions
+2. Catalog (category, product variants, inventory, pricing), cart, PayOS payment, user account management
+3. i18n (next-intl on the frontend, nestjs-i18n on the backend), admin panel, landing page and hero section
+4. Elasticsearch/ELK search, monitoring (Axiom logs, Sentry errors), production deployment (Docker, nginx, VPS)
+
+Planned services that are not wired up yet: Redis, Elasticsearch, Supabase (image storage), PayOS, Axiom, Sentry, framer-motion.
+
+**The backend API must match the reference spec.** The spec is published at `https://api-ecommerce.mtikcodepro.com/docs-json` (Swagger UI: `/docs`). Fetch it before adding or changing an endpoint, and match its paths, HTTP methods, DTO names and Swagger tags. Points where the current code differs:
+
+- Updates use **`PUT /:id`**, not `PATCH`, everywhere except the payments status routes (`PATCH /payments/{id}/complete|refund`) and `PATCH /profile`.
+- The current user's addresses live under `/profile/addresses`, not a top-level `/address` resource. There is no generic `/user` CRUD, only `GET /user/get-user`.
+- Image upload is multipart (`POST /product-image/upload` and `/upload-and-create`, field `files`, at most 10 files of 5 MB each). Images are stored in Supabase.
+- Search exists twice: `/product/search|suggest` queries Postgres, and `/elk-product/search|suggest` queries Elasticsearch.
+- Merging an anonymous user's cart into their new account is a server-to-server call, `POST /internal/cart/merge`, guarded by `x-internal-secret` like `internal/email`.
+- Content translations are separate tables managed under `/i18n/...` (per category, product, option, option value and attribute). Catalog GET endpoints take a `locale` query param.
+
+## Commands
+
+Local infrastructure (Postgres on 5432, Redis on 36379):
+```bash
+cd backend && docker compose -f docker-compose.dev.yml up -d
+```
+
+Backend (`cd backend`):
+```bash
+pnpm start:dev                 # watch mode; Swagger at http://localhost:8080/docs
+pnpm build
+pnpm lint                      # eslint --fix
+pnpm test                      # jest, specs are src/**/*.spec.ts
+pnpm test -- src/app/category/category.controller.spec.ts   # single file
+pnpm test -- -t "should be defined"                         # single test by name
+pnpm migration:generate src/migrations/<Name>   # diff entities -> new migration
+pnpm migration:run | migration:revert | migration:show
+```
+`test:e2e` points to `test/jest-e2e.json`, which does not exist yet. The existing specs only check that controllers construct. Provide services as `{ provide: X, useValue: {} }` mocks, and include `SessionAuthService` for any controller that uses `@RequireRoles`/`AuthGuard`. `uuid@14` is ESM-only, so Jest maps it to `test/mocks/uuid.ts` (see `moduleNameMapper` in `package.json`).
+
+Frontend (`cd frontend`):
+```bash
+pnpm dev      # loads .env.dev via dotenv-cli
+pnpm build
+pnpm lint
+```
+The frontend has no tests.
+
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every PR. The backend job runs `eslint` without `--fix`, then build and test; the frontend job runs lint and `next build`, which includes the TypeScript check. Both jobs use Node 22, pnpm 11.20.0 and `pnpm install --frozen-lockfile`, so commit the lockfile whenever dependencies change. The components in `frontend/src/components/ui` are Radix-based shadcn components, even though `components.json` says `base-nova`. Use `asChild` there, not Base UI's `render` prop.
+
+## Environment
+
+- The backend loads `.env.dev` then `.env` (`.env.prod` then `.env` when `NODE_ENV=production`). The env is validated with zod in `backend/src/config/env.validation.ts`, and startup fails if a required variable is missing: `CLIENT_URL`, `INTERNAL_API_SECRET`, `BETTER_AUTH_SECRET`, `SMTP_USER/PASS/FROM`, `DB_*`.
+- `backend/.env.example` is out of date. It uses `THROTTLE_*` where the code reads `THROTTLER_*`, it lacks `INTERNAL_API_SECRET`, and it lists placeholders (Elasticsearch, Redis, Supabase, PayOS) for features that are not implemented yet. Treat `env.validation.ts` and `src/config/**` as the source of truth.
+- The migration CLI (`src/config/database/data-source.ts`) reads `.env.dev` directly, not through ConfigModule.
+- The frontend needs the same `DB_*` (it connects to Postgres directly), `BETTER_AUTH_SECRET`, `INTERNAL_API_SECRET` (must match the backend), `NEXT_PUBLIC_API_URL` (the backend origin), and `GOOGLE_CLIENT_ID/SECRET`.
+
+## Architecture: auth spans both apps
+
+This is the main thing to understand before changing anything user- or session-related.
+
+1. **better-auth runs inside Next.js** (`frontend/src/lib/auth/auth.ts`, mounted at `/api/auth/[...all]`). It writes the `user`, `session`, `account` and `verification` tables **directly to the shared Postgres** through `pg.Pool`. It maps fields to snake_case, generates ids with uuidv7, and uses the `anonymous` (guest users), `bearer` and `nextCookies` plugins.
+2. **NestJS owns the schema.** TypeORM entities for those same tables live in `backend/src/app/user/entities` and `backend/src/app/auth/entites` (sic), and migrations are generated from them. If you change a better-auth field or table, you must update the TypeORM entity and add a migration as well, and the reverse also applies.
+3. **NestJS never issues sessions.** It only validates them. `SessionAuthService` pulls the token from `Authorization: Bearer` or from the `better-auth.session_token` cookie (chunked or `__Secure-` variants; the HMAC signature after the last `.` is stripped). It then looks the token up in the `session` table. `AuthGuard` puts the `User` on `request.user`.
+4. **Browser → API path.** Client code uses `frontend/src/lib/api/axios.ts`, whose base URL is `/api/nest`. The Next route `frontend/src/app/api/nest/[...path]/route.ts` resolves the better-auth session server-side and forwards the request to `${NEXT_PUBLIC_API_URL}/api/v1/...` with `Authorization: Bearer <token>`. Server components use `frontend/src/lib/api/server-api.ts` instead, which calls the backend directly and forwards cookies.
+5. **Emails go the other way.** better-auth hooks call the backend's internal endpoints, `POST /api/v1/internal/email/{verification,password-reset}`, with the header `X-Internal-Secret`. Those endpoints are guarded by `InternalSecretGuard` and send through nodemailer/SMTP in `EmailService`.
+6. **Roles** (`backend/src/shared/types/enum.ts`): admin, customer and the anonymous role. better-auth assigns the anonymous role in a `databaseHooks` callback and upgrades it to `customer` on registration. The role strings must stay identical across both apps and the Postgres enum. `AnonymousUserCleanupService` (cron, 3 AM) deletes anonymous users older than 7 days that have no live session.
+
+## Backend conventions
+
+- **Routes.** Routes get the global prefix `api` plus URI versioning with default `v1`, so `@Controller('category')` is served at `/api/v1/category`.
+- **Validation.** The global `ValidationPipe` uses `whitelist` + `forbidNonWhitelisted` + implicit conversion, so every accepted body or query field needs class-validator decorators on its DTO.
+- **Authorization.** Protect routes with `@RequireRoles(UserRole.ADMIN)` from `src/core/decorators/roles-with-guard.decorator.ts`, which applies `AuthGuard` + `RolesGuard`. Use `@UseGuards(AuthGuard)` alone for "any logged-in user".
+- **Errors.** Every error is shaped by `AllExceptionsFilter` through `src/shared/helpers/api-error-response.ts`. Throw Nest `HttpException`s. User-facing messages are in Vietnamese, and the helpers in `src/shared/helpers/api-i18n.ts` map message keys to Vietnamese text.
+- **Entities.** Entities extend `BaseUuidEntity` (uuidv7 `id` assigned in `@BeforeInsert`, plus `createdAt`/`updatedAt` timestamptz). `SnakeNamingStrategy` maps camelCase properties to snake_case columns. `synchronize` is always false, so every schema change needs a migration. Money columns use `numeric(18,2)` with `decimal-column.transformer.ts`.
+- **Product model.** A product has options, option values, variants and attributes; variants link to option values through `variant_option_value`. Catalog search is `ProductSearchService`, which uses TypeORM query builders (not Elasticsearch).
+- **Swagger.** Swagger tags and summaries are written in Vietnamese. Response examples live centrally in `src/swagger/response-examples.ts` (`ResEx`), so add new examples there.
+- **Imports.** Imports are absolute from the `src/...` root (for example `import { X } from 'src/shared/...'`).
+- **Cross-cutting.** Logging uses `nestjs-pino` (inject `PinoLogger`). Every route gets a correlation-ID middleware, and a global `ThrottlerGuard` applies to all routes.
+
+## Frontend conventions
+
+- **Server components by default.** Keep pages and layouts as server components, and fetch their data there with `server-api.ts`. Put `"use client"` only on the smallest interactive leaf (a button, a form, a dropdown) and pass it data as props, rather than marking a whole page or section as a client component. This keeps the client JS bundle small, which is a stated project goal.
+- **i18n.** i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/{vi,en}.json`. Add every new UI string to both files.
+- **Imports and components.** The `@/` alias maps to `frontend/src`. The shadcn/ui primitives in `src/components/ui` are generated (see `components.json`); feature components sit next to them by domain (`auth/`, `header/`).
+- **Data and forms.** Data fetching uses TanStack Query (`src/provider/query-provider.tsx`, `src/lib/query-client.ts`), and forms use react-hook-form + zod.

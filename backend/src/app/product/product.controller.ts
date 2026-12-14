@@ -7,7 +7,7 @@ import {
   Delete,
   ParseUUIDPipe,
   Query,
-  Patch,
+  Put,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -147,7 +147,7 @@ export class ProductController {
     return product;
   }
 
-  @Patch(':id')
+  @Put(':id')
   @ApiOperation({
     summary: 'Cập nhật sản phẩm',
     operationId: 'product_update',

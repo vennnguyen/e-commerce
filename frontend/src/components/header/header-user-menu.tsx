@@ -51,26 +51,24 @@ export function UserMenu({
   
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="rounded-full pl-2 pr-3.5 border border-border hover:border-primary/50 bg-secondary/30 hover:bg-secondary/60 shadow-sm"
-          />
-        }
-      >
-        <Avatar className="h-6.5 w-6.5 ring-2 ring-primary/30 transition-all duration-150 ease-out">
-          {user.image ? (
-            <AvatarImage src={user.image} alt={user.name} />
-          ) : (
-            <AvatarFallback className="text-[10px] font-bold bg-primary text-white">
-              {user.name?.charAt(0).toUpperCase() || "U"}
-            </AvatarFallback>
-          )}
-        </Avatar>
-        <span className="text-xs font-bold text-foreground max-w-[80px] truncate">
-          {user.name?.split(" ").pop()}
-        </span>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className="rounded-full pl-2 pr-3.5 border border-border hover:border-primary/50 bg-secondary/30 hover:bg-secondary/60 shadow-sm"
+        >
+          <Avatar className="h-6.5 w-6.5 ring-2 ring-primary/30 transition-all duration-150 ease-out">
+            {user.image ? (
+              <AvatarImage src={user.image} alt={user.name} />
+            ) : (
+              <AvatarFallback className="text-[10px] font-bold bg-primary text-white">
+                {user.name?.charAt(0).toUpperCase() || "U"}
+              </AvatarFallback>
+            )}
+          </Avatar>
+          <span className="text-xs font-bold text-foreground max-w-[80px] truncate">
+            {user.name?.split(" ").pop()}
+          </span>
+        </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
@@ -89,18 +87,22 @@ export function UserMenu({
         <DropdownMenuSeparator className="bg-border/60" />
 
         <DropdownMenuItem
-          render={<Link href="/product/account" />}
+          asChild
           className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
         >
-          <span>Tài khoản</span>
-          <span className="w-1.5 h-1.5 bg-primary/60 rounded-full" />
+          <Link href="/product/account">
+            <span>Tài khoản</span>
+            <span className="w-1.5 h-1.5 bg-primary/60 rounded-full" />
+          </Link>
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          render={<Link href={shopCatalogHref} />}
+          asChild
           className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
         >
-          <span>Sản phẩm</span>
+          <Link href={shopCatalogHref}>
+            <span>Sản phẩm</span>
+          </Link>
         </DropdownMenuItem>
 
         <DropdownMenuSeparator className="bg-border/60" />
