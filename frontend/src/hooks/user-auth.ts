@@ -13,9 +13,9 @@ import { useQuery } from "@tanstack/react-query";
 import type { User } from "@/types/api.type";
 import { mutationErrorToast } from "@/lib/api/api-error";
 import axiosInstance from "@/lib/api/axios";
+import { USER_ROLE } from "@/lib/auth/roles";
 
-
-const GUEST_USER_ROLE = "unregistered";
+const GUEST_USER_ROLE = USER_ROLE.UNREGISTER;
 
 type AuthMeResponse = {
   success: boolean;
