@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { PinoLogger } from 'nestjs-pino';
 import { SortBy } from 'src/app/product/dto/search-product.dto';
 import { Product } from 'src/app/product/entities/product.entity';
+import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 
 export interface ProductSearchBody {
@@ -17,11 +18,14 @@ export interface ProductSearchBody {
   sku: string;
   isActive: boolean;
   isFeatured: boolean;
+  hasVariants: boolean;
   categoryId: string;
   categoryName: string;
   ratingAverage: number;
   reviewCount: number;
   viewCount: number;
+  /** Primary image, or null when the product has none. */
+  imageUrl: string | null;
 }
 
 export interface SearchResult {
@@ -32,6 +36,31 @@ export interface SearchResult {
   totalPages: number;
 }
 
+export interface SearchOptions {
+  page?: number;
+  limit?: number;
+  categoryId?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  isActive?: boolean;
+  sortBy?: SortBy;
+}
+
+type ProductWithImage = Product & { primaryImage?: ProductImage | null };
+
+/** Escapes LIKE wildcards so user input is matched literally. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+/**
+ * Image keys become public URLs once Supabase storage is wired up (roadmap
+ * phase 2); until then the stored key is returned unchanged.
+ */
+function toImageUrl(imageKey: string | null | undefined): string | null {
+  return imageKey || null;
+}
+
 @Injectable()
 export class ProductSearchService {
   constructor(
@@ -40,6 +69,39 @@ export class ProductSearchService {
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductSearchService.name);
+  }
+
+  /**
+   * Products with their category and primary image. Soft-deleted products are
+   * excluded automatically by TypeORM. Both joins are to-one (the primary image
+   * is unique per product), so offset/limit paginate rows correctly.
+   */
+  private baseQuery(): SelectQueryBuilder<Product> {
+    return this.productRepository
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.category', 'category')
+      .leftJoinAndMapOne(
+        'product.primaryImage',
+        ProductImage,
+        'image',
+        'image.product_id = product.id AND image.is_primary = true',
+      );
+  }
+
+  /** The category itself plus all of its (non-deleted) descendants. */
+  private async categoryTreeIds(categoryId: string): Promise<string[]> {
+    const rows: Array<{ id: string }> = await this.productRepository.query(
+      `WITH RECURSIVE tree AS (
+         SELECT id FROM category WHERE id = $1 AND deleted_at IS NULL
+         UNION
+         SELECT child.id FROM category child
+         JOIN tree ON child.parent_id = tree.id
+         WHERE child.deleted_at IS NULL
+       )
+       SELECT id FROM tree`,
+      [categoryId],
+    );
+    return rows.map((row) => row.id);
   }
 
   private applySorting(
@@ -55,12 +117,12 @@ export class ProductSearchService {
         queryBuilder.orderBy('product.price', 'DESC');
         break;
       case SortBy.RATING_DESC:
-        queryBuilder.orderBy('product.ratingAverage', 'DESC');
+        queryBuilder
+          .orderBy('product.ratingAverage', 'DESC')
+          .addOrderBy('product.reviewCount', 'DESC');
         break;
       case SortBy.POPULAR:
-        queryBuilder
-          .orderBy('product.viewCount', 'DESC')
-          .addOrderBy('product.createdAt', 'DESC');
+        queryBuilder.orderBy('product.viewCount', 'DESC');
         break;
       case SortBy.NAME_ASC:
         queryBuilder.orderBy('product.name', 'ASC');
@@ -72,22 +134,23 @@ export class ProductSearchService {
         queryBuilder.orderBy('product.createdAt', 'DESC');
         break;
       case SortBy.RELEVANCE:
+      default:
         if (query && query.trim()) {
           const normalizedQuery = query.trim().toLowerCase();
           queryBuilder
             .addSelect(
               `CASE
-              WHEN LOWER(product.name) = LOWER(:exactQuery) THEN 1
+              WHEN LOWER(product.name) = :exactQuery THEN 1
               WHEN LOWER(product.name) LIKE :startQuery THEN 2
-              WHEN LOWER(product.sku) = LOWER(:exactQuery) THEN 3
-              WHEN LOWER(category.name) = LOWER(:exactQuery) THEN 4
+              WHEN LOWER(product.sku) = :exactQuery THEN 3
+              WHEN LOWER(category.name) = :exactQuery THEN 4
               WHEN LOWER(product.shortDescription) LIKE :startQuery THEN 5
               ELSE 6
             END`,
               'relevance_score',
             )
             .setParameter('exactQuery', normalizedQuery)
-            .setParameter('startQuery', '${normalizedQuery}%')
+            .setParameter('startQuery', `${escapeLike(normalizedQuery)}%`)
             .orderBy('relevance_score', 'ASC')
             .addOrderBy('product.name', 'ASC');
         } else {
@@ -95,9 +158,14 @@ export class ProductSearchService {
         }
         break;
     }
+    // Tie-breaker: without a total order, rows with equal sort keys can move
+    // between pages and show up twice or not at all.
+    queryBuilder.addOrderBy('product.id', 'DESC');
   }
 
-  private transformToSearchBody(products: Product[]): ProductSearchBody[] {
+  private transformToSearchBody(
+    products: ProductWithImage[],
+  ): ProductSearchBody[] {
     return products.map((product) => ({
       id: product.id,
       name: product.name,
@@ -110,25 +178,38 @@ export class ProductSearchService {
       sku: product.sku,
       isActive: product.isActive,
       isFeatured: product.isFeatured,
+      hasVariants: product.hasVariants,
       categoryId: product.categoryId,
       categoryName: product.category?.name ?? '',
       ratingAverage: product.ratingAverage,
       reviewCount: product.reviewCount,
       viewCount: product.viewCount,
+      imageUrl: toImageUrl(product.primaryImage?.image_key),
     }));
+  }
+
+  private async paginate(
+    queryBuilder: SelectQueryBuilder<Product>,
+    page: number,
+    limit: number,
+  ): Promise<SearchResult> {
+    const [products, total] = await queryBuilder
+      .offset((page - 1) * limit)
+      .limit(limit)
+      .getManyAndCount();
+
+    return {
+      products: this.transformToSearchBody(products),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
   }
 
   async searchProducts(
     query: string | undefined,
-    options: {
-      page?: number;
-      limit?: number;
-      categoryId?: string;
-      minPrice?: number;
-      maxPrice?: number;
-      isActive?: boolean;
-      sortBy?: SortBy;
-    } = {},
+    options: SearchOptions = {},
   ): Promise<SearchResult> {
     const {
       page = 1,
@@ -140,12 +221,10 @@ export class ProductSearchService {
       sortBy = SortBy.RELEVANCE,
     } = options;
 
-    const queryBuilder = this.productRepository
-      .createQueryBuilder('product')
-      .leftJoinAndSelect('product.category', 'category');
+    const queryBuilder = this.baseQuery();
 
     if (query && query.trim()) {
-      const searchTerm = `%${query.trim().toLowerCase()}%`;
+      const searchTerm = `%${escapeLike(query.trim().toLowerCase())}%`;
       queryBuilder.andWhere(
         '(LOWER(product.name) LIKE :searchTerm OR ' +
           'LOWER(product.shortDescription) LIKE :searchTerm OR ' +
@@ -157,45 +236,30 @@ export class ProductSearchService {
     }
 
     if (isActive !== undefined) {
-      queryBuilder.andWhere('product.isActive = :isActive', {
-        isActive,
-      });
+      queryBuilder.andWhere('product.isActive = :isActive', { isActive });
     }
 
     if (categoryId) {
-      queryBuilder.andWhere('product.categoryId = :categoryId', {
-        categoryId,
+      const categoryIds = await this.categoryTreeIds(categoryId);
+      if (!categoryIds.length) {
+        return { products: [], total: 0, page, limit, totalPages: 0 };
+      }
+      queryBuilder.andWhere('product.categoryId IN (:...categoryIds)', {
+        categoryIds,
       });
     }
 
     if (minPrice !== undefined) {
-      queryBuilder.andWhere('product.price >= :minPrice', {
-        minPrice,
-      });
+      queryBuilder.andWhere('product.price >= :minPrice', { minPrice });
     }
 
     if (maxPrice !== undefined) {
-      queryBuilder.andWhere('product.price <= :maxPrice', {
-        maxPrice,
-      });
+      queryBuilder.andWhere('product.price <= :maxPrice', { maxPrice });
     }
 
     this.applySorting(queryBuilder, sortBy, query);
 
-    const offset = (page - 1) * limit;
-    const total = await queryBuilder.getCount();
-
-    queryBuilder.skip(offset).take(limit);
-
-    const products = await queryBuilder.getMany();
-
-    return {
-      products: this.transformToSearchBody(products),
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+    return this.paginate(queryBuilder, page, limit);
   }
 
   async suggest(
@@ -207,13 +271,12 @@ export class ProductSearchService {
         return [];
       }
 
-      const searchTerm = `${query.trim().toLowerCase()}%`;
+      const searchTerm = `${escapeLike(query.trim().toLowerCase())}%`;
 
       const products = await this.productRepository
         .createQueryBuilder('product')
         .select(['product.name', 'product.slug'])
         .where('product.isActive = :isActive', { isActive: true })
-        .andWhere('product.deletedAt IS NULL')
         .andWhere('LOWER(product.name) LIKE :searchTerm', { searchTerm })
         .orderBy('product.viewCount', 'DESC')
         .addOrderBy('product.name', 'ASC')
@@ -234,30 +297,24 @@ export class ProductSearchService {
     }
   }
 
-  async getFeatured(limit = 8): Promise<ProductSearchBody[]> {
-    const products = await this.productRepository
-      .createQueryBuilder('product')
-      .leftJoinAndSelect('product.category', 'category')
+  /** Active featured products, newest first. */
+  async getFeatured(limit = 8): Promise<SearchResult> {
+    const queryBuilder = this.baseQuery()
       .where('product.isFeatured = :featured', { featured: true })
       .andWhere('product.isActive = :isActive', { isActive: true })
-      .andWhere('product.deletedAt IS NULL')
       .orderBy('product.createdAt', 'DESC')
-      .take(limit)
-      .getMany();
+      .addOrderBy('product.id', 'DESC');
 
-    return this.transformToSearchBody(products);
+    return this.paginate(queryBuilder, 1, limit);
   }
 
-  async getLanding(limit = 8): Promise<ProductSearchBody[]> {
-    const products = await this.productRepository
-      .createQueryBuilder('product')
-      .leftJoinAndSelect('product.category', 'category')
+  /** Newest active products for the landing page. */
+  async getLanding(limit = 8): Promise<SearchResult> {
+    const queryBuilder = this.baseQuery()
       .where('product.isActive = :isActive', { isActive: true })
-      .andWhere('product.deletedAt IS NULL')
       .orderBy('product.createdAt', 'DESC')
-      .take(limit)
-      .getMany();
+      .addOrderBy('product.id', 'DESC');
 
-    return this.transformToSearchBody(products);
+    return this.paginate(queryBuilder, 1, limit);
   }
 }
