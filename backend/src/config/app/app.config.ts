@@ -4,7 +4,6 @@ import { parseEnvOrigins } from 'src/shared/utils/parse-env-origin';
 export const APP_CONFIG = 'app';
 
 export default registerAs(APP_CONFIG, () => {
-
   return {
     port: parseInt(process.env.PORT, 10) || 8080,
     corsOrigin: parseEnvOrigins(
