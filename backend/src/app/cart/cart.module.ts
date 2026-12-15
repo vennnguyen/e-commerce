@@ -5,6 +5,7 @@ import { Product } from 'src/app/product/entities/product.entity';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
 import { StorageModule } from 'src/app/storage/storage.module';
 import { CouponModule } from 'src/app/coupon/coupon.module';
+import { ShippingModule } from 'src/app/shipping/shipping.module';
 import { InternalSecretGuard } from 'src/core/guards/internal-secret.guard';
 import { CartController } from './cart.controller';
 import { CartService } from './cart.service';
@@ -23,6 +24,7 @@ import { InternalCartController } from './internal-cart.controller';
     ]),
     StorageModule,
     CouponModule,
+    ShippingModule,
   ],
   controllers: [CartController, InternalCartController],
   providers: [CartService, InternalSecretGuard],

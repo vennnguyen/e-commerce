@@ -1,3 +1,4 @@
+import { Order } from 'src/app/order/entities/order.entity';
 import { User } from 'src/app/user/entities/user.entity';
 import { BaseUuidEntity } from 'src/config/database/base-uuid.entity';
 import { decimalColumn } from 'src/shared/utils/decimal-column.transformer';
@@ -30,6 +31,10 @@ export class CouponUsage extends BaseUuidEntity {
   @Index({ unique: true })
   @Column({ type: 'uuid' })
   orderId: string;
+
+  @ManyToOne(() => Order, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'order_id' })
+  order: Order;
 
   @Column(decimalColumn)
   discountAmount: number;

@@ -39,6 +39,11 @@ export const envSchema = z.looseObject({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   SUPABASE_BUCKET_NAME: z.string().optional(),
   SUPABASE_STORAGE_PUBLIC_URL: z.url().optional().or(z.literal('')),
+
+  //Orders and shipping
+  SHIPPING_FLAT_FEE: z.coerce.number().min(0).default(30000),
+  SHIPPING_FREE_THRESHOLD: z.coerce.number().min(0).default(500000),
+  ORDER_PAYMENT_TIMEOUT_MINUTES: z.coerce.number().int().min(5).default(30),
 });
 
 export type Env = z.infer<typeof envSchema>;

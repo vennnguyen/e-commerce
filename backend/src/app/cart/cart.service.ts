@@ -12,6 +12,7 @@ import { Cart } from 'src/app/cart/entities/cart.entity';
 import { CouponService } from 'src/app/coupon/coupon.service';
 import { ApplyCouponDto } from 'src/app/coupon/dto/coupon-query.dto';
 import { CouponDiscountType } from 'src/app/coupon/entities/coupon.entity';
+import { ShippingService } from 'src/app/shipping/shipping.service';
 import { ProductVariant } from 'src/app/product/entities/product-variant.entity';
 import { Product } from 'src/app/product/entities/product.entity';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
@@ -72,7 +73,9 @@ export interface CartView {
   coupon: CartCouponView | null;
   /** 0 when there is no coupon or it does not apply. */
   discountAmount: number;
-  /** subtotal - discountAmount; shipping is added at checkout. */
+  /** Estimated shipping; 0 for an empty cart or above the free threshold. */
+  shippingFee: number;
+  /** subtotal - discountAmount + shippingFee. */
   total: number;
   hasUnavailableItems: boolean;
 }
@@ -103,6 +106,7 @@ export class CartService {
     private readonly dataSource: DataSource,
     private readonly storage: StorageService,
     private readonly couponService: CouponService,
+    private readonly shipping: ShippingService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(CartService.name);
@@ -421,6 +425,10 @@ export class CartService {
       purchasable.reduce((sum, item) => sum + item.lineTotal, 0),
     );
     const { coupon, discountAmount } = await this.couponView(cart, subtotal);
+    const shippingFee = this.shipping.fee(
+      subtotal - discountAmount,
+      purchasable.length > 0,
+    );
 
     return {
       id: cart.id,
@@ -430,7 +438,8 @@ export class CartService {
       subtotal,
       coupon,
       discountAmount,
-      total: roundMoney(subtotal - discountAmount),
+      shippingFee,
+      total: roundMoney(subtotal - discountAmount + shippingFee),
       hasUnavailableItems: purchasable.length !== items.length,
     };
   }
