@@ -8,6 +8,7 @@ import {
   sendVerificationEmail,
 } from "@/lib/auth/send-auth-email";
 import { nextCookies } from "better-auth/next-js";
+import { mergeGuestCart } from "@/lib/auth/merge-guest-cart";
 import { USER_ROLE } from "@/lib/auth/roles";
 function getAppUrl(): string {
   const raw =
@@ -75,6 +76,10 @@ export const auth = betterAuth({
   plugins: [bearer(), anonymous({
     emailDomainName: "temp.local",
     generateName: () => `Guest-User`,
+    // Runs before better-auth deletes the anonymous user (and its cart).
+    onLinkAccount: async ({ anonymousUser, newUser }) => {
+      await mergeGuestCart(anonymousUser.user.id, newUser.user.id);
+    },
      schema: {
       user: {
         fields: {

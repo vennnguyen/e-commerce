@@ -49,6 +49,7 @@ export const useSignUp = (
         isGuest: false,
         isAuthenticated: true,
       });
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
 
       if (response.token) {
         toast.success(messages?.success ?? "Account created successfully!");
@@ -104,6 +105,8 @@ export const useSignIn = (
         isGuest: false,
         isAuthenticated: true,
       });
+      // The guest cart was merged into this account on the server.
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
 
       toast.success(messages?.success ?? "Sign in successful");
 

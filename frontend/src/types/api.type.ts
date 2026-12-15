@@ -525,3 +525,48 @@ export interface PaymentStatusResponse {
     amount?: number;
   };
 }
+
+/**
+ * Only `available` lines count towards `subtotal`; the others are shown so the
+ * shopper can fix them (deleted/deactivated product, not enough stock).
+ */
+export type CartItemStatus =
+  | "available"
+  | "insufficient_stock"
+  | "out_of_stock"
+  | "unavailable";
+
+export interface CartItem {
+  id: string;
+  productId: string;
+  variantId: string | null;
+  quantity: number;
+  name: string;
+  slug: string;
+  sku: string;
+  variantName: string | null;
+  options: Array<{ name: string; value: string }>;
+  imageUrl: string | null;
+  unitPrice: number;
+  compareAtPrice: number | null;
+  lineTotal: number;
+  stockQuantity: number;
+  status: CartItemStatus;
+}
+
+export interface Cart {
+  id: string;
+  items: CartItem[];
+  totalItems: number;
+  totalQuantity: number;
+  subtotal: number;
+  hasUnavailableItems: boolean;
+}
+
+export interface AddCartItemInput {
+  productId: string;
+  /** Required for products with variants. */
+  variantId?: string;
+  /** 1–99; adds to the quantity already in the cart. */
+  quantity: number;
+}
