@@ -9,6 +9,9 @@ import {
 } from 'src/app/cart/dto/cart-item.dto';
 import { CartItem } from 'src/app/cart/entities/cart-item.entity';
 import { Cart } from 'src/app/cart/entities/cart.entity';
+import { CouponService } from 'src/app/coupon/coupon.service';
+import { ApplyCouponDto } from 'src/app/coupon/dto/coupon-query.dto';
+import { CouponDiscountType } from 'src/app/coupon/entities/coupon.entity';
 import { ProductVariant } from 'src/app/product/entities/product-variant.entity';
 import { Product } from 'src/app/product/entities/product.entity';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
@@ -50,12 +53,27 @@ export interface CartItemView {
   status: CartItemStatus;
 }
 
+export interface CartCouponView {
+  code: string;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  /** False when the coupon no longer applies (expired, below minimum, ...). */
+  valid: boolean;
+  message: string;
+}
+
 export interface CartView {
   id: string;
   items: CartItemView[];
   totalItems: number;
   totalQuantity: number;
+  /** Sum of `available` lines only. */
   subtotal: number;
+  coupon: CartCouponView | null;
+  /** 0 when there is no coupon or it does not apply. */
+  discountAmount: number;
+  /** subtotal - discountAmount; shipping is added at checkout. */
+  total: number;
   hasUnavailableItems: boolean;
 }
 
@@ -84,6 +102,7 @@ export class CartService {
     private readonly imageRepository: Repository<ProductImage>,
     private readonly dataSource: DataSource,
     private readonly storage: StorageService,
+    private readonly couponService: CouponService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(CartService.name);
@@ -155,6 +174,31 @@ export class CartService {
     return this.buildView(item.cartId);
   }
 
+  /** Rejects a code that does not apply to the cart as it is now. */
+  async applyCoupon(userId: string, dto: ApplyCouponDto): Promise<CartView> {
+    const cart = await this.ensureCart(this.dataSource.manager, userId);
+    const view = await this.buildView(cart.id);
+    if (!view.items.some((item) => item.status === 'available')) {
+      apiBadRequest('Giỏ hàng chưa có sản phẩm để áp dụng mã giảm giá');
+    }
+    const coupon = await this.couponService.findByCode(dto.code);
+    const evaluation = await this.couponService.evaluate(
+      coupon,
+      userId,
+      view.subtotal,
+    );
+    if (!coupon || !evaluation.valid) apiBadRequest(evaluation.message);
+
+    await this.cartRepository.update({ id: cart.id }, { couponId: coupon.id });
+    return this.buildView(cart.id);
+  }
+
+  async removeCoupon(userId: string): Promise<CartView> {
+    const cart = await this.ensureCart(this.dataSource.manager, userId);
+    await this.cartRepository.update({ id: cart.id }, { couponId: null });
+    return this.buildView(cart.id);
+  }
+
   /**
    * Moves a guest's cart into the account they just signed up or signed in
    * with. Same lines add up (capped by stock and the per-line maximum); the
@@ -209,6 +253,15 @@ export class CartService {
             { cartId: cart.id, quantity },
           );
         }
+      }
+
+      // Keep the account's own coupon; otherwise take the guest's.
+      if (!cart.couponId && guestCart.couponId) {
+        await manager.update(
+          Cart,
+          { id: cart.id },
+          { couponId: guestCart.couponId },
+        );
       }
 
       await manager.delete(Cart, { id: guestCart.id });
@@ -364,16 +417,45 @@ export class CartService {
       this.toItemView(item, imageKeyByProduct.get(item.productId)),
     );
     const purchasable = items.filter((item) => item.status === 'available');
+    const subtotal = roundMoney(
+      purchasable.reduce((sum, item) => sum + item.lineTotal, 0),
+    );
+    const { coupon, discountAmount } = await this.couponView(cart, subtotal);
 
     return {
       id: cart.id,
       items,
       totalItems: items.length,
       totalQuantity: items.reduce((sum, item) => sum + item.quantity, 0),
-      subtotal: roundMoney(
-        purchasable.reduce((sum, item) => sum + item.lineTotal, 0),
-      ),
+      subtotal,
+      coupon,
+      discountAmount,
+      total: roundMoney(subtotal - discountAmount),
       hasUnavailableItems: purchasable.length !== items.length,
+    };
+  }
+
+  private async couponView(
+    cart: Cart,
+    subtotal: number,
+  ): Promise<{ coupon: CartCouponView | null; discountAmount: number }> {
+    if (!cart.couponId) return { coupon: null, discountAmount: 0 };
+    const coupon = await this.couponService.findById(cart.couponId);
+    if (!coupon) return { coupon: null, discountAmount: 0 };
+    const evaluation = await this.couponService.evaluate(
+      coupon,
+      cart.userId,
+      subtotal,
+    );
+    return {
+      coupon: {
+        code: coupon.code,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        valid: evaluation.valid,
+        message: evaluation.message,
+      },
+      discountAmount: evaluation.valid ? evaluation.discountAmount ?? 0 : 0,
     };
   }
 

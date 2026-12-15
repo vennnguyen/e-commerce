@@ -589,13 +589,54 @@ export interface CartItem {
   status: CartItemStatus;
 }
 
+export type CouponDiscountType = "percentage" | "fixed_amount";
+
+export interface CartCoupon {
+  code: string;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  /** False when the coupon no longer applies; `message` says why. */
+  valid: boolean;
+  message: string;
+}
+
 export interface Cart {
   id: string;
   items: CartItem[];
   totalItems: number;
   totalQuantity: number;
+  /** Sum of `available` lines only. */
   subtotal: number;
+  coupon: CartCoupon | null;
+  /** 0 when there is no coupon or it does not apply. */
+  discountAmount: number;
+  /** subtotal - discountAmount; shipping is added at checkout. */
+  total: number;
   hasUnavailableItems: boolean;
+}
+
+/** A coupon as customers see it (`GET /coupons/featured`). */
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string | null;
+  discountType: CouponDiscountType;
+  /** Percent for `percentage`, money for `fixed_amount`. */
+  discountValue: number;
+  minOrderAmount: number;
+  maxDiscountAmount: number | null;
+  validFrom: string;
+  validUntil: string;
+}
+
+/** `POST /coupons/validate`: an unusable code is `valid: false`, not an error. */
+export interface CouponValidation {
+  valid: boolean;
+  code: string;
+  /** Null when no subtotal was sent or the code is not valid. */
+  discountAmount: number | null;
+  message: string;
+  coupon: Coupon | null;
 }
 
 export interface AddCartItemInput {

@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
@@ -20,6 +21,7 @@ import type { User } from 'src/app/user/entities/user.entity';
 import { CurrentUser } from 'src/core/decorators/current-user.decorator';
 import { AuthGuard } from 'src/core/guards/auth.guard';
 import { ResEx } from 'src/swagger/response-examples';
+import { ApplyCouponDto } from 'src/app/coupon/dto/coupon-query.dto';
 import { AddCartItemDto, UpdateCartItemDto } from './dto/cart-item.dto';
 import { CartService } from './cart.service';
 
@@ -84,5 +86,28 @@ export class CartController {
     @Param('itemId', ParseUUIDPipe) itemId: string,
   ) {
     return this.cartService.removeItem(user.id, itemId);
+  }
+
+  @Post('coupon')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Áp dụng mã giảm giá',
+    description:
+      'Thay mã đang áp dụng (nếu có). Mã không dùng được cho giỏ hiện tại trả 400 kèm lý do.',
+    operationId: 'cart_apply_coupon',
+  })
+  @ApiOkResponse({ schema: { example: ResEx.cart.view } })
+  applyCoupon(@CurrentUser() user: User, @Body() dto: ApplyCouponDto) {
+    return this.cartService.applyCoupon(user.id, dto);
+  }
+
+  @Delete('coupon')
+  @ApiOperation({
+    summary: 'Gỡ mã giảm giá',
+    operationId: 'cart_remove_coupon',
+  })
+  @ApiOkResponse({ schema: { example: ResEx.cart.view } })
+  removeCoupon(@CurrentUser() user: User) {
+    return this.cartService.removeCoupon(user.id);
   }
 }

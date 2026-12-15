@@ -24,4 +24,15 @@ export const cartService = {
     const { data } = await axiosInstance.delete<Cart>(`/cart/items/${itemId}`);
     return data;
   },
+
+  /** 400 with the reason when the code does not apply to the cart. */
+  async applyCoupon(code: string): Promise<Cart> {
+    const { data } = await axiosInstance.post<Cart>("/cart/coupon", { code });
+    return data;
+  },
+
+  async removeCoupon(): Promise<Cart> {
+    const { data } = await axiosInstance.delete<Cart>("/cart/coupon");
+    return data;
+  },
 };
