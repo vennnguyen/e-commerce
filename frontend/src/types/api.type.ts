@@ -539,6 +539,58 @@ export interface OrderHistoryPage {
   totalPages: number;
 }
 
+export type PaymentStatus =
+  | "pending"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "expired"
+  | "refunded";
+
+/** One payment attempt; an order has at most one `pending` attempt. */
+export interface Payment {
+  id: string;
+  orderId: string;
+  userId: string | null;
+  paymentMethod: PaymentMethod;
+  status: PaymentStatus;
+  amount: number;
+  /** payOS fields: set for `bank_transfer` only. */
+  payosOrderCode: number | null;
+  paymentLinkId: string | null;
+  /** Send the customer here to pay (payOS hosted page). */
+  checkoutUrl: string | null;
+  /** VietQR payload, to render the QR code ourselves. */
+  qrCode: string | null;
+  expiresAt: string | null;
+  transactionId: string | null;
+  note: string | null;
+  paidAt: string | null;
+  cancelledAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePaymentInput {
+  orderId: string;
+  paymentMethod: PaymentMethod;
+  /** If sent, must equal the order total. */
+  amount?: number;
+  note?: string;
+}
+
+/** `GET /payments/return/payos`: the page payOS sends the buyer back to. */
+export interface PaymentResult {
+  success: boolean;
+  paymentId: string;
+  orderId: string;
+  orderNumber: string;
+  status: PaymentStatus;
+  paymentStatus: OrderPaymentStatus;
+  message: string;
+}
+
 /** A coupon as customers see it (`GET /coupons/featured`). */
 export interface Coupon {
   id: string;
