@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,7 +25,10 @@ function parseUrl(src: string | null | undefined): URL | null {
   }
 }
 
-/** Fills its (relatively positioned) parent; a placeholder when there is no usable URL. */
+/**
+ * Fills its (relatively positioned) parent. Shows a placeholder when there is
+ * no usable URL or the file fails to load (e.g. deleted from storage).
+ */
 export function ProductImage({
   src,
   alt,
@@ -36,8 +42,10 @@ export function ProductImage({
   className?: string;
   preload?: boolean;
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const url = parseUrl(src);
-  if (!url) {
+
+  if (!url || failedSrc === src) {
     return (
       <div className="absolute inset-0 flex items-center justify-center bg-muted text-muted-foreground">
         <ImageOff className="h-8 w-8" aria-hidden />
@@ -53,6 +61,7 @@ export function ProductImage({
       sizes={sizes}
       preload={preload}
       unoptimized={!isOptimizable(url)}
+      onError={() => setFailedSrc(src ?? null)}
       className={cn("object-contain", className)}
     />
   );

@@ -19,15 +19,25 @@ import { SignInDto } from "@/types/api.type";
 import { Button } from "../ui/button";
 import Image from "next/image";
 import { useGoogleSignIn, useSignIn } from "@/hooks/user-auth";
+import { safeRedirectPath } from "@/lib/safe-redirect";
+import { useSearchParams } from "next/navigation";
 
 export function SignInForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const signInMutation = useSignIn({
-    success: "signInSuccess",
-    error: "signInFailed",
-  });
+  // Set by the 401 handler and by pages that need an account (e.g. checkout).
+  const redirectTo = safeRedirectPath(
+    useSearchParams().get("redirect"),
+    "/product/catalog",
+  );
+  const signInMutation = useSignIn(
+    {
+      success: "signInSuccess",
+      error: "signInFailed",
+    },
+    redirectTo,
+  );
   const { signInWithGoogle, isLoading: isGoogleLoading } = useGoogleSignIn({
     error: "googleInitError",
   });
@@ -122,7 +132,7 @@ export function SignInForm({
               <SocialAuthButtons
                
                 isGoogleLoading={isGoogleLoading}
-                onGoogleSignIn={signInWithGoogle}
+                onGoogleSignIn={() => signInWithGoogle(redirectTo)}
               />
 
               <FieldDescription className="text-center">
