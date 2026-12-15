@@ -1,18 +1,12 @@
 import "server-only";
 import { ApiHttpError, serverApiGet } from "@/lib/api/server-api";
+import { isUuid } from "@/lib/uuid";
 import type {
   CatalogCategory,
   ProductDetailView,
   ProductResponse,
   ProductSearchQuery,
 } from "@/types/api.type";
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string): boolean {
-  return UUID_RE.test(value);
-}
 
 /** Catalog data is public: no cookies are forwarded. */
 export const catalogServer = {

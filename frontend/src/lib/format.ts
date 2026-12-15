@@ -25,3 +25,16 @@ export function formatDateTime(value: string | null | undefined): string {
     timeStyle: "short",
   });
 }
+
+/** One line, as on the order: street, ward, (old district), province. */
+export function formatAddress(address: {
+  addressLine1: string;
+  addressLine2?: string | null;
+  ward?: string | null;
+  district?: string | null;
+  city?: string | null;
+}): string {
+  return [address.addressLine1, address.addressLine2, address.ward, address.district, address.city]
+    .filter(Boolean)
+    .join(", ");
+}

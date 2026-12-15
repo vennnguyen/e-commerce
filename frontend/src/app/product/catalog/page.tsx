@@ -9,7 +9,8 @@ import { parseCatalogSort } from "@/components/product/catalog-sorts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { catalogServer, isUuid } from "@/services/catalog.server";
+import { isUuid } from "@/lib/uuid";
+import { catalogServer } from "@/services/catalog.server";
 import type { CatalogCategory } from "@/types/api.type";
 
 const PAGE_SIZE = 12;
