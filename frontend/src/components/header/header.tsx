@@ -1,12 +1,19 @@
 "use client";
 
+import { CartButton } from "@/components/header/header-cart-button";
 import { NavLink } from "@/components/header/header-nav-link";
 import { UserMenu } from "@/components/header/header-user-menu";
+import { useCart } from "@/hooks/use-cart";
 import { useCurrentUser, useSignOut } from "@/hooks/user-auth";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function Header() {
+  const t = useTranslations("header");
+  const pathname = usePathname();
   const { data: user, isLoading: loading } = useCurrentUser();
+  const { data: cart } = useCart();
 
   const { mutate: signOut, isPending: isSigningOut } = useSignOut({
     success: "Đã đăng xuất",
@@ -36,14 +43,22 @@ export function Header() {
             </NavLink>
           </nav>
 
-          <UserMenu
-            user={user ?? null}
-            loading={loading}
-            isSigningOut={isSigningOut}
-            onSignOut={() => signOut()}
-            signInHref="/auth/signin"
-            shopCatalogHref="/product/catalog"
-          />
+          <div className="flex items-center justify-end gap-3 lg:flex-1">
+            <CartButton
+              href="/cart"
+              active={pathname === "/cart"}
+              count={cart?.totalQuantity ?? 0}
+              label={t("cart")}
+            />
+            <UserMenu
+              user={user ?? null}
+              loading={loading}
+              isSigningOut={isSigningOut}
+              onSignOut={() => signOut()}
+              signInHref="/auth/signin"
+              shopCatalogHref="/product/catalog"
+            />
+          </div>
         </div>
       </div>
     </header>

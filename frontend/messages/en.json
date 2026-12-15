@@ -100,7 +100,14 @@
     "selectVariant": "Select variant",
     "toastSelectVariant": "Please select a product variant before adding to cart.",
     "discountBadge": "-{percent}%",
-    "linkCopied": "Product link copied to clipboard"
+    "linkCopied": "Product link copied to clipboard",
+    "unavailable": "This product is no longer sold",
+    "outOfStock": "Out of stock",
+    "viewCart": "View cart",
+    "buyNow": "Buy now",
+    "stockLeft": "{count} left in stock",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity"
   },
   "productCatalog": {
     "sortRelevance": "Most relevant",
@@ -123,7 +130,18 @@
     "loadProductsError": "Unable to load products",
     "price": "Price",
     "noMax": "No limit",
-    "search": "Search"
+    "search": "Search",
+    "title": "Products",
+    "searchPlaceholder": "Search phones, accessories...",
+    "sortNewest": "Newest",
+    "sortPopular": "Most viewed",
+    "allCategories": "All",
+    "pagination": "Pagination",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageInfo": "Page {page} of {total}",
+    "soldOut": "Sold out",
+    "from": "From"
   },
   "filterSidebar": {
     "title": "Filter",

@@ -3,7 +3,12 @@ import { getServerCookieHeader, getServerLocale } from "@/lib/locale/server-loca
 import type { Locale } from "@/i18n/config";
 
 type ServerGetOptions = {
-  locale?: Locale;
+  /**
+   * Sent as `?locale=`; defaults to the request's locale. Pass `null` for
+   * endpoints that do not take one (e.g. `/product/search`): their query DTOs
+   * reject unknown params with 400.
+   */
+  locale?: Locale | null;
   params?: Record<string, string | number | boolean | undefined | null>;
   cache?: RequestCache;
   next?: NextFetchRequestConfig;
@@ -23,11 +28,11 @@ async function buildHeaders(skipAuth?: boolean): Promise<HeadersInit> {
   return headers;
 }
 
-function buildUrl(path: string, locale: Locale, params?: Record<string, string | number | boolean | undefined | null>): URL {
+function buildUrl(path: string, locale: Locale | null, params?: Record<string, string | number | boolean | undefined | null>): URL {
   const base = getPublicApiV1Base();
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = new URL(`${base}${normalizedPath}`);
-  url.searchParams.set("locale", locale);
+  if (locale) url.searchParams.set("locale", locale);
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null && value !== "") {
@@ -38,6 +43,17 @@ function buildUrl(path: string, locale: Locale, params?: Record<string, string |
   return url;
 }
 
+/** A non-2xx answer from the backend; `status` lets pages map 404 to notFound(). */
+export class ApiHttpError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiHttpError";
+  }
+}
+
 async function assertOk(res: Response, path: string): Promise<void> {
   if (!res.ok) {
     let message = `API ${res.status}: ${path}`;
@@ -45,7 +61,7 @@ async function assertOk(res: Response, path: string): Promise<void> {
       const body = await res.json();
       if (typeof body?.message === "string") message = body.message;
     } catch { /* ignore parse error */ }
-    throw new Error(message);
+    throw new ApiHttpError(message, res.status);
   }
 }
 
@@ -53,7 +69,8 @@ export async function serverApiGet<T>(
   path: string,
   options: ServerGetOptions = {},
 ): Promise<T> {
-  const locale = options.locale ?? (await getServerLocale());
+  const locale =
+    options.locale === undefined ? await getServerLocale() : options.locale;
   const url = buildUrl(path, locale, options.params);
   const headers = await buildHeaders(options.skipAuth);
 

@@ -251,6 +251,42 @@ export interface ProductResponse {
   totalPages: number;
 }
 
+/** `GET /category`: active categories, flat; `parentId` links subcategories. */
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  parentId: string | null;
+  isActive: boolean;
+}
+
+/** `GET /product/:id`, as the backend actually returns it. */
+export interface ProductDetailView {
+  id: string;
+  categoryId: string | null;
+  name: string;
+  slug: string;
+  shortDescription: string | null;
+  description: string | null;
+  /** Base price; a variant's own price, or base + option modifiers, overrides it. */
+  price: number;
+  compareAtPrice: number | null;
+  stockQuantity: number;
+  sku: string;
+  isActive: boolean;
+  isFeatured: boolean;
+  hasVariants: boolean;
+  ratingAverage: number;
+  reviewCount: number;
+  weight: number | null;
+  category: { id: string; name: string; slug: string } | null;
+  options: ProductOption[];
+  variants: ProductVariant[];
+  attributes: ProductAttribute[];
+  images: ProductImage[];
+}
+
 /**
  * `imageUrl` is the full public URL; `imageKey` is the storage path the
  * backend stores (only on /product-image responses, not on product detail).
