@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { AddressService } from './address.service';
-import { AddressController } from './address.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AddressService } from './address.service';
 import { Address } from './entities/address.entity';
 
+/** The address book; its routes live under /profile/addresses (ProfileModule). */
 @Module({
   imports: [TypeOrmModule.forFeature([Address])],
-  controllers: [AddressController],
   providers: [AddressService],
+  exports: [AddressService],
 })
 export class AddressModule {}

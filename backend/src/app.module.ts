@@ -18,6 +18,7 @@ import { CategoryModule } from './app/category/category.module';
 import { ProductModule } from './app/product/product.module';
 import { ProductImageModule } from './app/product-image/product-image.module';
 import { CartModule } from './app/cart/cart.module';
+import { ProfileModule } from './app/profile/profile.module';
 import { EmailModule } from './app/email/email.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -47,6 +48,7 @@ const envFile =
     ProductModule,
     ProductImageModule,
     CartModule,
+    ProfileModule,
     EmailModule,
     ScheduleModule.forRoot(),
   ],

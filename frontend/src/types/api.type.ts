@@ -13,9 +13,49 @@ export interface User {
   updatedAt: string;
 }
 
+/** GET/PATCH /profile (registered users only; guests get 403). */
+export interface Profile {
+  id: string;
+  email: string;
+  name: string;
+  phone: string | null;
+  image: string | null;
+  gender: Gender | null;
+  /** YYYY-MM-DD */
+  birthday: string | null;
+  role: string;
+  emailVerified: boolean;
+  createdAt: string;
+}
+
+export type Gender = "male" | "female" | "other";
+
 export interface ProfileAddress {
-  id: number;
-  userId: string;
+  id: string;
+  fullName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2: string | null;
+  city: string;
+  district: string;
+  ward: string;
+  postalCode: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Omitted fields stay as they are; `null` clears phone, gender and birthday. */
+export interface UpdateProfileDto {
+  name?: string;
+  phone?: string | null;
+  gender?: Gender | null;
+  /** YYYY-MM-DD, not in the future */
+  birthday?: string | null;
+}
+
+/** Phone: 0xxxxxxxxx or +84xxxxxxxxx. The first address is always the default. */
+export interface CreateAddressDto {
   fullName: string;
   phone: string;
   addressLine1: string;
@@ -24,36 +64,10 @@ export interface ProfileAddress {
   district: string;
   ward: string;
   postalCode?: string | null;
-  isDefault: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ProfileResponse {
-  user: User;
-  addresses: ProfileAddress[];
-}
-
-export interface UpdateProfileDto {
-  name?: string;
-  phone?: string;
-  image?: string;
-  birthday?: string;
-  gender?: string;
-}
-
-export interface CreateAddressDto {
-  fullName: string;
-  phone: string;
-  addressLine1: string;
-  addressLine2?: string;
-  city: string;
-  district: string;
-  ward: string;
-  postalCode?: string;
   isDefault?: boolean;
 }
 
+/** `isDefault: false` on the default address is rejected: make another one default instead. */
 export type UpdateAddressDto = Partial<CreateAddressDto>;
 
 export interface AuthResponse {
