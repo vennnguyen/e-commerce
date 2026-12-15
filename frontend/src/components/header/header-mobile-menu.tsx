@@ -47,7 +47,7 @@ export function MobileMenu({
   const router = useRouter()
 
   const isHomeActive = pathname === "/" || pathname === "/vi" || pathname === "/en" || pathname === "/ja" || pathname === "/ko"
-  const isProductsActive = pathname.includes("/product/catalog") || (pathname.includes("/product/") && !pathname.includes("/product/shopcart") && !pathname.includes("/product/account") && !pathname.includes("/product/order-status"))
+  const isProductsActive = pathname.includes("/product/catalog") || (pathname.includes("/product/") && !pathname.includes("/product/shopcart") && !pathname.startsWith("/account") && !pathname.includes("/product/order-status"))
   const landingPageUrl = process.env.NEXT_PUBLIC_LANDING_PAGE_URL
 
   if (!isOpen) return null
@@ -114,7 +114,7 @@ export function MobileMenu({
                 onClick={onClose}
                 asChild
               >
-                <Link href="/product/account">{t("account")}</Link>
+                <Link href="/account">{t("account")}</Link>
               </Button>
               <Button
                 size="sm"
