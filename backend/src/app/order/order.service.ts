@@ -15,6 +15,11 @@ import {
 } from 'src/app/coupon/coupon.service';
 import { CouponUsage } from 'src/app/coupon/entities/coupon-usage.entity';
 import { Coupon } from 'src/app/coupon/entities/coupon.entity';
+import {
+  Payment,
+  PaymentStatus,
+} from 'src/app/payment/entities/payment.entity';
+import { PayosClient } from 'src/app/payos/payos.client';
 import { ShippingService } from 'src/app/shipping/shipping.service';
 import { StorageService } from 'src/app/storage/storage.service';
 import type { User } from 'src/app/user/entities/user.entity';
@@ -163,6 +168,7 @@ export class OrderService {
     private readonly addressService: AddressService,
     private readonly shipping: ShippingService,
     private readonly storage: StorageService,
+    private readonly payos: PayosClient,
     private readonly logger: PinoLogger,
     config: ConfigService,
   ) {
@@ -436,7 +442,7 @@ export class OrderService {
         ? await this.addressService.findOne(owner.userId, dto.addressId)
         : null;
 
-    await this.dataSource.transaction(async (manager) => {
+    const payosCodes = await this.dataSource.transaction(async (manager) => {
       const order = await this.lockOrder(manager, id);
       if (changesShipping) {
         if (order.status !== OrderStatus.PENDING) {
@@ -456,9 +462,11 @@ export class OrderService {
         await manager.save(order);
       }
       if (dto.status !== undefined && dto.status !== order.status) {
-        await this.changeStatus(manager, order, dto.status, dto.cancelReason);
+        return this.changeStatus(manager, order, dto.status, dto.cancelReason);
       }
+      return [];
     });
+    await this.cancelPayosLinks(payosCodes);
     return this.findOne(user, id);
   }
 
@@ -466,7 +474,7 @@ export class OrderService {
   async cancel(user: User, id: string): Promise<{ success: true }> {
     requireRegistered(user, GUEST_MESSAGE);
     await this.loadAccessible(user, id);
-    await this.dataSource.transaction(async (manager) => {
+    const payosCodes = await this.dataSource.transaction(async (manager) => {
       const order = await this.lockOrder(manager, id);
       if (
         order.status !== OrderStatus.PENDING &&
@@ -481,12 +489,13 @@ export class OrderService {
           'Đơn hàng đã thanh toán, vui lòng liên hệ cửa hàng để hủy và hoàn tiền',
         );
       }
-      await this.cancelLocked(
+      return this.cancelLocked(
         manager,
         order,
         isAdmin(user) ? 'Cửa hàng hủy đơn' : 'Khách hàng hủy đơn',
       );
     });
+    await this.cancelPayosLinks(payosCodes);
     return { success: true };
   }
 
@@ -682,18 +691,20 @@ export class OrderService {
     });
     let expired = 0;
     for (const { id } of due) {
-      const done = await this.dataSource.transaction(async (manager) => {
+      const payosCodes = await this.dataSource.transaction(async (manager) => {
         const order = await this.lockOrder(manager, id);
         const stillDue =
           order.status === OrderStatus.PENDING &&
           order.paymentStatus !== OrderPaymentStatus.PAID &&
           order.expiresAt !== null &&
           order.expiresAt < now;
-        if (!stillDue) return false;
-        await this.cancelLocked(manager, order, EXPIRED_REASON);
-        return true;
+        if (!stillDue) return null;
+        return this.cancelLocked(manager, order, EXPIRED_REASON, true);
       });
-      if (done) expired++;
+      if (payosCodes) {
+        expired++;
+        await this.cancelPayosLinks(payosCodes);
+      }
     }
     if (expired) this.logger.info({ msg: 'order.expired', count: expired });
     return expired;
@@ -798,8 +809,13 @@ export class OrderService {
     if (order.status !== OrderStatus.PENDING) {
       apiBadRequest('Chỉ sửa được đơn hàng đang chờ xác nhận');
     }
-    if (order.paymentStatus !== OrderPaymentStatus.UNPAID) {
-      apiBadRequest('Đơn hàng đang được thanh toán, không thể sửa');
+    if (
+      order.paymentStatus !== OrderPaymentStatus.UNPAID ||
+      order.paymentMethod !== null
+    ) {
+      apiBadRequest(
+        'Đơn hàng đã chọn phương thức thanh toán, không thể sửa sản phẩm hoặc mã giảm giá',
+      );
     }
   }
 
@@ -869,7 +885,7 @@ export class OrderService {
     order: Order,
     next: OrderStatus,
     cancelReason?: string | null,
-  ) {
+  ): Promise<number[]> {
     if (!ORDER_TRANSITIONS[order.status].includes(next)) {
       apiBadRequest(
         `Không thể chuyển đơn hàng từ "${order.status}" sang "${next}"`,
@@ -877,12 +893,20 @@ export class OrderService {
     }
     const now = new Date();
     if (next === OrderStatus.CANCELLED) {
-      await this.cancelLocked(
+      return this.cancelLocked(
         manager,
         order,
         cancelReason ?? 'Cửa hàng hủy đơn',
       );
-      return;
+    }
+    if (
+      next === OrderStatus.CONFIRMED &&
+      order.paymentMethod !== PaymentMethod.COD &&
+      order.paymentStatus !== OrderPaymentStatus.PAID
+    ) {
+      apiBadRequest(
+        'Chỉ xác nhận được đơn thanh toán khi nhận hàng (COD) hoặc đã thanh toán',
+      );
     }
     order.status = next;
     if (next === OrderStatus.CONFIRMED) {
@@ -890,16 +914,41 @@ export class OrderService {
       order.expiresAt = null;
     }
     if (next === OrderStatus.SHIPPING) order.shippedAt = now;
-    if (next === OrderStatus.DELIVERED) order.deliveredAt = now;
+    if (next === OrderStatus.DELIVERED) {
+      order.deliveredAt = now;
+      await this.collectCod(manager, order, now);
+    }
     await manager.save(order);
+    return [];
   }
 
-  /** Releases stock and the coupon redemption, then marks it cancelled. */
+  /** Delivering a COD order means the cash was collected. */
+  private async collectCod(manager: EntityManager, order: Order, now: Date) {
+    if (order.paymentMethod !== PaymentMethod.COD) return;
+    if (order.paymentStatus === OrderPaymentStatus.PAID) return;
+    await manager.update(
+      Payment,
+      {
+        orderId: order.id,
+        paymentMethod: PaymentMethod.COD,
+        status: PaymentStatus.PENDING,
+      },
+      { status: PaymentStatus.COMPLETED, paidAt: now },
+    );
+    order.paymentStatus = OrderPaymentStatus.PAID;
+  }
+
+  /**
+   * Releases stock and the coupon redemption, closes pending payments and
+   * marks the order cancelled. Returns the payOS order codes whose links
+   * must be cancelled once the transaction has committed.
+   */
   private async cancelLocked(
     manager: EntityManager,
     order: Order,
     reason: string,
-  ) {
+    expired = false,
+  ): Promise<number[]> {
     const items = await manager.find(OrderItem, {
       where: { orderId: order.id },
     });
@@ -915,8 +964,34 @@ export class OrderService {
       cancelReason: reason,
       expiresAt: null,
     });
+    const pending = await manager.find(Payment, {
+      where: { orderId: order.id, status: PaymentStatus.PENDING },
+    });
+    const now = new Date();
+    for (const payment of pending) {
+      payment.status = expired
+        ? PaymentStatus.EXPIRED
+        : PaymentStatus.CANCELLED;
+      payment.cancelledAt = now;
+    }
+    if (pending.length) await manager.save(pending);
+    if (order.paymentStatus === OrderPaymentStatus.PENDING) {
+      order.paymentStatus = OrderPaymentStatus.UNPAID;
+    }
     await manager.save(order);
     this.logger.info({ msg: 'order.cancelled', orderId: order.id, reason });
+    // A payment without a link yet is handled by PaymentService once
+    // payOS answers: it finds the payment closed and cancels the link.
+    return pending
+      .filter((payment) => payment.paymentLinkId)
+      .map((payment) => payment.payosOrderCode)
+      .filter((code): code is number => code !== null);
+  }
+
+  private async cancelPayosLinks(orderCodes: number[]) {
+    for (const code of orderCodes) {
+      await this.payos.cancelLink(code, 'Đơn hàng đã bị hủy');
+    }
   }
 
   // --- helpers: reading ---

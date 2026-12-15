@@ -44,6 +44,14 @@ export const envSchema = z.looseObject({
   SHIPPING_FLAT_FEE: z.coerce.number().min(0).default(30000),
   SHIPPING_FREE_THRESHOLD: z.coerce.number().min(0).default(500000),
   ORDER_PAYMENT_TIMEOUT_MINUTES: z.coerce.number().int().min(5).default(30),
+
+  // payOS (optional: bank transfer answers 503 without the keys)
+  PAYOS_CLIENT_ID: z.string().optional(),
+  PAYOS_API_KEY: z.string().optional(),
+  PAYOS_CHECKSUM_KEY: z.string().optional(),
+  PAYOS_RETURN_URL: z.url().optional().or(z.literal('')),
+  PAYOS_CANCEL_URL: z.url().optional().or(z.literal('')),
+  PAYOS_BASE_URL: z.url().optional().or(z.literal('')),
 });
 
 export type Env = z.infer<typeof envSchema>;
