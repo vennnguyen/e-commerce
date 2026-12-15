@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -10,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -22,23 +22,19 @@ import {
 import { AddressService } from 'src/app/address/address.service';
 import { CreateAddressDto } from 'src/app/address/dto/create-address.dto';
 import { UpdateAddressDto } from 'src/app/address/dto/update-address.dto';
+import { ProfileOrderQueryDto } from 'src/app/order/dto/order-query.dto';
+import { OrderService } from 'src/app/order/order.service';
 import type { User } from 'src/app/user/entities/user.entity';
 import { CurrentUser } from 'src/core/decorators/current-user.decorator';
 import { AuthGuard } from 'src/core/guards/auth.guard';
-import { UserRole } from 'src/shared/types/enum';
+import { requireRegistered } from 'src/shared/helpers/require-registered';
 import { ResEx } from 'src/swagger/response-examples';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ProfileService } from './profile.service';
 
 /** Guests (anonymous users) have a session but no profile or address book. */
-function registered(user: User): string {
-  if (user.isAnonymous || user.role === UserRole.UNREGISTER) {
-    throw new ForbiddenException(
-      'Vui lòng đăng ký hoặc đăng nhập để quản lý hồ sơ',
-    );
-  }
-  return user.id;
-}
+const registered = (user: User) =>
+  requireRegistered(user, 'Vui lòng đăng ký hoặc đăng nhập để quản lý hồ sơ');
 
 @ApiTags('Hồ sơ & địa chỉ (Profile)')
 @ApiBearerAuth()
@@ -48,6 +44,7 @@ export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
     private readonly addressService: AddressService,
+    private readonly orderService: OrderService,
   ) {}
 
   @Get()
@@ -113,5 +110,15 @@ export class ProfileController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.addressService.remove(registered(user), id);
+  }
+
+  @Get('orders')
+  @ApiOperation({
+    summary: 'Lịch sử đơn hàng (phân trang)',
+    operationId: 'profile_order_history',
+  })
+  @ApiOkResponse({ schema: { example: ResEx.order.history } })
+  orders(@CurrentUser() user: User, @Query() query: ProfileOrderQueryDto) {
+    return this.orderService.history(registered(user), query);
   }
 }

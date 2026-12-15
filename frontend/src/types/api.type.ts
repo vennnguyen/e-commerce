@@ -402,165 +402,6 @@ export interface OrderItemProductSnapshot {
   } | null;
 }
 
-export interface OrderItem {
-  id: number;
-  orderId: number;
-  productId: number;
-  productName?: string;
-  productSku?: string;
-  productImage?: string;
-  variantId?: number | null;
-  variantTitle?: string | null;
-  optionSnapshot?: ProductVariantOptionSelection[];
-  quantity: number;
-  price: number;
-  subtotal?: number;
-  product?: OrderItemProductSnapshot | Product | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface OrderCouponSummary {
-  id: number;
-  code: string;
-  description?: string | null;
-  discountType?: string;
-  discountValue?: number;
-}
-
-export interface Order {
-  id: number;
-  userId?: string;
-  orderNumber?: string;
-  subtotal?: number;
-  discountAmount?: number;
-  shippingFee?: number;
-  taxAmount?: number;
-  totalAmount?: number;
-  status?: string;
-  paymentStatus?: string;
-  customerName?: string;
-  customerEmail?: string;
-  customerPhone?: string;
-  shippingAddress?: string;
-  billingAddress?: string;
-  customerNote?: string;
-  adminNote?: string;
-  couponId?: number;
-  coupon?: OrderCouponSummary | null;
-  confirmedAt?: string | null;
-  shippedAt?: string | null;
-  deliveredAt?: string | null;
-  cancelledAt?: string | null;
-  orderItems?: OrderItem[];
-  items?: OrderItem[];
-  createdAt?: string;
-  updatedAt?: string;
-  deletedAt?: string | null;
-}
-
-export interface UpdateOrderDto {
-  customerName?: string;
-  customerEmail?: string;
-  customerPhone?: string;
-  shippingAddress?: string;
-  billingAddress?: string;
-  customerNote?: string;
-  couponId?: number;
-}
-
-export interface UpdateOrderItemDto {
-  quantity: number;
-}
-
-export interface OrderHistoryPage {
-  items: Order[];
-  page: number;
-  pageSize: number;
-  totalItems: number;
-  totalPages: number;
-}
-
-export interface WorkflowStep {
-  id: number;
-  status: string;
-  note?: string | null;
-  createdAt: string;
-  user: {
-    id: string;
-    name: string;
-    email: string;
-  };
-}
-
-export interface OrderDetailedResponse {
-  order: Order;
-  products: OrderItem[];
-  payment?: Payment;
-  workflow?: WorkflowStep[];
-}
-
-export interface OrderDetailed extends Order {
-  workflow?: WorkflowStep[];
-}
-
-export type PaymentMethod =
-  | "cod"
-  | "bank_transfer"
-  | "vnpay"
-  | "momo"
-  | "zalopay";
-
-export type PaymentStatus =
-  | "pending"
-  | "processing"
-  | "completed"
-  | "failed"
-  | "refunded"
-  | "cancelled";
-
-export interface Payment {
-  id: number;
-  orderId: number;
-  status: PaymentStatus;
-  amount: number;
-  paymentMethod: PaymentMethod;
-  transactionId?: string;
-  payosOrderCode?: number;
-  paymentLinkUrl?: string;
-  qrCode?: string;
-  bankBin?: string;
-  bankAccountNumber?: string;
-  bankAccountName?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreatePaymentDto {
-  orderId: number;
-  paymentMethod: PaymentMethod;
-  amount?: number;
-  customerName?: string;
-  customerEmail?: string;
-  customerPhone?: string;
-  shippingAddress?: string;
-  billingAddress?: string;
-  customerNote?: string;
-}
-
-export interface PaymentStatusResponse {
-  id: number;
-  orderId?: number;
-  status: PaymentStatus;
-  amount: number;
-  payosMetadata?: {
-    orderCode?: number;
-    status?: string;
-    checkoutUrl?: string;
-    amount?: number;
-  };
-}
-
 /**
  * Only `available` lines count towards `subtotal`; the others are shown so the
  * shopper can fix them (deleted/deactivated product, not enough stock).
@@ -610,9 +451,92 @@ export interface Cart {
   coupon: CartCoupon | null;
   /** 0 when there is no coupon or it does not apply. */
   discountAmount: number;
-  /** subtotal - discountAmount; shipping is added at checkout. */
+  /** Estimated shipping; 0 for an empty cart or above the free threshold. */
+  shippingFee: number;
+  /** subtotal - discountAmount + shippingFee. */
   total: number;
   hasUnavailableItems: boolean;
+}
+
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "shipping"
+  | "delivered"
+  | "cancelled";
+export type OrderPaymentStatus = "unpaid" | "pending" | "paid" | "refunded";
+export type PaymentMethod = "cod" | "bank_transfer";
+
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  /** Null if the product was deleted; the snapshot below remains. */
+  productId: string | null;
+  variantId: string | null;
+  productName: string;
+  variantName: string | null;
+  sku: string;
+  imageUrl: string | null;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface OrderSummary {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  paymentStatus: OrderPaymentStatus;
+  paymentMethod: PaymentMethod | null;
+  totalAmount: number;
+  itemCount: number;
+  totalQuantity: number;
+  previewItem: Pick<OrderItem, "productName" | "variantName" | "imageUrl"> | null;
+  createdAt: string;
+}
+
+export interface Order extends Omit<OrderSummary, "previewItem"> {
+  userId: string | null;
+  items: OrderItem[];
+  subtotal: number;
+  discountAmount: number;
+  couponCode: string | null;
+  shippingFee: number;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  shippingAddress: string;
+  shippingProvinceCode: string | null;
+  shippingWardCode: string | null;
+  customerNote: string | null;
+  /** An unpaid pending order is cancelled automatically after this. */
+  expiresAt: string | null;
+  confirmedAt: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  updatedAt: string;
+}
+
+/** `POST /cart/checkout`; omit `addressId` to use the default address. */
+export interface CheckoutInput {
+  addressId?: string;
+  customerNote?: string | null;
+}
+
+/** `POST /orders` ("buy now"). */
+export interface CreateOrderInput extends CheckoutInput {
+  items: Array<{ productId: string; variantId?: string; quantity: number }>;
+  couponCode?: string;
+}
+
+export interface OrderHistoryPage {
+  data: OrderSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }
 
 /** A coupon as customers see it (`GET /coupons/featured`). */
