@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import {
+  LocationService,
+  type ResolvedLocation,
+} from 'src/app/location/location.service';
 import { User } from 'src/app/user/entities/user.entity';
 import { apiBadRequest, apiNotFound } from 'src/shared/helpers/api-i18n';
 import { DataSource, EntityManager, Not, Repository } from 'typeorm';
@@ -15,8 +19,11 @@ export interface AddressView {
   phone: string;
   addressLine1: string;
   addressLine2: string | null;
+  provinceCode: string | null;
+  wardCode: string | null;
   ward: string;
-  district: string;
+  /** Only on addresses saved before 07/2025 codes; new ones have null. */
+  district: string | null;
   city: string;
   postalCode: string | null;
   isDefault: boolean;
@@ -34,6 +41,7 @@ export class AddressService {
     @InjectRepository(Address)
     private readonly addressRepository: Repository<Address>,
     private readonly dataSource: DataSource,
+    private readonly locationService: LocationService,
   ) {}
 
   /** Default address first, then newest. */
@@ -52,6 +60,10 @@ export class AddressService {
   }
 
   async create(userId: string, dto: CreateAddressDto): Promise<AddressView> {
+    const location = await this.locationService.resolve(
+      dto.wardCode,
+      dto.provinceCode,
+    );
     const saved = await this.dataSource.transaction(async (manager) => {
       await this.lockUser(manager, userId);
       const count = await manager.count(Address, { where: { userId } });
@@ -67,9 +79,12 @@ export class AddressService {
 
       return manager.save(
         manager.create(Address, {
-          ...dto,
+          fullName: dto.fullName,
+          phone: dto.phone,
+          addressLine1: dto.addressLine1,
           addressLine2: dto.addressLine2 ?? null,
-          postalCode: dto.postalCode ?? null,
+          ...this.locationFields(location),
+          postalCode: dto.postalCode ?? location.ward.postalCode,
           userId,
           isDefault,
         }),
@@ -83,6 +98,15 @@ export class AddressService {
     id: string,
     dto: UpdateAddressDto,
   ): Promise<AddressView> {
+    const { isDefault, provinceCode, wardCode, ...fields } = dto;
+    if (provinceCode && !wardCode) {
+      apiBadRequest('Hãy chọn lại phường/xã khi đổi tỉnh/thành phố');
+    }
+    // The ward decides the province; a given provinceCode must match it.
+    const location = wardCode
+      ? await this.locationService.resolve(wardCode, provinceCode)
+      : null;
+
     const saved = await this.dataSource.transaction(async (manager) => {
       await this.lockUser(manager, userId);
       const address = await this.findOwned(manager, userId, id);
@@ -96,10 +120,15 @@ export class AddressService {
         await this.clearDefault(manager, userId);
       }
 
-      const { isDefault, ...fields } = dto;
       Object.assign(address, fields, {
         isDefault: isDefault ?? address.isDefault,
       });
+      if (location) {
+        Object.assign(address, this.locationFields(location));
+        if (fields.postalCode === undefined) {
+          address.postalCode = location.ward.postalCode;
+        }
+      }
       return manager.save(address);
     });
     return this.toView(saved);
@@ -146,6 +175,16 @@ export class AddressService {
     );
   }
 
+  private locationFields({ province, ward }: ResolvedLocation) {
+    return {
+      provinceCode: province.code,
+      wardCode: ward.code,
+      city: province.name,
+      ward: ward.name,
+      district: null,
+    };
+  }
+
   private toView(address: Address): AddressView {
     return {
       id: address.id,
@@ -153,6 +192,8 @@ export class AddressService {
       phone: address.phone,
       addressLine1: address.addressLine1,
       addressLine2: address.addressLine2,
+      provinceCode: address.provinceCode,
+      wardCode: address.wardCode,
       ward: address.ward,
       district: address.district,
       city: address.city,

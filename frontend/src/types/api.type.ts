@@ -36,8 +36,13 @@ export interface ProfileAddress {
   phone: string;
   addressLine1: string;
   addressLine2: string | null;
+  /** Null only on addresses saved as free text before the province/ward selects. */
+  provinceCode: string | null;
+  wardCode: string | null;
+  /** Province name, copied from the selected province. */
   city: string;
-  district: string;
+  /** Only set on old free-text addresses: districts were abolished in 07/2025. */
+  district: string | null;
   ward: string;
   postalCode: string | null;
   isDefault: boolean;
@@ -60,15 +65,31 @@ export interface CreateAddressDto {
   phone: string;
   addressLine1: string;
   addressLine2?: string | null;
-  city: string;
-  district: string;
-  ward: string;
+  /** From `GET /locations/provinces`. */
+  provinceCode: string;
+  /** From `GET /locations/provinces/{provinceCode}/wards`; must belong to the province. */
+  wardCode: string;
+  /** Omit to use the ward's postal code. */
   postalCode?: string | null;
   isDefault?: boolean;
 }
 
-/** `isDefault: false` on the default address is rejected: make another one default instead. */
+/**
+ * `isDefault: false` on the default address is rejected: make another one default instead.
+ * Changing `provinceCode` also needs a `wardCode`; a new ward resets the postal code unless one is sent.
+ */
 export type UpdateAddressDto = Partial<CreateAddressDto>;
+
+export interface Province {
+  code: string;
+  name: string;
+}
+
+export interface Ward {
+  code: string;
+  name: string;
+  postalCode: string | null;
+}
 
 export interface AuthResponse {
   success: boolean;

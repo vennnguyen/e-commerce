@@ -8,6 +8,10 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import {
+  PROVINCE_CODE_PATTERN,
+  WARD_CODE_PATTERN,
+} from 'src/app/location/province-code.pipe';
 
 /** Vietnamese mobile/landline numbers: 0xxxxxxxxx or +84xxxxxxxxx. */
 export const VN_PHONE_PATTERN = /^(0|\+84)\d{9,10}$/;
@@ -51,28 +55,35 @@ export class CreateAddressDto {
   @MaxLength(255)
   addressLine2?: string | null;
 
-  @ApiProperty({ example: 'TP.HCM', maxLength: 100 })
-  @Transform(trimString)
+  /*
+   * Province and ward come from GET /locations (codes after the 07/2025
+   * reorganization, no district level). The server stores their names in
+   * `city` / `ward`; the spec's free-text city/district/ward are not accepted.
+   */
+  @ApiProperty({
+    example: '79',
+    description: 'Mã tỉnh/thành phố (GET /locations/provinces)',
+  })
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  city: string;
+  @Matches(PROVINCE_CODE_PATTERN, {
+    message: 'Mã tỉnh/thành phố phải gồm 2 chữ số',
+  })
+  provinceCode: string;
 
-  @ApiProperty({ example: 'Quận 1', maxLength: 100 })
-  @Transform(trimString)
+  @ApiProperty({
+    example: '26740',
+    description:
+      'Mã phường/xã thuộc tỉnh đã chọn (GET /locations/provinces/{code}/wards)',
+  })
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  district: string;
+  @Matches(WARD_CODE_PATTERN, { message: 'Mã phường/xã phải gồm 5 chữ số' })
+  wardCode: string;
 
-  @ApiProperty({ example: 'Phường Bến Nghé', maxLength: 100 })
-  @Transform(trimString)
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  ward: string;
-
-  @ApiPropertyOptional({ maxLength: 20, nullable: true })
+  @ApiPropertyOptional({
+    maxLength: 20,
+    nullable: true,
+    description: 'Bỏ trống để dùng mã bưu chính của phường/xã',
+  })
   @Transform(trimToNull)
   @IsOptional()
   @IsString()

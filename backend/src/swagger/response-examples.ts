@@ -357,10 +357,12 @@ export const ResEx = {
       phone: '0901234567',
       addressLine1: '123 Đường ABC',
       addressLine2: null,
-      ward: 'Phường Bến Nghé',
-      district: 'Quận 1',
-      city: 'TP.HCM',
-      postalCode: null,
+      provinceCode: '79',
+      wardCode: '26740',
+      ward: 'Phường Sài Gòn',
+      district: null,
+      city: 'Thành phố Hồ Chí Minh',
+      postalCode: '71016',
       isDefault: true,
       createdAt: '2026-03-20T10:00:00.000Z',
       updatedAt: '2026-03-20T10:00:00.000Z',
@@ -374,5 +376,15 @@ export const ResEx = {
       role: 'customer',
       image: null,
     },
+  },
+  location: {
+    provinces: [
+      { code: '01', name: 'Thành phố Hà Nội' },
+      { code: '79', name: 'Thành phố Hồ Chí Minh' },
+    ],
+    wards: [
+      { code: '26743', name: 'Phường Bến Thành', postalCode: '71009' },
+      { code: '26740', name: 'Phường Sài Gòn', postalCode: '71016' },
+    ],
   },
 };
