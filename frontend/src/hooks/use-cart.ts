@@ -40,3 +40,9 @@ export const useUpdateCartItem = () =>
 
 export const useRemoveCartItem = () =>
   useCartMutation((itemId: string) => cartService.removeItem(itemId));
+
+export const useApplyCartCoupon = () =>
+  useCartMutation((code: string) => cartService.applyCoupon(code));
+
+export const useRemoveCartCoupon = () =>
+  useCartMutation(() => cartService.removeCoupon());
