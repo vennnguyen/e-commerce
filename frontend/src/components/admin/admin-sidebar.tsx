@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, CreditCard, FolderTree, Package, ReceiptText, TicketPercent } from "lucide-react";
+import { ArrowLeft, CreditCard, LayoutDashboard, FolderTree, Package, ReceiptText, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { href: "/admin", key: "dashboard", icon: LayoutDashboard },
   { href: "/admin/orders", key: "orders", icon: ReceiptText },
   { href: "/admin/payments", key: "payments", icon: CreditCard },
   { href: "/admin/products", key: "products", icon: Package },
@@ -29,7 +30,8 @@ export function AdminSidebar({ userName }: { userName: string }) {
 
       <nav className="flex-1 space-y-1 p-2" aria-label={t("label")}>
         {NAV.map(({ href, key, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          // Every admin page is under /admin, so the dashboard matches only itself.
+          const active = pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
           return (
             <Link
               key={href}

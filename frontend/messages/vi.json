@@ -606,7 +606,8 @@
       "categories": "Danh mục",
       "coupons": "Mã giảm giá",
       "orders": "Đơn hàng",
-      "payments": "Thanh toán"
+      "payments": "Thanh toán",
+      "dashboard": "Tổng quan"
     },
     "common": {
       "totalItems": "{total} mục",
@@ -1017,6 +1018,71 @@
         "submit": "Ghi nhận hoàn tiền",
         "done": "Đã ghi nhận hoàn tiền",
         "failed": "Không ghi nhận được hoàn tiền"
+      }
+    },
+    "dashboard": {
+      "title": "Tổng quan",
+      "period": "Từ {from} đến {to}",
+      "loadFailed": "Không tải được số liệu.",
+      "empty": "Chưa có dữ liệu trong khoảng này.",
+      "noSales": "Chưa có doanh thu trong khoảng này.",
+      "showTable": "Xem dạng bảng",
+      "deletedProducts": "Sản phẩm đã xoá",
+      "range": {
+        "label": "Khoảng thời gian",
+        "lastDays": "{days} ngày",
+        "from": "Từ ngày",
+        "to": "Đến ngày",
+        "apply": "Áp dụng"
+      },
+      "delta": {
+        "caption": "so với kỳ trước",
+        "new": "Mới"
+      },
+      "kpi": {
+        "revenue": "Doanh thu",
+        "revenueHint": "Đơn đã thanh toán và không bị huỷ, tính theo ngày nhận tiền.",
+        "orders": "Đơn hàng",
+        "paidOrders": "Đơn đã thanh toán",
+        "averageOrderValue": "Giá trị đơn trung bình",
+        "newCustomers": "Khách hàng mới",
+        "pendingOrders": "Đơn chờ xác nhận",
+        "toShipOrders": "Đơn chờ giao",
+        "now": "Hiện tại",
+        "cancelledOrders": "Đơn bị huỷ",
+        "newProducts": "Sản phẩm mới"
+      },
+      "revenueByDay": {
+        "title": "Doanh thu theo ngày",
+        "subtitle": "Tiền đã nhận của các đơn không bị huỷ.",
+        "note": "{count} đơn đã thanh toán"
+      },
+      "ordersByDay": {
+        "title": "Đơn hàng theo ngày",
+        "subtitle": "Mọi đơn đặt trong ngày, kể cả đơn đã huỷ.",
+        "note": "{count} đơn đã huỷ"
+      },
+      "orderStatus": {
+        "title": "Trạng thái đơn",
+        "subtitle": "Đơn đặt trong khoảng này, theo trạng thái hiện tại."
+      },
+      "byCategory": {
+        "title": "Doanh thu theo danh mục",
+        "subtitle": "Theo giá trị dòng hàng, trước giảm giá."
+      },
+      "topProducts": {
+        "title": "Sản phẩm bán chạy",
+        "subtitle": "10 sản phẩm có doanh thu cao nhất."
+      },
+      "columns": {
+        "date": "Ngày",
+        "orders": "Đơn",
+        "cancelled": "Đã huỷ",
+        "paidOrders": "Đơn đã thanh toán",
+        "revenue": "Doanh thu",
+        "category": "Danh mục",
+        "product": "Sản phẩm",
+        "quantity": "Số lượng"
       }
     }
   }

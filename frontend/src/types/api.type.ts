@@ -864,3 +864,57 @@ export interface AdminPaymentStatusInput {
   transactionId?: string | null;
   note?: string | null;
 }
+
+/** `GET /dashboard/summary`: one period of whole Vietnam days. */
+export interface DashboardSummary {
+  from: string;
+  to: string;
+  orders: number;
+  paidOrders: number;
+  /** Paid, not cancelled orders, dated by when the money arrived. */
+  revenue: number;
+  averageOrderValue: number;
+  cancelledOrders: number;
+  newProducts: number;
+  newCustomers: number;
+  /** Right now, whatever the period. */
+  pendingOrders: number;
+  toShipOrders: number;
+  /** The same number of days just before `from`. */
+  previous: { orders: number; paidOrders: number; revenue: number };
+}
+
+export interface DashboardOrdersDay {
+  date: string;
+  orders: number;
+  cancelled: number;
+}
+
+export interface DashboardRevenueDay {
+  date: string;
+  revenue: number;
+  orders: number;
+}
+
+export interface DashboardStatusCount {
+  status: OrderStatus;
+  count: number;
+}
+
+export interface DashboardTopProduct {
+  /** Null for a product deleted since. */
+  productId: string | null;
+  name: string;
+  sku: string | null;
+  imageUrl: string | null;
+  quantity: number;
+  revenue: number;
+}
+
+export interface DashboardCategoryRevenue {
+  /** Null groups the lines of deleted products. */
+  categoryId: string | null;
+  name: string | null;
+  revenue: number;
+  quantity: number;
+}

@@ -606,7 +606,8 @@
       "categories": "Categories",
       "coupons": "Coupons",
       "orders": "Orders",
-      "payments": "Payments"
+      "payments": "Payments",
+      "dashboard": "Overview"
     },
     "common": {
       "totalItems": "{total} items",
@@ -1017,6 +1018,71 @@
         "submit": "Record refund",
         "done": "Refund recorded",
         "failed": "Could not record the refund"
+      }
+    },
+    "dashboard": {
+      "title": "Overview",
+      "period": "{from} to {to}",
+      "loadFailed": "Could not load the figures.",
+      "empty": "No data in this period.",
+      "noSales": "No sales in this period.",
+      "showTable": "Show as a table",
+      "deletedProducts": "Deleted products",
+      "range": {
+        "label": "Period",
+        "lastDays": "{days} days",
+        "from": "From",
+        "to": "To",
+        "apply": "Apply"
+      },
+      "delta": {
+        "caption": "vs previous period",
+        "new": "New"
+      },
+      "kpi": {
+        "revenue": "Revenue",
+        "revenueHint": "Paid orders that were not cancelled, by the day the money arrived.",
+        "orders": "Orders",
+        "paidOrders": "Paid orders",
+        "averageOrderValue": "Average order value",
+        "newCustomers": "New customers",
+        "pendingOrders": "Orders to confirm",
+        "toShipOrders": "Orders to ship",
+        "now": "Right now",
+        "cancelledOrders": "Cancelled orders",
+        "newProducts": "New products"
+      },
+      "revenueByDay": {
+        "title": "Revenue by day",
+        "subtitle": "Money received for orders that were not cancelled.",
+        "note": "{count} paid orders"
+      },
+      "ordersByDay": {
+        "title": "Orders by day",
+        "subtitle": "Every order placed that day, cancelled ones included.",
+        "note": "{count} cancelled"
+      },
+      "orderStatus": {
+        "title": "Order status",
+        "subtitle": "Orders placed in this period, by their current status."
+      },
+      "byCategory": {
+        "title": "Revenue by category",
+        "subtitle": "By line value, before discounts."
+      },
+      "topProducts": {
+        "title": "Best sellers",
+        "subtitle": "The 10 products with the most revenue."
+      },
+      "columns": {
+        "date": "Date",
+        "orders": "Orders",
+        "cancelled": "Cancelled",
+        "paidOrders": "Paid orders",
+        "revenue": "Revenue",
+        "category": "Category",
+        "product": "Product",
+        "quantity": "Quantity"
       }
     }
   }

@@ -763,4 +763,59 @@ export const ResEx = {
     },
     webhook: { success: true, message: 'Đã ghi nhận' },
   },
+  dashboard: {
+    summary: {
+      from: '2026-11-18',
+      to: '2026-12-17',
+      orders: 128,
+      paidOrders: 97,
+      revenue: 1845600000,
+      averageOrderValue: 19026804,
+      cancelledOrders: 9,
+      newProducts: 12,
+      newCustomers: 41,
+      pendingOrders: 6,
+      toShipOrders: 4,
+      previous: { orders: 110, paidOrders: 85, revenue: 1602300000 },
+    },
+    ordersByDay: [
+      { date: '2026-12-16', orders: 5, cancelled: 1 },
+      { date: '2026-12-17', orders: 0, cancelled: 0 },
+    ],
+    revenueByDay: [
+      { date: '2026-12-16', revenue: 59480000, orders: 2 },
+      { date: '2026-12-17', revenue: 0, orders: 0 },
+    ],
+    orderStatus: [
+      { status: 'pending', count: 6 },
+      { status: 'confirmed', count: 4 },
+      { status: 'shipping', count: 3 },
+      { status: 'delivered', count: 106 },
+      { status: 'cancelled', count: 9 },
+    ],
+    topProducts: [
+      {
+        productId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+        name: 'iPhone 15 Pro',
+        sku: 'IP15P',
+        imageUrl:
+          'https://xyz.supabase.co/storage/v1/object/public/products/product-a1b2c3d4-e5f6-7890-abcd-ef1234567890/0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c.jpg',
+        quantity: 14,
+        revenue: 419860000,
+      },
+    ],
+    productsCreatedByDay: [
+      { date: '2026-12-16', count: 3 },
+      { date: '2026-12-17', count: 0 },
+    ],
+    revenueByCategory: [
+      {
+        categoryId: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4b01',
+        name: 'iPhone',
+        revenue: 1203400000,
+        quantity: 41,
+      },
+      { categoryId: null, name: null, revenue: 3200000, quantity: 2 },
+    ],
+  },
 };
