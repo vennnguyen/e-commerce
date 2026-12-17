@@ -21,11 +21,15 @@ import Image from "next/image";
 import { useGoogleSignIn, useSignIn } from "@/hooks/user-auth";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export function SignInForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const t = useTranslations("auth.signIn");
+  const tToast = useTranslations("auth.toast");
+  const tv = useTranslations("validation");
   // Set by the 401 handler and by pages that need an account (e.g. checkout).
   const redirectTo = safeRedirectPath(
     useSearchParams().get("redirect"),
@@ -33,21 +37,21 @@ export function SignInForm({
   );
   const signInMutation = useSignIn(
     {
-      success: "signInSuccess",
-      error: "signInFailed",
+      success: tToast("signInSuccess"),
+      error: tToast("signInFailed"),
     },
     redirectTo,
   );
   const { signInWithGoogle, isLoading: isGoogleLoading } = useGoogleSignIn({
-    error: "googleInitError",
+    error: tToast("googleInitError"),
   });
   const signInSchema = useMemo(
     () =>
       z.object({
-        email: z.string().email("invalidEmail"),
-        password: z.string().min(6, "passwordMin"),
+        email: z.string().email(tv("invalidEmail")),
+        password: z.string().min(1, tv("passwordRequired")),
       }),
-    [],
+    [tv],
   );
   const {
     register,
@@ -70,18 +74,18 @@ export function SignInForm({
           >
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold"> {"title"}</h1>
+                <h1 className="text-2xl font-bold">{t("title")}</h1>
                 <p className="text-muted-foreground text-balance">
-                  {"description"}
+                  {t("description")}
                 </p>
               </div>
 
               <Field>
-                <FieldLabel htmlFor="email"> {"email"}</FieldLabel>
+                <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
                 <Input
                   id="email"
                   type="email"
-                  placeholder={"emailPlaceholder"}
+                  placeholder={t("emailPlaceholder")}
                   {...register("email")}
                   disabled={signInMutation.isPending}
                 />
@@ -94,12 +98,12 @@ export function SignInForm({
 
               <Field>
                 <div className="flex items-center">
-                  <FieldLabel htmlFor="password"> {"password"}</FieldLabel>
+                  <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
                   <a
                     href="/auth/forgot-password"
                     className="ml-auto text-sm underline-offset-2 hover:underline"
                   >
-                    {"forgotPassword"}
+                    {t("forgotPassword")}
                   </a>
                 </div>
                 <Input
@@ -121,27 +125,26 @@ export function SignInForm({
                   className="w-full"
                   disabled={signInMutation.isPending}
                 >
-                  {signInMutation.isPending ? "submitting" : "submit"}
+                  {signInMutation.isPending ? t("submitting") : t("submit")}
                 </Button>
               </Field>
 
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                hoặc
+                {t("or")}
               </FieldSeparator>
 
               <SocialAuthButtons
-               
                 isGoogleLoading={isGoogleLoading}
                 onGoogleSignIn={() => signInWithGoogle(redirectTo)}
               />
 
               <FieldDescription className="text-center">
-                {"noAccount"}{" "}
+                {t("noAccount")}{" "}
                 <a
                   href="/auth/signup"
                   className="font-medium text-primary hover:underline"
                 >
-                  {"signUp"}
+                  {t("signUp")}
                 </a>
               </FieldDescription>
             </FieldGroup>
@@ -150,10 +153,10 @@ export function SignInForm({
           <div className="bg-muted relative hidden md:block">
             <Image
               src="/login-thumbnail.jpg"
-              alt="Image"
+              alt={t("imageAlt")}
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
               fill
-              priority
+              preload
               sizes="(max-width: 768px) 0px, 50vw"
             />
           </div>
@@ -161,13 +164,13 @@ export function SignInForm({
       </Card>
 
       <FieldDescription className="px-6 text-center text-muted-foreground">
-        {"terms"}{" "}
+        {t("terms")}{" "}
         <a href="/terms" className="underline">
-          {"termsLink"}
+          {t("termsLink")}
         </a>{" "}
-        {"termsAnd"}{" "}
+        {t("termsAnd")}{" "}
         <a href="/privacy" className="underline">
-          {"privacyLink"}
+          {t("privacyLink")}
         </a>
         .
       </FieldDescription>

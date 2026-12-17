@@ -313,7 +313,9 @@
       "loginGoogle": "Đăng nhập bằng Google",
       "loginMeta": "Đăng nhập bằng Meta",
       "appleComingSoon": "Đăng nhập Apple sắp ra mắt!",
-      "metaComingSoon": "Đăng nhập Meta sắp ra mắt!"
+      "metaComingSoon": "Đăng nhập Meta sắp ra mắt!",
+      "or": "hoặc",
+      "imageAlt": "Ảnh minh hoạ cửa hàng điện thoại"
     },
     "signUp": {
       "title": "Tạo tài khoản",
@@ -378,7 +380,10 @@
     "invalidEmail": "Email không hợp lệ",
     "passwordMin": "Mật khẩu phải có ít nhất {min} ký tự",
     "nameMin": "Tên phải có ít nhất 2 ký tự",
-    "passwordsNoMatch": "Mật khẩu không khớp"
+    "passwordsNoMatch": "Mật khẩu không khớp",
+    "passwordRequired": "Vui lòng nhập mật khẩu",
+    "passwordUppercase": "Mật khẩu phải có ít nhất một chữ hoa",
+    "passwordDigit": "Mật khẩu phải có ít nhất một chữ số"
   },
   "errors": {
     "invalidProductId": "ID sản phẩm không hợp lệ",

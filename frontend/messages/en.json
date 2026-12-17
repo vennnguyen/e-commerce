@@ -313,7 +313,9 @@
       "loginGoogle": "Login with Google",
       "loginMeta": "Login with Meta",
       "appleComingSoon": "Apple login coming soon!",
-      "metaComingSoon": "Meta login coming soon!"
+      "metaComingSoon": "Meta login coming soon!",
+      "or": "or",
+      "imageAlt": "Phone store illustration"
     },
     "signUp": {
       "title": "Create an account",
@@ -378,7 +380,10 @@
     "invalidEmail": "Invalid email address",
     "passwordMin": "Password must be at least {min} characters",
     "nameMin": "Name must be at least 2 characters",
-    "passwordsNoMatch": "Passwords don't match"
+    "passwordsNoMatch": "Passwords don't match",
+    "passwordRequired": "Please enter your password",
+    "passwordUppercase": "Password must contain at least one uppercase letter",
+    "passwordDigit": "Password must contain at least one digit"
   },
   "errors": {
     "invalidProductId": "Invalid product ID",
