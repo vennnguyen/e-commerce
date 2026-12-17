@@ -31,7 +31,7 @@ export class Category extends BaseUuidEntity {
   isActive: boolean;
 
   @Column({ type: 'int', default: 0 })
-  display_order: number;
+  displayOrder: number;
 
   @DeleteDateColumn({ type: 'timestamptz', nullable: true })
   deletedAt: Date | null;

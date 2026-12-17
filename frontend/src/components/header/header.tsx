@@ -19,6 +19,9 @@ export function Header() {
     success: "Đã đăng xuất",
   });
 
+  // The admin panel has its own sidebar.
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 shadow-sm backdrop-blur-md transition-all duration-150 ease-out">
       <div className="container mx-auto px-4 lg:px-8">

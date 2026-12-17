@@ -70,7 +70,8 @@ export class OrderController {
   @Get('page')
   @ApiOperation({
     summary: 'Danh sách đơn có phân trang (theo role)',
-    description: 'Admin thấy mọi đơn; khách hàng chỉ thấy đơn của mình.',
+    description:
+      'Admin thấy mọi đơn, mỗi đơn kèm customerName và customerPhone; khách hàng chỉ thấy đơn của mình.',
     operationId: 'order_find_page',
   })
   @ApiOkResponse({ schema: { example: ResEx.order.page } })

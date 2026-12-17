@@ -7,22 +7,38 @@ import {
   Param,
   Delete,
   ParseUUIDPipe,
+  Query,
+  Req,
+  ForbiddenException,
+  UnauthorizedException,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ResEx } from 'src/swagger/response-examples';
 import { RequireRoles } from 'src/core/decorators/roles-with-guard.decorator';
 import { UserRole } from 'src/shared/types/enum';
+import { SessionAuthService } from 'src/app/auth/session-auth.service';
+
 @ApiTags('Danh mục (Category)')
 @Controller('category')
 export class CategoryController {
-  constructor(private readonly categoryService: CategoryService) {}
+  constructor(
+    private readonly categoryService: CategoryService,
+    private readonly sessionAuth: SessionAuthService,
+  ) {}
 
   @Post()
   @RequireRoles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Tạo danh mục mới', operationId: 'createCategory' })
+  @ApiOperation({ summary: 'Tạo danh mục', operationId: 'category_create' })
   @ApiResponse({
     description: 'Danh mục được tạo thành công',
     schema: {
@@ -35,8 +51,14 @@ export class CategoryController {
 
   @Get()
   @ApiOperation({
-    summary: 'Lấy danh sách danh mục',
-    operationId: 'getAllCategories',
+    summary: 'Danh sách danh mục',
+    operationId: 'category_find_all',
+  })
+  @ApiQuery({
+    name: 'includeInactive',
+    required: false,
+    description:
+      '[Admin] `true`: gồm cả danh mục đang ẩn (cần quyền admin). Mặc định chỉ danh mục đang hiện.',
   })
   @ApiResponse({
     description: 'Danh sách danh mục',
@@ -44,14 +66,29 @@ export class CategoryController {
       example: ResEx.category.list,
     },
   })
-  findAll() {
-    return this.categoryService.findAll();
+  async findAll(
+    @Req() request: Request,
+    @Query('includeInactive') includeInactive?: string,
+  ) {
+    if (includeInactive !== 'true') return this.categoryService.findAll();
+
+    // The public list needs no session; only this variant is for admins.
+    const user = await this.sessionAuth.resolveAuthenticatedUser(
+      request.headers,
+    );
+    if (!user) {
+      throw new UnauthorizedException('Bạn cần đăng nhập để tiếp tục');
+    }
+    if (user.role !== UserRole.ADMIN) {
+      throw new ForbiddenException('Bạn không có quyền truy cập');
+    }
+    return this.categoryService.findAll({ includeInactive: true });
   }
 
   @Get(':id')
   @ApiOperation({
-    summary: 'Lấy chi tiết danh mục',
-    operationId: 'getCategoryById',
+    summary: 'Chi tiết một danh mục',
+    operationId: 'category_find_one',
   })
   @ApiParam({
     name: 'id',
@@ -71,7 +108,9 @@ export class CategoryController {
   @RequireRoles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Cập nhật danh mục',
-    operationId: 'updateCategory',
+    description:
+      'Trả về danh mục sau khi cập nhật, kể cả khi vừa ẩn (`isActive: false`). `parentId: null` đưa danh mục lên cấp gốc.',
+    operationId: 'category_update',
   })
   @ApiParam({
     name: 'id',
@@ -94,7 +133,7 @@ export class CategoryController {
   @RequireRoles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Xóa danh mục',
-    operationId: 'deleteCategory',
+    operationId: 'category_remove',
   })
   @ApiParam({
     name: 'id',

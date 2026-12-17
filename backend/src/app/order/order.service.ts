@@ -371,8 +371,18 @@ export class OrderService {
     }
 
     const [orders, total] = await qb.getManyAndCount();
+    const admin = isAdmin(user);
     return {
-      data: orders.map((order) => this.toSummary(order)),
+      // Admins list everyone's orders, so they need to see whose each one is.
+      data: orders.map((order) =>
+        admin
+          ? {
+              ...this.toSummary(order),
+              customerName: order.customerName,
+              customerPhone: order.customerPhone,
+            }
+          : this.toSummary(order),
+      ),
       total,
       page,
       limit,

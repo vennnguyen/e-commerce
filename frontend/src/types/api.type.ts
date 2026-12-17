@@ -658,3 +658,263 @@ export interface AddCartItemInput {
   /** 1–99; adds to the quantity already in the cart. */
   quantity: number;
 }
+
+/* ----------------------------------------------------------------------------
+ * Admin
+ * ------------------------------------------------------------------------- */
+
+/** `GET /product/search` as the admin list uses it. */
+export interface AdminProductQuery {
+  query?: string;
+  page?: number;
+  limit?: number;
+  categoryId?: string;
+  /** The search has no "all": the list shows active or inactive products. */
+  isActive: boolean;
+}
+
+export interface AdminProductOptionValueInput {
+  /** Technical code, unique across the product; variants refer to it. */
+  value: string;
+  label: string;
+  priceModifier?: number | null;
+  displayOrder?: number;
+  metadata?: Record<string, unknown> | null;
+}
+
+export interface AdminProductOptionInput {
+  name: string;
+  type?: string;
+  displayOrder?: number;
+  values: AdminProductOptionValueInput[];
+}
+
+/**
+ * PUT semantics per variant: a field left out resets to its default, so send
+ * every field the variant already has.
+ */
+export interface AdminProductVariantInput {
+  sku: string;
+  slug?: string | null;
+  barcode?: string | null;
+  /** null: product price plus the option values' modifiers. */
+  price?: number | null;
+  compareAtPrice?: number | null;
+  stockQuantity: number;
+  lowStockThreshold?: number;
+  weight?: number | null;
+  imageUrl?: string | null;
+  isActive: boolean;
+  optionValues: string[];
+}
+
+export interface AdminProductAttributeInput {
+  key: string;
+  value: string;
+  group?: string | null;
+  displayOrder?: number;
+  isFilterable?: boolean;
+}
+
+/** Body of `POST /product` and `PUT /product/:id`. */
+export interface AdminProductInput {
+  categoryId: string;
+  name: string;
+  slug: string;
+  sku: string;
+  shortDescription?: string | null;
+  description?: string | null;
+  price: number;
+  compareAtPrice?: number | null;
+  /** Ignored when the product has variants: their active stock is summed. */
+  stockQuantity?: number;
+  weight?: number | null;
+  isActive: boolean;
+  isFeatured: boolean;
+  /** Options and variants are sent together; empty lists remove them. */
+  options: AdminProductOptionInput[];
+  variants: AdminProductVariantInput[];
+  /** Replaces every attribute. */
+  attributes: AdminProductAttributeInput[];
+}
+
+/** `GET /category?includeInactive=true` (admin): hidden categories too. */
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  parentId: string | null;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+/** Body of `POST /category` and `PUT /category/:id`. */
+export interface AdminCategoryInput {
+  name: string;
+  slug: string;
+  description: string | null;
+  /** null puts the category at the top level. */
+  parentId: string | null;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+export interface AdminCoupon extends Coupon {
+  usageLimit: number | null;
+  usageLimitPerUser: number | null;
+  usedCount: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminCouponPage {
+  data: AdminCoupon[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface AdminCouponQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  isActive?: boolean;
+}
+
+/** Body of `POST /coupons` and `PUT /coupons/:id`; the code is upper-cased by the server. */
+export interface AdminCouponInput {
+  code: string;
+  description: string | null;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  minOrderAmount: number;
+  maxDiscountAmount: number | null;
+  usageLimit: number | null;
+  usageLimitPerUser: number | null;
+  /** ISO 8601. */
+  validFrom: string;
+  validUntil: string;
+  isActive: boolean;
+}
+
+/** `GET /orders/page` as an admin sees it: each row says whose order it is. */
+export interface AdminOrderSummary extends OrderSummary {
+  customerName: string;
+  customerPhone: string;
+}
+
+export interface AdminOrderPage {
+  data: AdminOrderSummary[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface AdminOrderQuery {
+  page?: number;
+  limit?: number;
+  status?: OrderStatus;
+  paymentStatus?: OrderPaymentStatus;
+  /** Order number, recipient name or phone. */
+  search?: string;
+}
+
+/** `GET /orders/:id/detailed`. */
+export interface AdminOrderDetailed extends Order {
+  /** Null once the account is deleted; the recipient snapshot remains. */
+  user: { id: string; name: string; email: string } | null;
+  coupon: Pick<
+    Coupon,
+    "id" | "code" | "description" | "discountType" | "discountValue" | "minOrderAmount" | "maxDiscountAmount"
+  > | null;
+}
+
+/** `PUT /orders/:id` as an admin: `cancelReason` only goes with `cancelled`. */
+export interface AdminOrderStatusInput {
+  status: OrderStatus;
+  cancelReason?: string | null;
+}
+
+export interface AdminPayment extends Payment {
+  orderNumber: string | null;
+}
+
+export interface AdminPaymentPage {
+  data: AdminPayment[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface AdminPaymentQuery {
+  page?: number;
+  limit?: number;
+  status?: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  orderId?: string;
+}
+
+/** Body of `PATCH /payments/:id/complete|refund`. */
+export interface AdminPaymentStatusInput {
+  transactionId?: string | null;
+  note?: string | null;
+}
+
+/** `GET /dashboard/summary`: one period of whole Vietnam days. */
+export interface DashboardSummary {
+  from: string;
+  to: string;
+  orders: number;
+  paidOrders: number;
+  /** Paid, not cancelled orders, dated by when the money arrived. */
+  revenue: number;
+  averageOrderValue: number;
+  cancelledOrders: number;
+  newProducts: number;
+  newCustomers: number;
+  /** Right now, whatever the period. */
+  pendingOrders: number;
+  toShipOrders: number;
+  /** The same number of days just before `from`. */
+  previous: { orders: number; paidOrders: number; revenue: number };
+}
+
+export interface DashboardOrdersDay {
+  date: string;
+  orders: number;
+  cancelled: number;
+}
+
+export interface DashboardRevenueDay {
+  date: string;
+  revenue: number;
+  orders: number;
+}
+
+export interface DashboardStatusCount {
+  status: OrderStatus;
+  count: number;
+}
+
+export interface DashboardTopProduct {
+  /** Null for a product deleted since. */
+  productId: string | null;
+  name: string;
+  sku: string | null;
+  imageUrl: string | null;
+  quantity: number;
+  revenue: number;
+}
+
+export interface DashboardCategoryRevenue {
+  /** Null groups the lines of deleted products. */
+  categoryId: string | null;
+  name: string | null;
+  revenue: number;
+  quantity: number;
+}

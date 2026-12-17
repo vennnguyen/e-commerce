@@ -19,8 +19,9 @@ function buildNestUrl(path: string[], request: NextRequest): URL {
   const nestPath = path.join("/");
   const url = new URL(`${base}/${nestPath}`);
 
+  // append, not set: repeated keys (?a=1&a=2) must all reach the backend.
   request.nextUrl.searchParams.forEach((value, key) => {
-    url.searchParams.set(key, value);
+    url.searchParams.append(key, value);
   });
 
   return url;
@@ -41,7 +42,8 @@ async function proxyToNest(request: NextRequest, path: string[]) {
   }
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const body = hasBody ? await request.text() : undefined;
+  // Raw bytes: decoding as text would corrupt multipart uploads (images).
+  const body = hasBody ? await request.arrayBuffer() : undefined;
 
   const nestResponse = await fetch(nestUrl.toString(), {
     method: request.method,
@@ -49,7 +51,11 @@ async function proxyToNest(request: NextRequest, path: string[]) {
     body,
   });
 
-  const responseBody = await nestResponse.text();
+  // 204/304 may not carry a body; Response throws if given one, even "".
+  const responseBody =
+    nestResponse.status === 204 || nestResponse.status === 304
+      ? null
+      : await nestResponse.arrayBuffer();
   return new NextResponse(responseBody, {
     status: nestResponse.status,
     headers: {
