@@ -12,11 +12,14 @@ export const useCreatePayment = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreatePaymentInput) => paymentService.create(input),
-    onSuccess: (payment) => {
-      void queryClient.invalidateQueries({
-        queryKey: [...ORDERS_QUERY_KEY, payment.orderId],
-      });
+    // Awaited by mutateAsync: the order is fresh (also when no page shows it
+    // yet, e.g. right after checkout) before the caller navigates to it.
+    onSuccess: async (payment) => {
       void queryClient.invalidateQueries({ queryKey: PAYMENTS_QUERY_KEY });
+      await queryClient.invalidateQueries({
+        queryKey: [...ORDERS_QUERY_KEY, payment.orderId],
+        refetchType: "all",
+      });
     },
   });
 };

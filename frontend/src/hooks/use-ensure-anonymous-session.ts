@@ -29,6 +29,26 @@ function isRateLimitedError(err: unknown): boolean {
   return status === 429;
 }
 
+/**
+ * Returns a function that makes sure the visitor has a session (an anonymous
+ * one for guests) before an action that needs it, such as adding to the cart.
+ * Guests get their anonymous user only when they first need one, so crawlers
+ * and visitors who only browse do not create users.
+ */
+export function useRequireSession() {
+  const { data: session } = useAuthSession();
+  const queryClient = useQueryClient();
+
+  return async (): Promise<void> => {
+    if (session?.isAuthenticated) return;
+    const result = await getAuthClient().signIn.anonymous();
+    if (result?.error) {
+      throw new Error(result.error.message ?? "Anonymous sign-in failed");
+    }
+    await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
+  };
+}
+
 export function useEnsureAnonymousSession() {
   const { data: session, isLoading } = useAuthSession();
   const queryClient = useQueryClient();

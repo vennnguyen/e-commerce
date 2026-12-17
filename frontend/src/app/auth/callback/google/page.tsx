@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import axiosInstance from "@/lib/api/axios";
 import { User } from "@/types/api.type";
 import { AuthMeResponse } from "@/types/hook.type";
@@ -47,7 +48,10 @@ function GoogleCallbackPageInner() {
   useEffect(() => {
     let cancelled = false;
     let redirectTimer: ReturnType<typeof setTimeout> | undefined;
-    const redirectTo = searchParams.get("redirect") || "/product/catalog";
+    const redirectTo = safeRedirectPath(
+      searchParams.get("redirect"),
+      "/product/catalog",
+    );
 
     void (async () => {
       const user = await fetchMeWithRetry();

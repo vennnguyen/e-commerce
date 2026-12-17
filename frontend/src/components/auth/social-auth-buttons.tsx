@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 interface SocialAuthButtonsProps {
   isGoogleLoading: boolean;
@@ -65,15 +66,16 @@ export function SocialAuthButtons({
   isGoogleLoading,
   onGoogleSignIn,
 }: SocialAuthButtonsProps) {
+  const t = useTranslations("auth.signIn");
   return (
     <Field className="grid grid-cols-3 gap-4">
       <Button
         variant="outline"
         type="button"
-        onClick={() => toast.info("Đăng nhập Apple sắp ra mắt!")}
+        onClick={() => toast.info(t("appleComingSoon"))}
       >
         <AppleIcon />
-        <span className="sr-only">Đăng nhập bằng Apple</span>
+        <span className="sr-only">{t("loginApple")}</span>
       </Button>
       <Button
         variant="outline"
@@ -82,15 +84,15 @@ export function SocialAuthButtons({
         onClick={() => onGoogleSignIn()}
       >
         <GoogleIcon />
-        <span className="sr-only">Đăng nhập bằng Google</span>
+        <span className="sr-only">{t("loginGoogle")}</span>
       </Button>
       <Button
         variant="outline"
         type="button"
-        onClick={() => toast.info("Đăng nhập Meta sắp ra mắt!")}
+        onClick={() => toast.info(t("metaComingSoon"))}
       >
         <MetaIcon />
-        <span className="sr-only">Đăng nhập bằng Meta</span>
+        <span className="sr-only">{t("loginMeta")}</span>
       </Button>
     </Field>
   );

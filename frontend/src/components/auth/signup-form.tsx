@@ -18,34 +18,43 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGoogleSignIn, useSignUp } from "@/hooks/user-auth";
 import { SocialAuthButtons } from "./social-auth-buttons";
+import { useTranslations } from "next-intl";
 
 type SignUpFormValues = SignUpDto & { confirmPassword: string };
+const PASSWORD_MIN = 8;
 export function SignUpForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const t = useTranslations("auth.signUp");
+  const tSignIn = useTranslations("auth.signIn");
+  const tToast = useTranslations("auth.toast");
+  const tv = useTranslations("validation");
   const signUpMutation = useSignUp({
-    success: "Đăng kí thành công",
-    error: "Đăng kí thất bại",
-    verifyEmail: "Đăng kí thành công! Vui lòng xác minh email của bạn.",
+    success: tToast("signUpSuccess"),
+    error: tToast("signUpFailed"),
+    verifyEmail: tToast("signUpSuccess"),
   });
   const { signInWithGoogle, isLoading: isGoogleLoading } = useGoogleSignIn({
-    error: "googleInitError",
+    error: tToast("googleInitError"),
   });
   const signUpSchema = useMemo(
     () =>
       z
         .object({
-          name: z.string().min(2),
-          email: z.string().email(),
-          password: z.string().min(6),
+          name: z.string().trim().min(2, tv("nameMin")),
+          email: z.string().email(tv("invalidEmail")),
+          // better-auth rejects passwords shorter than 8 by default.
+          password: z
+            .string()
+            .min(PASSWORD_MIN, tv("passwordMin", { min: PASSWORD_MIN })),
           confirmPassword: z.string(),
         })
         .refine((data) => data.password === data.confirmPassword, {
-          message: "passwordsNoMatch",
+          message: tv("passwordsNoMatch"),
           path: ["confirmPassword"],
         }),
-    [],
+    [tv],
   );
   const {
     register,
@@ -53,6 +62,7 @@ export function SignUpForm({
     formState: { errors },
   } = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
+    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
   });
   const onSubmit = async (data: SignUpFormValues) => {
     const { email, password, name } = data;
@@ -67,23 +77,23 @@ export function SignUpForm({
             <FieldGroup className="gap-3">
               {/* Tiêu đề */}
               <div className="flex flex-col items-center gap-1 text-center">
-                <h1 className="text-xl font-bold">{"title"}</h1>
+                <h1 className="text-xl font-bold">{t("title")}</h1>
 
                 <p className="text-xs text-muted-foreground text-balance">
-                  {"description"}
+                  {t("description")}
                 </p>
               </div>
 
               {/* Họ tên */}
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="name" className="text-sm">
-                  {"fullName"}
+                  {t("fullName")}
                 </FieldLabel>
 
                 <Input
                   id="name"
                   type="text"
-                  placeholder="John Doe"
+                  placeholder={t("fullNamePlaceholder")}
                   className="h-9 text-sm"
                   {...register("name")}
                   disabled={signUpMutation.isPending}
@@ -95,13 +105,13 @@ export function SignUpForm({
               {/* Email */}
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="email" className="text-sm">
-                  {"email"}
+                  {t("email")}
                 </FieldLabel>
 
                 <Input
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
+                  placeholder={t("emailPlaceholder")}
                   className="h-9 text-sm"
                   {...register("email")}
                   disabled={signUpMutation.isPending}
@@ -115,7 +125,7 @@ export function SignUpForm({
               {/* Mật khẩu */}
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="password" className="text-sm">
-                  {"password"}
+                  {t("password")}
                 </FieldLabel>
 
                 <Input
@@ -134,7 +144,7 @@ export function SignUpForm({
               {/* Xác nhận mật khẩu */}
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="confirmPassword" className="text-sm">
-                  {"confirmPassword"}
+                  {t("confirmPassword")}
                 </FieldLabel>
 
                 <Input
@@ -157,25 +167,28 @@ export function SignUpForm({
                   className="h-9 w-full text-sm"
                   disabled={signUpMutation.isPending}
                 >
-                  {signUpMutation.isPending ? "Đang đăng ký..." : "Đăng ký"}
+                  {signUpMutation.isPending ? t("submitting") : t("submit")}
                 </Button>
               </Field>
 
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                hoặc
+                {tSignIn("or")}
               </FieldSeparator>
 
               {/* Google */}
-              <SocialAuthButtons onGoogleSignIn={signInWithGoogle} isGoogleLoading={isGoogleLoading} />
+              <SocialAuthButtons
+                onGoogleSignIn={() => signInWithGoogle()}
+                isGoogleLoading={isGoogleLoading}
+              />
 
               {/* Chuyển sang đăng nhập */}
               <FieldDescription className="text-center text-xs">
-                {"hasAccount"}{" "}
+                {t("hasAccount")}{" "}
                 <a
                   href="/auth/signin"
                   className="font-medium text-primary hover:underline"
                 >
-                  {"signIn"}
+                  {t("signIn")}
                 </a>
               </FieldDescription>
             </FieldGroup>

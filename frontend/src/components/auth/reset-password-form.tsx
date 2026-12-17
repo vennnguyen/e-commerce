@@ -16,6 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import z from "zod";
+import { useTranslations } from "next-intl";
 
 type ResetPasswordFormValues = {
   newPassword: string;
@@ -31,9 +32,12 @@ export function ResetPasswordForm({
   token,
   ...props
 }: ResetPasswordFormProps) {
+  const t = useTranslations("auth.resetPassword");
+  const tToast = useTranslations("auth.toast");
+  const tv = useTranslations("validation");
   const resetPasswordMutation = useResetPassword({
-    success: "Đặt lại mật khẩu thành công!",
-    error: "Đặt lại mật khẩu thất bại",
+    success: tToast("resetPasswordSuccess"),
+    error: tToast("resetPasswordFailed"),
   });
 
   const resetPasswordSchema = useMemo(
@@ -42,16 +46,16 @@ export function ResetPasswordForm({
         .object({
           newPassword: z
             .string()
-            .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
-            .regex(/[A-Z]/, "Mật khẩu phải có ít nhất một chữ hoa")
-            .regex(/[0-9]/, "Mật khẩu phải có ít nhất một chữ số"),
+            .min(8, tv("passwordMin", { min: 8 }))
+            .regex(/[A-Z]/, tv("passwordUppercase"))
+            .regex(/[0-9]/, tv("passwordDigit")),
           confirmPassword: z.string(),
         })
         .refine((data) => data.newPassword === data.confirmPassword, {
-          message: "Mật khẩu không khớp",
+          message: tv("passwordsNoMatch"),
           path: ["confirmPassword"],
         }),
-    [],
+    [tv],
   );
 
   const {
@@ -77,18 +81,18 @@ export function ResetPasswordForm({
           <form onSubmit={handleSubmit(onSubmit)}>
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Đặt lại mật khẩu</h1>
+                <h1 className="text-2xl font-bold">{t("title")}</h1>
                 <p className="text-muted-foreground text-balance">
-                  Nhập mật khẩu mới cho tài khoản của bạn
+                  {t("description")}
                 </p>
               </div>
 
               <Field>
-                <FieldLabel htmlFor="newPassword">Mật khẩu mới</FieldLabel>
+                <FieldLabel htmlFor="newPassword">{t("newPassword")}</FieldLabel>
                 <Input
                   id="newPassword"
                   type="password"
-                  placeholder="Nhập mật khẩu mới"
+                  placeholder={t("newPasswordPlaceholder")}
                   {...register("newPassword")}
                   disabled={resetPasswordMutation.isPending}
                 />
@@ -99,12 +103,12 @@ export function ResetPasswordForm({
 
               <Field>
                 <FieldLabel htmlFor="confirmPassword">
-                  Xác nhận mật khẩu
+                  {t("confirmPassword")}
                 </FieldLabel>
                 <Input
                   id="confirmPassword"
                   type="password"
-                  placeholder="Nhập lại mật khẩu mới"
+                  placeholder={t("confirmPasswordPlaceholder")}
                   {...register("confirmPassword")}
                   disabled={resetPasswordMutation.isPending}
                 />
@@ -120,8 +124,8 @@ export function ResetPasswordForm({
                   disabled={resetPasswordMutation.isPending}
                 >
                   {resetPasswordMutation.isPending
-                    ? "Đang đặt lại..."
-                    : "Đặt lại mật khẩu"}
+                    ? t("submitting")
+                    : t("submit")}
                 </Button>
               </Field>
 
@@ -130,7 +134,7 @@ export function ResetPasswordForm({
                   href="/auth/signin"
                   className="font-medium text-primary hover:underline"
                 >
-                  Quay lại đăng nhập
+                  {t("backToSignIn")}
                 </a>
               </FieldDescription>
             </FieldGroup>

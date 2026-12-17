@@ -90,9 +90,18 @@ export function UserMenu({
           asChild
           className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
         >
-          <Link href="/product/account">
+          <Link href="/account">
             <span>Tài khoản</span>
             <span className="w-1.5 h-1.5 bg-primary/60 rounded-full" />
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          asChild
+          className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
+        >
+          <Link href="/account?tab=orders">
+            <span>Đơn hàng của tôi</span>
           </Link>
         </DropdownMenuItem>
 

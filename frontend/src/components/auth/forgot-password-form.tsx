@@ -17,22 +17,25 @@ import {
 } from "../ui/field";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
+import { useTranslations } from "next-intl";
 
 export function ForgotPasswordForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const t = useTranslations("auth.forgotPassword");
+  const tToast = useTranslations("auth.toast");
+  const tv = useTranslations("validation");
   const forgotPasswordMutation = useForgotPassword({
-    success:
-      "Email đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra email của bạn.",
-    error: "Gửi email đặt lại mật khẩu thất bại. Vui lòng thử lại sau.",
+    success: tToast("forgotPasswordSuccess"),
+    error: tToast("forgotPasswordFailed"),
   });
   const forgotPasswordSchema = useMemo(
     () =>
       z.object({
-        email: z.string().email("Email không hợp lệ"),
+        email: z.string().email(tv("invalidEmail")),
       }),
-    [],
+    [tv],
   );
   const {
     register,
@@ -53,18 +56,18 @@ export function ForgotPasswordForm({
           <form onSubmit={handleSubmit(onSubmit)}>
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Quên mật khẩu</h1>
+                <h1 className="text-2xl font-bold">{t("title")}</h1>
                 <p className="text-muted-foreground text-balance">
-                  Nhập email của bạn để nhận link đặt lại mật khẩu
+                  {t("description")}
                 </p>
               </div>
 
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="m@example.com"
+                  placeholder={t("emailPlaceholder")}
                   {...register("email")}
                   disabled={forgotPasswordMutation.isPending}
                 />
@@ -80,18 +83,18 @@ export function ForgotPasswordForm({
                   disabled={forgotPasswordMutation.isPending}
                 >
                   {forgotPasswordMutation.isPending
-                    ? "Đang gửi..."
-                    : "Gửi email đặt lại mật khẩu"}
+                    ? t("submitting")
+                    : t("submit")}
                 </Button>
               </Field>
 
               <FieldDescription className="text-center">
-                Nhớ mật khẩu?{" "}
+                {t("rememberPassword")}{" "}
                 <a
                   href="/auth/signin"
                   className="font-medium text-primary hover:underline"
                 >
-                  Đăng nhập
+                  {t("signIn")}
                 </a>
               </FieldDescription>
             </FieldGroup>

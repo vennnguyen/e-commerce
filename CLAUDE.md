@@ -105,4 +105,23 @@ This is the main thing to understand before changing anything user- or session-r
 - **Server components by default.** Keep pages and layouts as server components, and fetch their data there with `server-api.ts`. Put `"use client"` only on the smallest interactive leaf (a button, a form, a dropdown) and pass it data as props, rather than marking a whole page or section as a client component. This keeps the client JS bundle small, which is a stated project goal.
 - **i18n.** i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/{vi,en}.json`. Add every new UI string to both files.
 - **Imports and components.** The `@/` alias maps to `frontend/src`. The shadcn/ui primitives in `src/components/ui` are generated (see `components.json`); feature components sit next to them by domain (`auth/`, `header/`).
-- **Data and forms.** Data fetching uses TanStack Query (`src/provider/query-provider.tsx`, `src/lib/query-client.ts`), and forms use react-hook-form + zod.
+- **Data and forms.** Data fetching uses TanStack Query (`src/provider/query-provider.tsx`, `src/lib/query-client.ts`), and forms use react-hook-form + zod. Use `useWatch`, not `watch()`, which the React Compiler lint rejects.
+- **Storefront routes.** These are public, server-rendered catalog pages:
+  - `/product/catalog`: listing via `catalogServer` in `services/catalog.server.ts`.
+  - `/product/[id]`
+  
+  The following are client views over the shared query cache, because they are per-session:
+  - `/cart`
+  - `/checkout`
+  - `/orders/[id]`
+  - `/payment/result`: the payOS return/cancel URL.
+  - `/account?tab=profile|addresses|orders`
+  
+  Exports of a `"use client"` module become client references in server code, so constants that a server page also reads go in a plain module (e.g. `account-tabs.ts`).
+- **API calls.**
+  - `serverApiGet` adds `?locale=` unless you pass `locale: null`. Pass `null` for endpoints whose query DTO rejects unknown params (e.g. `/product/search`).
+  - It throws `ApiHttpError` with a `status`.
+- **Sessions and redirects.**
+  - Guests get their anonymous session on demand, through `useRequireSession()` before the first cart write, not on page view.
+  - Pages that need an account send guests to `/auth/signin?redirect=…`. The sign-in form follows `redirect` only for same-site paths (`safeRedirectPath`).
+- **Images.** Use `ProductImage`. It sends Supabase Storage URLs through `next/image` (`remotePatterns`), renders other hosts unoptimized, and shows a placeholder for a missing or broken file.
