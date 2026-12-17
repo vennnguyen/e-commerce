@@ -15,8 +15,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { ExternalLink, Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminCategories } from "@/hooks/use-admin-catalog";
 import {
-  useAdminCategories,
   useCreateProduct,
   useUpdateProduct,
 } from "@/hooks/use-admin-products";
@@ -207,7 +207,7 @@ export function ProductForm({ product }: { product?: ProductDetailView }) {
   }, onInvalid);
 
   const categoryOptions = flattenCategoryTree(categories);
-  // The product may sit in a category that is now inactive (hidden from the list).
+  // The product may sit in a category that was deleted (absent from the list).
   const categoryMissing =
     product?.categoryId && !categories.some((c) => c.id === product.categoryId);
 
@@ -357,6 +357,7 @@ export function ProductForm({ product }: { product?: ProductDetailView }) {
                             style={{ paddingLeft: `${0.5 + category.depth}rem` }}
                           >
                             {category.name}
+                            {category.isActive ? null : ` (${t("hiddenCategory")})`}
                           </SelectItem>
                         ))}
                       </SelectContent>

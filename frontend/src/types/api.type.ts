@@ -737,3 +737,65 @@ export interface AdminProductInput {
   /** Replaces every attribute. */
   attributes: AdminProductAttributeInput[];
 }
+
+/** `GET /category?includeInactive=true` (admin): hidden categories too. */
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  parentId: string | null;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+/** Body of `POST /category` and `PUT /category/:id`. */
+export interface AdminCategoryInput {
+  name: string;
+  slug: string;
+  description: string | null;
+  /** null puts the category at the top level. */
+  parentId: string | null;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+export interface AdminCoupon extends Coupon {
+  usageLimit: number | null;
+  usageLimitPerUser: number | null;
+  usedCount: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminCouponPage {
+  data: AdminCoupon[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface AdminCouponQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  isActive?: boolean;
+}
+
+/** Body of `POST /coupons` and `PUT /coupons/:id`; the code is upper-cased by the server. */
+export interface AdminCouponInput {
+  code: string;
+  description: string | null;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  minOrderAmount: number;
+  maxDiscountAmount: number | null;
+  usageLimit: number | null;
+  usageLimitPerUser: number | null;
+  /** ISO 8601. */
+  validFrom: string;
+  validUntil: string;
+  isActive: boolean;
+}

@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Package } from "lucide-react";
+import { ArrowLeft, FolderTree, Package, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const NAV = [{ href: "/admin/products", key: "products", icon: Package }] as const;
+const NAV = [
+  { href: "/admin/products", key: "products", icon: Package },
+  { href: "/admin/categories", key: "categories", icon: FolderTree },
+  { href: "/admin/coupons", key: "coupons", icon: TicketPercent },
+] as const;
 
 export function AdminSidebar({ userName }: { userName: string }) {
   const t = useTranslations("admin.nav");

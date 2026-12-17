@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Pencil, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminCategories } from "@/hooks/use-admin-catalog";
 import {
-  useAdminCategories,
   useAdminProducts,
   useDeleteProduct,
 } from "@/hooks/use-admin-products";
@@ -149,6 +149,7 @@ export function AdminProductList({ initial }: { initial: ProductListFilters }) {
                 style={{ paddingLeft: `${0.5 + category.depth}rem` }}
               >
                 {category.name}
+                {category.isActive ? null : ` (${t("hiddenCategory")})`}
               </SelectItem>
             ))}
           </SelectContent>

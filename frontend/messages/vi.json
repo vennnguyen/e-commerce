@@ -602,7 +602,9 @@
       "label": "Điều hướng quản trị",
       "products": "Sản phẩm",
       "signedInAs": "Đăng nhập: {name}",
-      "backToStore": "Về cửa hàng"
+      "backToStore": "Về cửa hàng",
+      "categories": "Danh mục",
+      "coupons": "Mã giảm giá"
     },
     "common": {
       "totalItems": "{total} mục",
@@ -643,7 +645,8 @@
       "deleted": "Đã xoá \"{name}\"",
       "deleteFailed": "Xoá sản phẩm thất bại",
       "deleteTitle": "Xoá sản phẩm?",
-      "deleteDescription": "\"{name}\" sẽ bị gỡ khỏi cửa hàng và giỏ hàng của khách. Các đơn đã đặt vẫn giữ nguyên thông tin sản phẩm."
+      "deleteDescription": "\"{name}\" sẽ bị gỡ khỏi cửa hàng và giỏ hàng của khách. Các đơn đã đặt vẫn giữ nguyên thông tin sản phẩm.",
+      "hiddenCategory": "đang ẩn"
     },
     "productForm": {
       "breadcrumb": "Sản phẩm",
@@ -743,7 +746,8 @@
         "duplicateSku": "SKU bị trùng",
         "variantsMissing": "Đã có tuỳ chọn nhưng chưa có biến thể: bấm \"Tạo biến thể\" hoặc xoá tuỳ chọn.",
         "variantsStale": "Biến thể không khớp tuỳ chọn: bấm \"Cập nhật biến thể\"."
-      }
+      },
+      "hiddenCategory": "đang ẩn"
     },
     "productImages": {
       "title": "Ảnh",
@@ -767,6 +771,123 @@
       "deleteDescription": "File ảnh bị xoá khỏi kho lưu trữ, không khôi phục được.",
       "cancel": "Huỷ",
       "confirmDelete": "Xoá ảnh"
+    },
+    "categories": {
+      "title": "Danh mục",
+      "description": "Sắp xếp danh mục theo cây; danh mục ẩn không hiện ở cửa hàng.",
+      "new": "Thêm danh mục",
+      "empty": "Chưa có danh mục nào.",
+      "hidden": "Đang ẩn",
+      "orderLabel": "Thứ tự {order}",
+      "editNamed": "Sửa {name}",
+      "deleteNamed": "Xoá {name}",
+      "newTitle": "Thêm danh mục",
+      "editTitle": "Sửa danh mục",
+      "dialogDescription": "Danh mục con hiện bên dưới danh mục cha trong cửa hàng.",
+      "name": "Tên danh mục",
+      "slug": "Đường dẫn (slug)",
+      "parent": "Danh mục cha",
+      "noParent": "Không có (cấp gốc)",
+      "descriptionLabel": "Mô tả",
+      "displayOrder": "Thứ tự hiển thị",
+      "displayOrderHint": "Số nhỏ hiện trước.",
+      "isActive": "Hiện ở cửa hàng",
+      "save": "Lưu",
+      "create": "Tạo danh mục",
+      "saved": "Đã lưu danh mục",
+      "created": "Đã tạo danh mục",
+      "saveFailed": "Lưu danh mục thất bại",
+      "deleted": "Đã xoá \"{name}\"",
+      "deleteFailed": "Xoá danh mục thất bại",
+      "deleteTitle": "Xoá danh mục?",
+      "deleteDescription": "\"{name}\" sẽ bị xoá. Chỉ xoá được khi danh mục không còn danh mục con hay sản phẩm.",
+      "errors": {
+        "required": "Không được để trống",
+        "tooLong": "Tối đa {max} ký tự",
+        "slug": "Chỉ dùng chữ thường không dấu, số và dấu gạch ngang",
+        "order": "Nhập số nguyên không âm"
+      }
+    },
+    "coupons": {
+      "title": "Mã giảm giá",
+      "description": "Tạo và theo dõi mã giảm giá cho đơn hàng.",
+      "new": "Thêm mã",
+      "searchPlaceholder": "Tìm theo mã hoặc mô tả",
+      "status": "Trạng thái",
+      "filter": {
+        "all": "Tất cả",
+        "active": "Đang bật",
+        "inactive": "Đang tắt"
+      },
+      "columns": {
+        "code": "Mã",
+        "discount": "Mức giảm",
+        "conditions": "Điều kiện",
+        "usage": "Đã dùng",
+        "validity": "Thời hạn"
+      },
+      "noMatches": "Không có mã nào khớp bộ lọc.",
+      "empty": "Chưa có mã giảm giá nào.",
+      "percentOff": "Giảm {value}%",
+      "percentOffCapped": "Giảm {value}%, tối đa {max}",
+      "amountOff": "Giảm {value}",
+      "minOrder": "Đơn từ {value}",
+      "noMinOrder": "Mọi đơn",
+      "perUser": "{count} lần mỗi khách",
+      "usedUnlimited": "{count} (không giới hạn)",
+      "statuses": {
+        "running": "Đang chạy",
+        "scheduled": "Sắp diễn ra",
+        "expired": "Hết hạn",
+        "usedUp": "Hết lượt",
+        "off": "Đã tắt"
+      },
+      "editNamed": "Sửa mã {code}",
+      "deleteNamed": "Xoá mã {code}",
+      "newTitle": "Thêm mã giảm giá",
+      "editTitle": "Sửa mã giảm giá",
+      "dialogDescription": "Khách nhập mã ở giỏ hàng; mã được kiểm tra lại mỗi lần xem giỏ.",
+      "usedCount": "Đã được dùng {count} lần.",
+      "code": "Mã",
+      "codeHint": "3–50 ký tự: chữ, số, \"_\" hoặc \"-\"; tự viết hoa.",
+      "codePlaceholder": "VD: SALE10",
+      "descriptionLabel": "Mô tả",
+      "discountType": "Kiểu giảm",
+      "types": {
+        "percentage": "Theo phần trăm",
+        "fixed_amount": "Số tiền cố định"
+      },
+      "discountPercent": "Phần trăm giảm (%)",
+      "discountAmount": "Số tiền giảm (₫)",
+      "maxDiscountAmount": "Giảm tối đa (₫)",
+      "maxDiscountHint": "Để trống nếu không giới hạn.",
+      "minOrderAmount": "Giá trị đơn tối thiểu (₫)",
+      "minOrderHint": "Tính trên tiền hàng; để trống là mọi đơn.",
+      "usageLimit": "Tổng số lượt",
+      "usageLimitPerUser": "Số lượt mỗi khách",
+      "limitHint": "Để trống nếu không giới hạn.",
+      "validFrom": "Bắt đầu",
+      "validUntil": "Kết thúc",
+      "isActive": "Bật mã",
+      "save": "Lưu",
+      "create": "Tạo mã",
+      "saved": "Đã lưu mã giảm giá",
+      "created": "Đã tạo mã giảm giá",
+      "saveFailed": "Lưu mã giảm giá thất bại",
+      "deleted": "Đã xoá mã {code}",
+      "deleteFailed": "Xoá mã thất bại",
+      "deleteTitle": "Xoá mã giảm giá?",
+      "deleteDescription": "Mã {code} sẽ không dùng được nữa và bị gỡ khỏi các giỏ hàng. Đơn đã đặt vẫn giữ mức giảm.",
+      "errors": {
+        "required": "Không được để trống",
+        "tooLong": "Tối đa {max} ký tự",
+        "code": "Mã gồm 3–50 ký tự chữ, số, \"_\" hoặc \"-\"",
+        "amount": "Nhập số tiền nguyên, không âm",
+        "amountPositive": "Nhập số tiền nguyên lớn hơn 0",
+        "percent": "Nhập phần trăm từ 0,01 đến 100",
+        "limit": "Nhập số nguyên từ 1 trở lên",
+        "dates": "Thời điểm kết thúc phải sau thời điểm bắt đầu"
+      }
     }
   }
 }

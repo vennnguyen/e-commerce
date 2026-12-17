@@ -602,7 +602,9 @@
       "label": "Admin navigation",
       "products": "Products",
       "signedInAs": "Signed in as {name}",
-      "backToStore": "Back to store"
+      "backToStore": "Back to store",
+      "categories": "Categories",
+      "coupons": "Coupons"
     },
     "common": {
       "totalItems": "{total} items",
@@ -643,7 +645,8 @@
       "deleted": "Deleted \"{name}\"",
       "deleteFailed": "Could not delete the product",
       "deleteTitle": "Delete product?",
-      "deleteDescription": "\"{name}\" will be removed from the store and from customers' carts. Placed orders keep their product details."
+      "deleteDescription": "\"{name}\" will be removed from the store and from customers' carts. Placed orders keep their product details.",
+      "hiddenCategory": "hidden"
     },
     "productForm": {
       "breadcrumb": "Products",
@@ -743,7 +746,8 @@
         "duplicateSku": "Duplicate SKU",
         "variantsMissing": "There are options but no variants: click \"Generate variants\" or remove the options.",
         "variantsStale": "The variants do not match the options: click \"Update variants\"."
-      }
+      },
+      "hiddenCategory": "hidden"
     },
     "productImages": {
       "title": "Images",
@@ -767,6 +771,123 @@
       "deleteDescription": "The file is removed from storage and cannot be restored.",
       "cancel": "Cancel",
       "confirmDelete": "Delete image"
+    },
+    "categories": {
+      "title": "Categories",
+      "description": "Arrange categories in a tree; hidden ones do not show in the store.",
+      "new": "Add category",
+      "empty": "No categories yet.",
+      "hidden": "Hidden",
+      "orderLabel": "Order {order}",
+      "editNamed": "Edit {name}",
+      "deleteNamed": "Delete {name}",
+      "newTitle": "Add category",
+      "editTitle": "Edit category",
+      "dialogDescription": "Subcategories show under their parent in the store.",
+      "name": "Name",
+      "slug": "URL slug",
+      "parent": "Parent category",
+      "noParent": "None (top level)",
+      "descriptionLabel": "Description",
+      "displayOrder": "Display order",
+      "displayOrderHint": "Lower numbers come first.",
+      "isActive": "Show in the store",
+      "save": "Save",
+      "create": "Create category",
+      "saved": "Category saved",
+      "created": "Category created",
+      "saveFailed": "Could not save the category",
+      "deleted": "Deleted \"{name}\"",
+      "deleteFailed": "Could not delete the category",
+      "deleteTitle": "Delete category?",
+      "deleteDescription": "\"{name}\" will be deleted. Only a category with no subcategories or products can be deleted.",
+      "errors": {
+        "required": "Required",
+        "tooLong": "At most {max} characters",
+        "slug": "Use lower-case letters without accents, digits and dashes",
+        "order": "Enter a whole, non-negative number"
+      }
+    },
+    "coupons": {
+      "title": "Coupons",
+      "description": "Create coupons and track their use.",
+      "new": "Add coupon",
+      "searchPlaceholder": "Search by code or description",
+      "status": "Status",
+      "filter": {
+        "all": "All",
+        "active": "On",
+        "inactive": "Off"
+      },
+      "columns": {
+        "code": "Code",
+        "discount": "Discount",
+        "conditions": "Conditions",
+        "usage": "Used",
+        "validity": "Validity"
+      },
+      "noMatches": "No coupons match these filters.",
+      "empty": "No coupons yet.",
+      "percentOff": "{value}% off",
+      "percentOffCapped": "{value}% off, up to {max}",
+      "amountOff": "{value} off",
+      "minOrder": "Orders from {value}",
+      "noMinOrder": "Any order",
+      "perUser": "{count} per customer",
+      "usedUnlimited": "{count} (no limit)",
+      "statuses": {
+        "running": "Running",
+        "scheduled": "Scheduled",
+        "expired": "Expired",
+        "usedUp": "Used up",
+        "off": "Off"
+      },
+      "editNamed": "Edit coupon {code}",
+      "deleteNamed": "Delete coupon {code}",
+      "newTitle": "Add coupon",
+      "editTitle": "Edit coupon",
+      "dialogDescription": "Customers enter the code in the cart; it is checked again each time the cart is viewed.",
+      "usedCount": "Used {count} times.",
+      "code": "Code",
+      "codeHint": "3–50 letters, digits, \"_\" or \"-\"; upper-cased.",
+      "codePlaceholder": "E.g. SALE10",
+      "descriptionLabel": "Description",
+      "discountType": "Discount type",
+      "types": {
+        "percentage": "Percentage",
+        "fixed_amount": "Fixed amount"
+      },
+      "discountPercent": "Percent off (%)",
+      "discountAmount": "Amount off (₫)",
+      "maxDiscountAmount": "Maximum discount (₫)",
+      "maxDiscountHint": "Leave empty for no cap.",
+      "minOrderAmount": "Minimum order (₫)",
+      "minOrderHint": "Of the items' total; leave empty for any order.",
+      "usageLimit": "Total uses",
+      "usageLimitPerUser": "Uses per customer",
+      "limitHint": "Leave empty for no limit.",
+      "validFrom": "Starts",
+      "validUntil": "Ends",
+      "isActive": "Coupon on",
+      "save": "Save",
+      "create": "Create coupon",
+      "saved": "Coupon saved",
+      "created": "Coupon created",
+      "saveFailed": "Could not save the coupon",
+      "deleted": "Deleted coupon {code}",
+      "deleteFailed": "Could not delete the coupon",
+      "deleteTitle": "Delete coupon?",
+      "deleteDescription": "Coupon {code} will stop working and be removed from carts. Placed orders keep their discount.",
+      "errors": {
+        "required": "Required",
+        "tooLong": "At most {max} characters",
+        "code": "Use 3–50 letters, digits, \"_\" or \"-\"",
+        "amount": "Enter a whole, non-negative amount",
+        "amountPositive": "Enter a whole amount above 0",
+        "percent": "Enter a percentage from 0.01 to 100",
+        "limit": "Enter a whole number of at least 1",
+        "dates": "The end must be after the start"
+      }
     }
   }
 }

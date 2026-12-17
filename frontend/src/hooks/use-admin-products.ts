@@ -14,7 +14,6 @@ import type {
 } from "@/types/api.type";
 
 export const ADMIN_PRODUCTS_KEY = ["admin", "products"] as const;
-export const ADMIN_CATEGORIES_KEY = ["admin", "categories"] as const;
 
 const detailKey = (id: string) => [...ADMIN_PRODUCTS_KEY, "detail", id] as const;
 
@@ -32,12 +31,6 @@ export const useAdminProduct = (id: string | undefined) =>
     enabled: Boolean(id),
   });
 
-export const useAdminCategories = () =>
-  useQuery({
-    queryKey: ADMIN_CATEGORIES_KEY,
-    queryFn: () => adminProductService.categories(),
-    staleTime: 60_000,
-  });
 
 /** Lists go stale after any change; the detail is replaced by the response. */
 function useProductMutation<TVars>(

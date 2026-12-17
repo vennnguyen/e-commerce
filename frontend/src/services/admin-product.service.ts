@@ -2,7 +2,6 @@ import axiosInstance from "@/lib/api/axios";
 import type {
   AdminProductInput,
   AdminProductQuery,
-  CatalogCategory,
   ProductDetailView,
   ProductImage,
   ProductResponse,
@@ -46,10 +45,6 @@ export const adminProductService = {
     await axiosInstance.delete(`/product/${id}`);
   },
 
-  async categories(): Promise<CatalogCategory[]> {
-    const { data } = await axiosInstance.get<CatalogCategory[]>("/category");
-    return data;
-  },
 
   /** Up to 10 JPEG/PNG/GIF/WebP files of 5 MB; the first becomes primary if none is. */
   async uploadImages(productId: string, files: File[]): Promise<ProductImage[]> {
