@@ -50,7 +50,10 @@ pnpm test -- src/app/category/category.controller.spec.ts   # single file
 pnpm test -- -t "should be defined"                         # single test by name
 pnpm migration:generate src/migrations/<Name>   # diff entities -> new migration
 pnpm migration:run | migration:revert | migration:show
+pnpm seed:demo seed-data/demo-catalog.json seed-data/images   # demo catalog (DEMO- SKUs), idempotent
+pnpm seed:demo --purge                                        # hard-delete every DEMO- product and its image files
 ```
+`seed:demo` goes through the real services (no HTTP, no admin session). Images are `<SKU>-<n>.jpg|png|webp` files (1 is primary); a rerun attaches images to demo products that still have none. `backend/seed-data/` is gitignored: the catalog facts come from a retailer and must not be committed or shipped.
 `test:e2e` points to `test/jest-e2e.json`, which does not exist yet. The existing specs only check that controllers construct. Provide services as `{ provide: X, useValue: {} }` mocks, and include `SessionAuthService` for any controller that uses `@RequireRoles`/`AuthGuard`. `uuid@14` is ESM-only, so Jest maps it to `test/mocks/uuid.ts` (see `moduleNameMapper` in `package.json`).
 
 Frontend (`cd frontend`):

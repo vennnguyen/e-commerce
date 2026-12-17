@@ -22,6 +22,7 @@
     "migration:generate": "pnpm typeorm migration:generate -d src/config/database/data-source.ts",
     "migration:run": "pnpm typeorm migration:run -d src/config/database/data-source.ts",
     "migration:revert": "pnpm typeorm migration:revert -d src/config/database/data-source.ts",
+    "seed:demo": "ts-node -r tsconfig-paths/register --transpile-only src/seeds/demo-catalog.seed.ts",
     "migration:show": "pnpm typeorm migration:show -d src/config/database/data-source.ts"
   },
   "dependencies": {
