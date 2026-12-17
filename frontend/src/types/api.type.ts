@@ -658,3 +658,82 @@ export interface AddCartItemInput {
   /** 1–99; adds to the quantity already in the cart. */
   quantity: number;
 }
+
+/* ----------------------------------------------------------------------------
+ * Admin
+ * ------------------------------------------------------------------------- */
+
+/** `GET /product/search` as the admin list uses it. */
+export interface AdminProductQuery {
+  query?: string;
+  page?: number;
+  limit?: number;
+  categoryId?: string;
+  /** The search has no "all": the list shows active or inactive products. */
+  isActive: boolean;
+}
+
+export interface AdminProductOptionValueInput {
+  /** Technical code, unique across the product; variants refer to it. */
+  value: string;
+  label: string;
+  priceModifier?: number | null;
+  displayOrder?: number;
+  metadata?: Record<string, unknown> | null;
+}
+
+export interface AdminProductOptionInput {
+  name: string;
+  type?: string;
+  displayOrder?: number;
+  values: AdminProductOptionValueInput[];
+}
+
+/**
+ * PUT semantics per variant: a field left out resets to its default, so send
+ * every field the variant already has.
+ */
+export interface AdminProductVariantInput {
+  sku: string;
+  slug?: string | null;
+  barcode?: string | null;
+  /** null: product price plus the option values' modifiers. */
+  price?: number | null;
+  compareAtPrice?: number | null;
+  stockQuantity: number;
+  lowStockThreshold?: number;
+  weight?: number | null;
+  imageUrl?: string | null;
+  isActive: boolean;
+  optionValues: string[];
+}
+
+export interface AdminProductAttributeInput {
+  key: string;
+  value: string;
+  group?: string | null;
+  displayOrder?: number;
+  isFilterable?: boolean;
+}
+
+/** Body of `POST /product` and `PUT /product/:id`. */
+export interface AdminProductInput {
+  categoryId: string;
+  name: string;
+  slug: string;
+  sku: string;
+  shortDescription?: string | null;
+  description?: string | null;
+  price: number;
+  compareAtPrice?: number | null;
+  /** Ignored when the product has variants: their active stock is summed. */
+  stockQuantity?: number;
+  weight?: number | null;
+  isActive: boolean;
+  isFeatured: boolean;
+  /** Options and variants are sent together; empty lists remove them. */
+  options: AdminProductOptionInput[];
+  variants: AdminProductVariantInput[];
+  /** Replaces every attribute. */
+  attributes: AdminProductAttributeInput[];
+}
