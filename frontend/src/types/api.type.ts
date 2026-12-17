@@ -799,3 +799,68 @@ export interface AdminCouponInput {
   validUntil: string;
   isActive: boolean;
 }
+
+/** `GET /orders/page` as an admin sees it: each row says whose order it is. */
+export interface AdminOrderSummary extends OrderSummary {
+  customerName: string;
+  customerPhone: string;
+}
+
+export interface AdminOrderPage {
+  data: AdminOrderSummary[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface AdminOrderQuery {
+  page?: number;
+  limit?: number;
+  status?: OrderStatus;
+  paymentStatus?: OrderPaymentStatus;
+  /** Order number, recipient name or phone. */
+  search?: string;
+}
+
+/** `GET /orders/:id/detailed`. */
+export interface AdminOrderDetailed extends Order {
+  /** Null once the account is deleted; the recipient snapshot remains. */
+  user: { id: string; name: string; email: string } | null;
+  coupon: Pick<
+    Coupon,
+    "id" | "code" | "description" | "discountType" | "discountValue" | "minOrderAmount" | "maxDiscountAmount"
+  > | null;
+}
+
+/** `PUT /orders/:id` as an admin: `cancelReason` only goes with `cancelled`. */
+export interface AdminOrderStatusInput {
+  status: OrderStatus;
+  cancelReason?: string | null;
+}
+
+export interface AdminPayment extends Payment {
+  orderNumber: string | null;
+}
+
+export interface AdminPaymentPage {
+  data: AdminPayment[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface AdminPaymentQuery {
+  page?: number;
+  limit?: number;
+  status?: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  orderId?: string;
+}
+
+/** Body of `PATCH /payments/:id/complete|refund`. */
+export interface AdminPaymentStatusInput {
+  transactionId?: string | null;
+  note?: string | null;
+}

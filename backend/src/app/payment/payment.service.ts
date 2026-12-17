@@ -217,6 +217,8 @@ export class PaymentService {
     const limit = query.limit ?? 10;
     const qb = this.paymentRepository
       .createQueryBuilder('p')
+      .leftJoin('p.order', 'o')
+      .addSelect(['o.id', 'o.orderNumber'])
       .orderBy('p.createdAt', 'DESC')
       .addOrderBy('p.id', 'DESC')
       .skip((page - 1) * limit)
@@ -232,7 +234,10 @@ export class PaymentService {
     }
     const [rows, total] = await qb.getManyAndCount();
     return {
-      data: rows.map((payment) => this.toView(payment)),
+      data: rows.map((payment) => ({
+        ...this.toView(payment),
+        orderNumber: payment.order?.orderNumber ?? null,
+      })),
       total,
       page,
       limit,

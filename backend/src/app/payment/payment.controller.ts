@@ -48,11 +48,17 @@ export class PaymentController {
   @UseGuards(AuthGuard)
   @ApiOperation({
     summary: 'Danh sách thanh toán có phân trang (theo role)',
-    description: 'Admin thấy mọi thanh toán; khách hàng chỉ thấy của mình.',
+    description:
+      'Admin thấy mọi thanh toán; khách hàng chỉ thấy của mình. Mỗi dòng kèm orderNumber.',
     operationId: 'payment_find_page',
   })
   @ApiOkResponse({
-    schema: { example: { ...ResEx.payment.page, data: [ResEx.payment.one] } },
+    schema: {
+      example: {
+        ...ResEx.payment.page,
+        data: [{ ...ResEx.payment.one, orderNumber: 'DH261215000042' }],
+      },
+    },
   })
   page(@CurrentUser() user: User, @Query() query: PaymentPageQueryDto) {
     return this.paymentService.page(user, query);

@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, FolderTree, Package, TicketPercent } from "lucide-react";
+import { ArrowLeft, CreditCard, FolderTree, Package, ReceiptText, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { href: "/admin/orders", key: "orders", icon: ReceiptText },
+  { href: "/admin/payments", key: "payments", icon: CreditCard },
   { href: "/admin/products", key: "products", icon: Package },
   { href: "/admin/categories", key: "categories", icon: FolderTree },
   { href: "/admin/coupons", key: "coupons", icon: TicketPercent },

@@ -604,7 +604,9 @@
       "signedInAs": "Đăng nhập: {name}",
       "backToStore": "Về cửa hàng",
       "categories": "Danh mục",
-      "coupons": "Mã giảm giá"
+      "coupons": "Mã giảm giá",
+      "orders": "Đơn hàng",
+      "payments": "Thanh toán"
     },
     "common": {
       "totalItems": "{total} mục",
@@ -887,6 +889,134 @@
         "percent": "Nhập phần trăm từ 0,01 đến 100",
         "limit": "Nhập số nguyên từ 1 trở lên",
         "dates": "Thời điểm kết thúc phải sau thời điểm bắt đầu"
+      }
+    },
+    "orders": {
+      "title": "Đơn hàng",
+      "description": "Theo dõi, xác nhận và giao đơn hàng.",
+      "searchPlaceholder": "Tìm theo mã đơn, tên hoặc SĐT người nhận",
+      "status": "Trạng thái đơn",
+      "allStatuses": "Mọi trạng thái",
+      "paymentStatus": "Trạng thái thanh toán",
+      "allPaymentStatuses": "Mọi trạng thái thanh toán",
+      "columns": {
+        "order": "Mã đơn",
+        "customer": "Người nhận",
+        "items": "Sản phẩm",
+        "total": "Tổng tiền",
+        "status": "Trạng thái",
+        "payment": "Thanh toán"
+      },
+      "empty": "Chưa có đơn hàng nào.",
+      "noMatches": "Không có đơn nào khớp bộ lọc.",
+      "moreItems": "+{count} sản phẩm khác"
+    },
+    "orderDetail": {
+      "metaTitle": "Chi tiết đơn hàng",
+      "title": "Đơn hàng {number}",
+      "placedAt": "Đặt lúc {time}",
+      "back": "Tất cả đơn hàng",
+      "notFound": "Không tìm thấy đơn hàng.",
+      "statusFailed": "Không đổi được trạng thái đơn",
+      "cancelReason": "Lý do huỷ",
+      "cancelReasonPlaceholder": "Khách sẽ thấy lý do này trong đơn hàng của họ.",
+      "transitions": {
+        "confirmed": {
+          "open": "Xác nhận đơn",
+          "title": "Xác nhận đơn hàng?",
+          "description": "Đơn {number} sẽ chuyển sang đã xác nhận và không còn tự huỷ khi quá hạn thanh toán.",
+          "submit": "Xác nhận",
+          "done": "Đã xác nhận đơn hàng"
+        },
+        "shipping": {
+          "open": "Bắt đầu giao",
+          "title": "Bắt đầu giao hàng?",
+          "description": "Đơn {number} sẽ chuyển sang đang giao. Từ đây không thể huỷ đơn.",
+          "submit": "Bắt đầu giao",
+          "done": "Đơn hàng đang được giao"
+        },
+        "delivered": {
+          "open": "Đã giao hàng",
+          "title": "Đánh dấu đã giao?",
+          "description": "Đơn {number} sẽ hoàn tất. Đơn COD sẽ được ghi nhận là đã thu tiền.",
+          "submit": "Đã giao",
+          "done": "Đã giao đơn hàng"
+        },
+        "cancelled": {
+          "open": "Huỷ đơn",
+          "title": "Huỷ đơn hàng?",
+          "description": "Đơn {number} sẽ bị huỷ, sản phẩm trả lại kho và mã giảm giá được hoàn lượt. Không thể hoàn tác.",
+          "submit": "Huỷ đơn",
+          "done": "Đã huỷ đơn hàng"
+        }
+      },
+      "confirmNeedsPayment": "Chỉ xác nhận được khi khách chọn thanh toán khi nhận hàng (COD) hoặc đã thanh toán.",
+      "refundNeeded": "Đơn đã huỷ nhưng khách đã thanh toán. Hãy hoàn tiền cho khách rồi ghi nhận ở mục Thanh toán bên dưới.",
+      "items": "Sản phẩm ({count})",
+      "payments": "Thanh toán",
+      "noPayments": "Khách chưa chọn cách thanh toán.",
+      "customer": "Khách hàng",
+      "account": "Tài khoản",
+      "accountDeleted": "Tài khoản đã bị xoá",
+      "recipient": "Người nhận",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "address": "Địa chỉ",
+      "note": "Ghi chú",
+      "timeline": "Mốc thời gian",
+      "events": {
+        "placed": "Đặt hàng",
+        "expires": "Hạn thanh toán",
+        "confirmed": "Xác nhận",
+        "shipped": "Bắt đầu giao",
+        "delivered": "Đã giao",
+        "cancelled": "Đã huỷ"
+      },
+      "coupon": "Mã giảm giá"
+    },
+    "payments": {
+      "title": "Thanh toán",
+      "description": "Mọi lần thanh toán của khách: ghi nhận tiền đã nhận và hoàn tiền.",
+      "allStatuses": "Mọi trạng thái",
+      "allMethods": "Mọi phương thức",
+      "statuses": {
+        "pending": "Đang chờ",
+        "completed": "Đã nhận tiền",
+        "failed": "Thất bại",
+        "cancelled": "Đã huỷ",
+        "expired": "Hết hạn",
+        "refunded": "Đã hoàn tiền"
+      },
+      "columns": {
+        "order": "Đơn hàng",
+        "method": "Phương thức",
+        "amount": "Số tiền",
+        "status": "Trạng thái",
+        "reference": "Tham chiếu",
+        "actions": "Thao tác"
+      },
+      "empty": "Chưa có thanh toán nào.",
+      "noMatches": "Không có thanh toán nào khớp bộ lọc.",
+      "paidAt": "Nhận lúc {time}",
+      "refundedAt": "Hoàn lúc {time}",
+      "transactionId": "Mã giao dịch",
+      "transactionPlaceholder": "VD: mã chuyển khoản ngân hàng",
+      "note": "Ghi chú",
+      "complete": {
+        "open": "Đã nhận tiền",
+        "title": "Ghi nhận đã nhận tiền?",
+        "description": "Ghi nhận {amount} cho đơn {label}. Đơn hàng sẽ chuyển sang đã thanh toán.",
+        "submit": "Ghi nhận",
+        "done": "Đã ghi nhận thanh toán",
+        "failed": "Không ghi nhận được thanh toán"
+      },
+      "refund": {
+        "open": "Hoàn tiền",
+        "title": "Ghi nhận đã hoàn tiền?",
+        "description": "Ghi nhận đã hoàn {amount} cho đơn {label}. Hệ thống không chuyển tiền: hãy hoàn tiền cho khách trước.",
+        "submit": "Ghi nhận hoàn tiền",
+        "done": "Đã ghi nhận hoàn tiền",
+        "failed": "Không ghi nhận được hoàn tiền"
       }
     }
   }

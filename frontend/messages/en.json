@@ -604,7 +604,9 @@
       "signedInAs": "Signed in as {name}",
       "backToStore": "Back to store",
       "categories": "Categories",
-      "coupons": "Coupons"
+      "coupons": "Coupons",
+      "orders": "Orders",
+      "payments": "Payments"
     },
     "common": {
       "totalItems": "{total} items",
@@ -887,6 +889,134 @@
         "percent": "Enter a percentage from 0.01 to 100",
         "limit": "Enter a whole number of at least 1",
         "dates": "The end must be after the start"
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Track, confirm and ship orders.",
+      "searchPlaceholder": "Search by order number, recipient name or phone",
+      "status": "Order status",
+      "allStatuses": "All statuses",
+      "paymentStatus": "Payment status",
+      "allPaymentStatuses": "All payment statuses",
+      "columns": {
+        "order": "Order",
+        "customer": "Recipient",
+        "items": "Items",
+        "total": "Total",
+        "status": "Status",
+        "payment": "Payment"
+      },
+      "empty": "No orders yet.",
+      "noMatches": "No orders match these filters.",
+      "moreItems": "+{count} more"
+    },
+    "orderDetail": {
+      "metaTitle": "Order details",
+      "title": "Order {number}",
+      "placedAt": "Placed {time}",
+      "back": "All orders",
+      "notFound": "Order not found.",
+      "statusFailed": "Could not change the order status",
+      "cancelReason": "Reason",
+      "cancelReasonPlaceholder": "The customer sees this on their order.",
+      "transitions": {
+        "confirmed": {
+          "open": "Confirm order",
+          "title": "Confirm this order?",
+          "description": "Order {number} becomes confirmed and is no longer cancelled when its payment window ends.",
+          "submit": "Confirm",
+          "done": "Order confirmed"
+        },
+        "shipping": {
+          "open": "Start shipping",
+          "title": "Start shipping?",
+          "description": "Order {number} becomes shipping. It cannot be cancelled after this.",
+          "submit": "Start shipping",
+          "done": "Order is shipping"
+        },
+        "delivered": {
+          "open": "Mark delivered",
+          "title": "Mark as delivered?",
+          "description": "Order {number} is completed. A COD order is recorded as paid.",
+          "submit": "Mark delivered",
+          "done": "Order delivered"
+        },
+        "cancelled": {
+          "open": "Cancel order",
+          "title": "Cancel this order?",
+          "description": "Order {number} is cancelled, its items go back to stock and its coupon use is released. This cannot be undone.",
+          "submit": "Cancel order",
+          "done": "Order cancelled"
+        }
+      },
+      "confirmNeedsPayment": "An order can be confirmed once the customer chooses cash on delivery (COD) or has paid.",
+      "refundNeeded": "This order was cancelled after the customer paid. Refund them, then record it under Payments below.",
+      "items": "Items ({count})",
+      "payments": "Payments",
+      "noPayments": "The customer has not chosen how to pay.",
+      "customer": "Customer",
+      "account": "Account",
+      "accountDeleted": "Account deleted",
+      "recipient": "Recipient",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "note": "Note",
+      "timeline": "Timeline",
+      "events": {
+        "placed": "Placed",
+        "expires": "Pay by",
+        "confirmed": "Confirmed",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "coupon": "Coupon"
+    },
+    "payments": {
+      "title": "Payments",
+      "description": "Every payment attempt: record money received and refunds.",
+      "allStatuses": "All statuses",
+      "allMethods": "All methods",
+      "statuses": {
+        "pending": "Pending",
+        "completed": "Received",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "expired": "Expired",
+        "refunded": "Refunded"
+      },
+      "columns": {
+        "order": "Order",
+        "method": "Method",
+        "amount": "Amount",
+        "status": "Status",
+        "reference": "Reference",
+        "actions": "Actions"
+      },
+      "empty": "No payments yet.",
+      "noMatches": "No payments match these filters.",
+      "paidAt": "Received {time}",
+      "refundedAt": "Refunded {time}",
+      "transactionId": "Transaction ID",
+      "transactionPlaceholder": "E.g. the bank transfer reference",
+      "note": "Note",
+      "complete": {
+        "open": "Mark received",
+        "title": "Record money received?",
+        "description": "Records {amount} for order {label}. The order becomes paid.",
+        "submit": "Record",
+        "done": "Payment recorded",
+        "failed": "Could not record the payment"
+      },
+      "refund": {
+        "open": "Refund",
+        "title": "Record a refund?",
+        "description": "Records a refund of {amount} for order {label}. No money is moved here: refund the customer first.",
+        "submit": "Record refund",
+        "done": "Refund recorded",
+        "failed": "Could not record the refund"
       }
     }
   }
