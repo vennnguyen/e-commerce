@@ -9,6 +9,9 @@ import { Toaster } from "sonner";
 import "./globals.css";
 
 import { Header } from "@/components/header/header";
+import { HideOnAdmin } from "@/components/footer/hide-on-admin";
+import { SiteFooter } from "@/components/footer/site-footer";
+import { DEFAULT_OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/site";
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -21,10 +24,23 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("layout");
+  const [t, locale] = await Promise.all([
+    getTranslations("layout"),
+    getLocale(),
+  ]);
   return {
-    title: t("title"),
+    // Relative canonical/OG URLs resolve against the storefront origin.
+    metadataBase: siteUrl(),
+    title: { default: t("title"), template: `%s | ${SITE_NAME}` },
     description: t("description"),
+    applicationName: SITE_NAME,
+    openGraph: {
+      siteName: SITE_NAME,
+      type: "website",
+      locale: locale === "en" ? "en_US" : "vi_VN",
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE.url] },
   };
 }
 
@@ -40,6 +56,9 @@ async function RootLayoutIntl({
       <QueryProvider>
         <Header/>
         {children}
+        <HideOnAdmin>
+          <SiteFooter />
+        </HideOnAdmin>
         <Toaster position="bottom-right" richColors />
       </QueryProvider>
     </NextIntlClientProvider>

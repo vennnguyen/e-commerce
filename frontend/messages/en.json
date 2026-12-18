@@ -14,7 +14,10 @@
     "signOut": "Sign out",
     "signingOut": "Signing out...",
     "account": "Account",
-    "signedOut": "Signed out"
+    "signedOut": "Signed out",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNav": "Main navigation"
   },
   "common": {
     "cart": "Cart",
@@ -34,8 +37,8 @@
     "sku": "SKU"
   },
   "layout": {
-    "title": "MtikTech - E-commerce Platform",
-    "description": "MtikTech - Leading technology product provider in Vietnam"
+    "title": "Mtiktech — Phones, laptops and tech accessories",
+    "description": "Mtiktech - A leading provider of tech products in Vietnam"
   },
   "shopcart": {
     "breadcrumb": "Cart",
@@ -1085,5 +1088,117 @@
         "quantity": "Quantity"
       }
     }
+  },
+  "home": {
+    "metaTitle": "{brand} — Phones, laptops and tech accessories",
+    "metaDescription": "Shop phones, laptops, tablets, smartwatches, headphones and accessories at {brand}: great prices, nationwide delivery, cash on delivery or bank transfer.",
+    "hero": {
+      "name": "MacBook Pro",
+      "variant": "M5 Pro",
+      "description": "The newest laptop with the powerful M5 Pro chip, outstanding performance and impressive battery life.",
+      "priceFrom": "From",
+      "colorLabel": "Color",
+      "storageLabel": "Storage",
+      "colorBlack": "Black",
+      "colorSilver": "Silver",
+      "colorWhite": "White",
+      "buyNow": "Buy now",
+      "share": "Share",
+      "linkCopied": "Link copied",
+      "modelAlt": "MacBook Pro illustration",
+      "modelAttribution": "MacBook model by LukeModels75 (CC BY 4.0)"
+    },
+    "explore": {
+      "kicker": "Categories",
+      "title": "Explore <primary>products</primary>",
+      "viewAll": "View all",
+      "showing": "Showing <b>{shown}</b> / <b>{total}</b> products"
+    },
+    "coupons": {
+      "kicker": "Deals",
+      "title": "Latest promo codes",
+      "subtitle": "Updated all the time — enter a code at checkout to get the discount.",
+      "shopNow": "Shop now",
+      "percentOff": "% OFF",
+      "amountOff": "OFF",
+      "millionSuffix": "M",
+      "minOrder": "For orders from {amount}",
+      "anyOrder": "For any order",
+      "maxDiscount": "Up to {amount} off",
+      "validUntil": "Valid until {date}",
+      "copy": "Copy code {code}",
+      "copied": "Code {code} copied",
+      "copyFailed": "Could not copy, please copy the code by hand",
+      "hint": "Enter the code at checkout on the {brand} store."
+    },
+    "features": {
+      "heading": "Shop smart with <brand>{name}</brand>",
+      "learnMore": "Learn more",
+      "techTitle": "Latest technology",
+      "techDesc": "We keep bringing in the newest tech products from the world's leading brands.",
+      "tech1": "Leading brands (Apple, Samsung...)",
+      "tech2": "12-month 1-for-1 warranty",
+      "tech3": "0% interest credit card instalments",
+      "priceTitle": "Best prices",
+      "priceDesc": "Competitive prices backed by a special retail pricing policy.",
+      "price1": "Price difference refunded if you find it cheaper",
+      "price2": "Trade-in bonus of up to 2 million VND",
+      "price3": "Extra discount when paying by bank transfer",
+      "shippingTitle": "Free shipping",
+      "shippingDesc": "Free nationwide delivery on eligible orders, fast delivery within 24h.",
+      "shipping1": "2-hour express delivery in the inner city",
+      "shipping2": "Safe 3-layer shockproof packaging",
+      "shipping3": "Inspect the goods freely on delivery"
+    },
+    "promo": {
+      "flagshipTitle": "FLAGSHIP PRO",
+      "flagshipDesc": "The newest premium line with top-tier design and advanced technology.",
+      "flagshipCta": "Explore now",
+      "flagshipAlt": "A person working on a laptop",
+      "specialTitle": "SPECIAL EDITION",
+      "specialDesc": "Discover the limited edition collection with a unique design made for winter.",
+      "specialCta": "See more",
+      "specialAlt": "Tablets, power banks and accessories"
+    },
+    "brands": "Partner brands",
+    "spotlight": {
+      "title": "Featured this week",
+      "subtitle": "A collection of top-end tech devices picked just for you.",
+      "kicker": "Featured product",
+      "retailPrice": "Retail price",
+      "buyNow": "Buy now"
+    },
+    "sale": {
+      "badge": "Limited-time offer",
+      "title": "Up to 70% off!",
+      "description": "Grab tech products at unbeatable prices. The offer only runs for a limited time!",
+      "cta": "Shop now",
+      "imageAlt": "A happy customer shopping for tech devices"
+    }
+  },
+  "footer": {
+    "brandDesc": "A leading provider of tech products in Vietnam.",
+    "productsTitle": "Products",
+    "supportTitle": "Support",
+    "helpCenter": "Help center",
+    "warranty": "Warranty policy",
+    "returns": "Returns",
+    "payment": "Payment",
+    "shipping": "Shipping",
+    "contactTitle": "Contact",
+    "hotline": "Hotline: 1900 xxxx xx",
+    "email": "Email: support@example.com",
+    "address": "Address: 123 ABC Street, District 1, HCMC",
+    "fastShipping": "Fast delivery",
+    "nationwide": "Nationwide",
+    "genuineWarranty": "Official warranty",
+    "warrantyPeriod": "12-24 months",
+    "diversePayment": "Flexible payment",
+    "paymentMethods": "COD, QR bank transfer",
+    "support247": "24/7 support",
+    "alwaysReady": "Always here",
+    "copyright": "© {year} {brand}. All rights reserved.",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy"
   }
 }

@@ -338,3 +338,65 @@
     min-height: 12rem;
   }
 }
+
+/* ── Landing ──────────────────────────────────────────────────── */
+
+/* Brand strip: the list is rendered twice, so -50% loops seamlessly. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@layer components {
+  .marquee-track {
+    animation: marquee 40s linear infinite;
+  }
+  .marquee-mask {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 10%,
+      black 90%,
+      transparent
+    );
+  }
+  .ticket-notch {
+    @apply absolute left-0 h-4 w-4 -translate-x-1/2 rounded-full bg-muted/30;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/*
+ * Fade sections in as they scroll into view, with CSS scroll-driven
+ * animations: no JavaScript, and browsers without support (or users who ask
+ * for less motion) just see the content.
+ */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}

@@ -6,8 +6,10 @@ import { getTranslations } from "next-intl/server";
 import { ChevronRight, Star } from "lucide-react";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
+import { variantUnitPrice } from "@/lib/product-variants";
+import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
 import { catalogServer } from "@/services/catalog.server";
-import type { ProductAttribute } from "@/types/api.type";
+import type { ProductAttribute, ProductDetailView } from "@/types/api.type";
 
 // generateMetadata and the page both need the product: fetch it once per request.
 const getProduct = cache((id: string) => catalogServer.product(id));
@@ -19,9 +21,123 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const product = await getProduct((await params).id);
   if (!product) return {};
+  const description = product.shortDescription ?? undefined;
+  const images = productImageUrls(product).slice(0, 4);
   return {
     title: product.name,
-    description: product.shortDescription ?? undefined,
+    description,
+    alternates: { canonical: `/product/${product.id}` },
+    // A hidden product still answers, but should not be indexed.
+    robots: product.isActive ? undefined : { index: false },
+    // A page's openGraph replaces the layout's: repeat the site name, and
+    // fall back to the store image for a product without photos.
+    openGraph: {
+      title: product.name,
+      description,
+      url: `/product/${product.id}`,
+      siteName: SITE_NAME,
+      images: images.length > 0 ? images : [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: images.length > 0 ? images : [DEFAULT_OG_IMAGE.url],
+    },
+  };
+}
+
+/** Absolute http(s) image URLs, primary first (bare storage keys are skipped). */
+function productImageUrls(product: ProductDetailView): string[] {
+  return [...product.images]
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+    .map((image) => image.imageUrl)
+    .filter((url) => /^https?:\/\//.test(url));
+}
+
+/** schema.org Product + BreadcrumbList, for rich results. */
+function productStructuredData(product: ProductDetailView, catalogTitle: string) {
+  const url = absoluteUrl(`/product/${product.id}`);
+  const active = product.hasVariants
+    ? product.variants.filter((variant) => variant.isActive)
+    : [];
+  const prices = active.map((variant) =>
+    variantUnitPrice(Number(product.price), product.options, variant),
+  );
+  const inStock = product.hasVariants
+    ? active.some((variant) => variant.stockQuantity > 0)
+    : product.stockQuantity > 0;
+  const availability =
+    product.isActive && inStock
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock";
+
+  const offers =
+    prices.length > 0
+      ? {
+          "@type": "AggregateOffer",
+          priceCurrency: "VND",
+          lowPrice: Math.min(...prices),
+          highPrice: Math.max(...prices),
+          offerCount: prices.length,
+          availability,
+          url,
+        }
+      : {
+          "@type": "Offer",
+          priceCurrency: "VND",
+          price: Number(product.price),
+          availability,
+          url,
+          seller: { "@type": "Organization", name: SITE_NAME },
+        };
+
+  const crumbs = [
+    { name: catalogTitle, url: absoluteUrl("/product/catalog") },
+    ...(product.category
+      ? [
+          {
+            name: product.category.name,
+            url: absoluteUrl(`/product/catalog?category=${product.category.id}`),
+          },
+        ]
+      : []),
+    { name: product.name, url },
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${url}#product`,
+        name: product.name,
+        sku: product.sku,
+        url,
+        description: product.shortDescription ?? undefined,
+        image: productImageUrls(product),
+        category: product.category?.name,
+        offers,
+        ...(product.reviewCount > 0
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: Number(product.ratingAverage),
+                reviewCount: product.reviewCount,
+              },
+            }
+          : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: crumb.name,
+          item: crumb.url,
+        })),
+      },
+    ],
   };
 }
 
@@ -43,6 +159,12 @@ export default async function ProductPage({
 
   return (
     <main className="container mx-auto px-4 py-8 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(productStructuredData(product, tc("title"))),
+        }}
+      />
       <nav
         aria-label="breadcrumb"
         className="mb-6 flex items-center gap-1 text-sm text-muted-foreground"

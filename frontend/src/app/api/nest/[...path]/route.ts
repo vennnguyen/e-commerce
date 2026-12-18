@@ -1,5 +1,7 @@
 import { getPublicApiV1Base } from "@/lib/api/api-url";
 import { auth } from "@/lib/auth/auth";
+import { tagsForWrite } from "@/lib/cache/tags";
+import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -50,6 +52,12 @@ async function proxyToNest(request: NextRequest, path: string[]) {
     headers: proxyHeaders,
     body,
   });
+
+  // Server components cache public catalog/coupon data; a write that went
+  // through makes it stale (served once more while it refetches).
+  if (hasBody && nestResponse.ok) {
+    for (const tag of tagsForWrite(path)) revalidateTag(tag, "max");
+  }
 
   // 204/304 may not carry a body; Response throws if given one, even "".
   const responseBody =
