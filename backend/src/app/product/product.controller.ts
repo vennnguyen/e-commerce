@@ -144,7 +144,7 @@ export class ProductController {
     schema: { example: ResEx.product.one },
   })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
-    const product = await this.productService.findOne(id);
+    const product = await this.productService.getDetail(id);
     void this.productService.incrementView(id);
     return product;
   }

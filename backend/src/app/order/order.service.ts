@@ -6,6 +6,7 @@ import {
   type AddressView,
   AddressService,
 } from 'src/app/address/address.service';
+import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
 import { CartItem } from 'src/app/cart/entities/cart-item.entity';
 import { Cart } from 'src/app/cart/entities/cart.entity';
 import { couponDiscount, formatVnd } from 'src/app/coupon/coupon-rules';
@@ -169,6 +170,7 @@ export class OrderService {
     private readonly shipping: ShippingService,
     private readonly storage: StorageService,
     private readonly payos: PayosClient,
+    private readonly cache: CacheService,
     private readonly logger: PinoLogger,
     config: ConfigService,
   ) {
@@ -184,7 +186,7 @@ export class OrderService {
     const userId = requireRegistered(user, GUEST_MESSAGE);
     const address = await this.shippingAddress(userId, dto.addressId);
 
-    const orderId = await this.dataSource.transaction(async (manager) => {
+    const orderId = await this.stockTransaction(async (manager) => {
       // Locking the cart makes a double-clicked checkout place one order:
       // the second one finds the cart empty.
       const cart = await manager
@@ -221,7 +223,7 @@ export class OrderService {
   async create(user: User, dto: CreateOrderDto): Promise<OrderView> {
     const userId = requireRegistered(user, GUEST_MESSAGE);
     const address = await this.shippingAddress(userId, dto.addressId);
-    const order = await this.dataSource.transaction((manager) =>
+    const order = await this.stockTransaction((manager) =>
       this.place(manager, {
         userId,
         email: user.email,
@@ -452,7 +454,7 @@ export class OrderService {
         ? await this.addressService.findOne(owner.userId, dto.addressId)
         : null;
 
-    const payosCodes = await this.dataSource.transaction(async (manager) => {
+    const payosCodes = await this.stockTransaction(async (manager) => {
       const order = await this.lockOrder(manager, id);
       if (changesShipping) {
         if (order.status !== OrderStatus.PENDING) {
@@ -484,7 +486,7 @@ export class OrderService {
   async cancel(user: User, id: string): Promise<{ success: true }> {
     requireRegistered(user, GUEST_MESSAGE);
     await this.loadAccessible(user, id);
-    const payosCodes = await this.dataSource.transaction(async (manager) => {
+    const payosCodes = await this.stockTransaction(async (manager) => {
       const order = await this.lockOrder(manager, id);
       if (
         order.status !== OrderStatus.PENDING &&
@@ -516,7 +518,7 @@ export class OrderService {
   ): Promise<OrderItemView> {
     requireRegistered(user, GUEST_MESSAGE);
     await this.loadAccessible(user, id);
-    const itemId = await this.dataSource.transaction(async (manager) => {
+    const itemId = await this.stockTransaction(async (manager) => {
       const order = await this.lockOrder(manager, id);
       this.assertEditable(order);
       const items = await manager.find(OrderItem, { where: { orderId: id } });
@@ -566,7 +568,7 @@ export class OrderService {
   ): Promise<OrderItemView> {
     requireRegistered(user, GUEST_MESSAGE);
     await this.loadAccessible(user, id);
-    await this.dataSource.transaction(async (manager) => {
+    await this.stockTransaction(async (manager) => {
       const order = await this.lockOrder(manager, id);
       this.assertEditable(order);
       const items = await manager.find(OrderItem, { where: { orderId: id } });
@@ -610,7 +612,7 @@ export class OrderService {
   ): Promise<{ success: true }> {
     requireRegistered(user, GUEST_MESSAGE);
     await this.loadAccessible(user, id);
-    await this.dataSource.transaction(async (manager) => {
+    await this.stockTransaction(async (manager) => {
       const order = await this.lockOrder(manager, id);
       this.assertEditable(order);
       const items = await manager.find(OrderItem, { where: { orderId: id } });
@@ -701,7 +703,7 @@ export class OrderService {
     });
     let expired = 0;
     for (const { id } of due) {
-      const payosCodes = await this.dataSource.transaction(async (manager) => {
+      const payosCodes = await this.stockTransaction(async (manager) => {
         const order = await this.lockOrder(manager, id);
         const stillDue =
           order.status === OrderStatus.PENDING &&
@@ -718,6 +720,18 @@ export class OrderService {
     }
     if (expired) this.logger.info({ msg: 'order.expired', count: expired });
     return expired;
+  }
+
+  /**
+   * A transaction that may move stock. Cached catalog reads show stock, so
+   * they are dropped once it has committed.
+   */
+  private async stockTransaction<T>(
+    work: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    const result = await this.dataSource.transaction(work);
+    await this.cache.invalidate(CATALOG_CACHE);
+    return result;
   }
 
   // --- helpers: placing ---

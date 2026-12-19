@@ -22,6 +22,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { AdvancedConsoleLogger, DataSource, Logger } from 'typeorm';
 import { AppModule } from 'src/app.module';
+import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
 import { Category } from 'src/app/category/entities/category.entity';
 import { CategoryService } from 'src/app/category/category.service';
 import { CreateProductDto } from 'src/app/product/dto/create-product.dto';
@@ -61,8 +62,11 @@ async function main() {
   (app.get(DataSource) as { logger: Logger }).logger =
     new AdvancedConsoleLogger(['error', 'warn']);
   try {
-    if (purge) await purgeDemo(app.get(DataSource), app.get(StorageService));
-    else
+    if (purge) {
+      await purgeDemo(app.get(DataSource), app.get(StorageService));
+      // Purge writes SQL directly; the services below invalidate by themselves.
+      await app.get(CacheService).invalidate(CATALOG_CACHE);
+    } else
       await load(
         app.get(DataSource),
         app.get(CategoryService),

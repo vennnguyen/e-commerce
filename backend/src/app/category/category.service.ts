@@ -4,11 +4,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Category } from './entities/category.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { FindOptionsWhere, Not, Repository } from 'typeorm';
 import { Product } from '../product/entities/product.entity';
 
 @Injectable()
@@ -18,7 +19,9 @@ export class CategoryService {
     private readonly categoryRepository: Repository<Category>,
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
+    private readonly cache: CacheService,
   ) {}
+
   async create(dto: CreateCategoryDto) {
     await this.assertSlugFree(dto.slug);
 
@@ -31,18 +34,31 @@ export class CategoryService {
       }
     }
     const category = this.categoryRepository.create(dto);
-    return this.categoryRepository.save(category);
+    const saved = await this.categoryRepository.save(category);
+    await this.cache.invalidate(CATALOG_CACHE);
+    return saved;
   }
 
   /** Active categories; admins may ask for the hidden ones too. */
   async findAll(options: { includeInactive?: boolean } = {}) {
-    return await this.categoryRepository.find({
-      where: options.includeInactive ? {} : { isActive: true },
-      order: { displayOrder: 'ASC', createdAt: 'DESC' },
-    });
+    const load = (where: FindOptionsWhere<Category>) =>
+      this.categoryRepository.find({
+        where,
+        order: { displayOrder: 'ASC', createdAt: 'DESC' },
+      });
+    if (options.includeInactive) return load({});
+    return this.cache.wrap(CATALOG_CACHE, 'categories', () =>
+      load({ isActive: true }),
+    );
   }
 
   async findOne(id: string) {
+    return this.cache.wrap(CATALOG_CACHE, `category:${id}`, () =>
+      this.loadActive(id),
+    );
+  }
+
+  private async loadActive(id: string) {
     const category = await this.categoryRepository.findOne({
       where: { id, isActive: true },
       relations: { children: true },
@@ -76,6 +92,7 @@ export class CategoryService {
       await this.assertNotDescendant(id, parentCategory);
     }
     await this.categoryRepository.update(id, updateCategoryDto);
+    await this.cache.invalidate(CATALOG_CACHE);
     // Not findOne(): that hides inactive categories, and this one may just
     // have been hidden.
     return this.categoryRepository.findOne({
@@ -138,6 +155,7 @@ export class CategoryService {
       throw new ConflictException('Không thể xóa danh mục có sản phẩm');
     }
     await this.categoryRepository.softDelete(id);
+    await this.cache.invalidate(CATALOG_CACHE);
     return { success: true, message: 'Danh mục đã được xóa thành công' };
   }
 }

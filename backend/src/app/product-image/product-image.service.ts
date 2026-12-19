@@ -1,6 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PinoLogger } from 'nestjs-pino';
+import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
 import {
   type UploadedImageFile,
@@ -61,6 +62,7 @@ export class ProductImageService {
     private readonly variantRepository: Repository<ProductVariant>,
     private readonly dataSource: DataSource,
     private readonly storage: StorageService,
+    private readonly cache: CacheService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductImageService.name);
@@ -127,6 +129,7 @@ export class ProductImageService {
         return image;
       }),
     );
+    await this.cache.invalidate(CATALOG_CACHE);
     return this.toResponse(saved);
   }
 
@@ -158,6 +161,7 @@ export class ProductImageService {
         );
       }),
     );
+    await this.cache.invalidate(CATALOG_CACHE);
     return this.findOne(id);
   }
 
@@ -186,6 +190,9 @@ export class ProductImageService {
         }
       }
     });
+
+    // Before the file goes, so no cached page points at a deleted image.
+    await this.cache.invalidate(CATALOG_CACHE);
 
     const stillUsed = await this.imageRepository.exists({
       where: { imageKey: image.imageKey },
@@ -240,6 +247,7 @@ export class ProductImageService {
           ),
         ),
       );
+      await this.cache.invalidate(CATALOG_CACHE);
       return saved.map((image) => this.toResponse(image));
     } catch (error) {
       // The rows were not written: do not leave orphan files in the bucket.
