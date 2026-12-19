@@ -12,6 +12,7 @@ import { allConfig } from './config/configuration';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmConfigService } from './config/database/typeorm-config.service';
 import { AuthModule } from './app/auth/auth.module';
+import { CacheModule } from './app/cache/cache.module';
 import { UserModule } from './app/user/user.module';
 import { AddressModule } from './app/address/address.module';
 import { CategoryModule } from './app/category/category.module';
@@ -42,6 +43,7 @@ const envFile =
       load: allConfig,
     }),
     PinoLoggerModule,
+    CacheModule,
     AppThrottlerModule,
     TypeOrmModule.forRootAsync({
       useClass: TypeOrmConfigService,

@@ -24,6 +24,17 @@ export const envSchema = z.looseObject({
   THROTTLER_TTL_MS: z.coerce.number().default(1000),
   THROTTLER_LIMIT: z.coerce.number().default(60),
 
+  //Redis (optional): shared catalog cache and rate-limit counters. Without it
+  //the app reads Postgres directly and counts requests in memory.
+  REDIS_URL: z.url().optional().or(z.literal('')),
+  REDIS_HOST: z.string().optional(),
+  REDIS_PORT: z
+    .literal('')
+    .or(z.coerce.number().int().min(1).max(65535))
+    .optional(),
+  REDIS_PASSWORD: z.string().optional(),
+  CACHE_TTL_SECONDS: z.coerce.number().int().min(1).default(300),
+
   //Email (SMTP)
   SMTP_USER: z.email(),
   SMTP_PASS: z.string().min(1),

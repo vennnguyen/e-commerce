@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PinoLogger } from 'nestjs-pino';
+import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
 import { SortBy } from 'src/app/product/dto/search-product.dto';
 import { Product } from 'src/app/product/entities/product.entity';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
@@ -60,6 +61,7 @@ export class ProductSearchService {
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
     private readonly storage: StorageService,
+    private readonly cache: CacheService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductSearchService.name);
@@ -201,9 +203,32 @@ export class ProductSearchService {
     };
   }
 
-  async searchProducts(
+  /**
+   * Only plain listings (category, page, sort) are cached. Free text and price
+   * ranges have endless combinations: they would fill Redis and rarely hit.
+   */
+  searchProducts(
     query: string | undefined,
     options: SearchOptions = {},
+  ): Promise<SearchResult> {
+    const load = () => this.queryProducts(query, options);
+    const { minPrice, maxPrice, ...listing } = options;
+    if (query?.trim() || minPrice !== undefined || maxPrice !== undefined) {
+      return load();
+    }
+    const key = JSON.stringify([
+      listing.page,
+      listing.limit,
+      listing.categoryId,
+      listing.isActive,
+      listing.sortBy,
+    ]);
+    return this.cache.wrap(CATALOG_CACHE, `list:${key}`, load);
+  }
+
+  private async queryProducts(
+    query: string | undefined,
+    options: SearchOptions,
   ): Promise<SearchResult> {
     const {
       page = 1,
@@ -299,7 +324,9 @@ export class ProductSearchService {
       .orderBy('product.createdAt', 'DESC')
       .addOrderBy('product.id', 'DESC');
 
-    return this.paginate(queryBuilder, 1, limit);
+    return this.cache.wrap(CATALOG_CACHE, `featured:${limit}`, () =>
+      this.paginate(queryBuilder, 1, limit),
+    );
   }
 
   /** Newest active products for the landing page. */
@@ -309,6 +336,8 @@ export class ProductSearchService {
       .orderBy('product.createdAt', 'DESC')
       .addOrderBy('product.id', 'DESC');
 
-    return this.paginate(queryBuilder, 1, limit);
+    return this.cache.wrap(CATALOG_CACHE, `landing:${limit}`, () =>
+      this.paginate(queryBuilder, 1, limit),
+    );
   }
 }

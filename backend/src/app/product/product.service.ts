@@ -7,6 +7,7 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from 'src/app/product/entities/product.entity';
+import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
 import { Category } from 'src/app/category/entities/category.entity';
 import { ProductVariantService } from 'src/app/product/product-variant.service';
 import { assertOptionsWithVariants } from 'src/app/product/product-variant.validation';
@@ -31,6 +32,7 @@ export class ProductService {
     private readonly dataSource: DataSource,
     private readonly variantService: ProductVariantService,
     private readonly storage: StorageService,
+    private readonly cache: CacheService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductService.name);
@@ -93,7 +95,15 @@ export class ProductService {
       return product.id;
     });
 
+    await this.cache.invalidate(CATALOG_CACHE);
     return this.findOne(productId);
+  }
+
+  /** `findOne` through the cache, for the public product page. */
+  getDetail(id: string) {
+    return this.cache.wrap(CATALOG_CACHE, `product:${id}`, () =>
+      this.findOne(id),
+    );
   }
 
   async findOne(id: string) {
@@ -206,6 +216,7 @@ export class ProductService {
       }
     });
 
+    await this.cache.invalidate(CATALOG_CACHE);
     return this.findOne(id);
   }
 
@@ -213,6 +224,7 @@ export class ProductService {
     const product = await this.productRepository.findOne({ where: { id } });
     if (!product) apiNotFound('Không tìm thấy sản phẩm');
     await this.productRepository.softDelete(id);
+    await this.cache.invalidate(CATALOG_CACHE);
     return { success: true };
   }
 
