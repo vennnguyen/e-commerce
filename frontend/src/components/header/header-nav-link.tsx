@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
+/** Header link; the active one is blue and underlined. Anchors are plain `<a>`. */
 export function NavLink({
   href,
   active,
@@ -13,20 +14,33 @@ export function NavLink({
   children: React.ReactNode;
 }) {
   const className = cn(
-    "text-sm font-semibold transition-colors",
-    active ? "text-primary" : "text-foreground hover:text-primary",
+    "header-nav-link",
+    active ? "header-nav-link-active" : "header-nav-link-inactive",
+  );
+  const content = (
+    <>
+      {children}
+      <span
+        aria-hidden
+        className={cn("header-nav-underline", active ? "scale-x-100" : "scale-x-0")}
+      />
+    </>
   );
 
   if (isAnchor)
     return (
       <a href={href} className={className}>
-        {children}
+        {content}
       </a>
     );
 
   return (
-    <Link href={href} className={className}>
-      {children}
+    <Link
+      href={href}
+      className={className}
+      aria-current={active ? "page" : undefined}
+    >
+      {content}
     </Link>
   );
 }

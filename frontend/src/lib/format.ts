@@ -26,6 +26,19 @@ export function formatDateTime(value: string | null | undefined): string {
   });
 }
 
+/**
+ * Day only, always in Vietnam time: server-rendered pages must print the same
+ * day as the browser, whatever the server's time zone.
+ */
+export function formatDate(value: string): string {
+  return new Date(value).toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
+  });
+}
+
 /** One line, as on the order: street, ward, (old district), province. */
 export function formatAddress(address: {
   addressLine1: string;

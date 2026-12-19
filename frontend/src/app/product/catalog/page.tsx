@@ -21,9 +21,25 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
   const t = await getTranslations("productCatalog");
-  return { title: t("title") };
+  const raw = await searchParams;
+  const category = first(raw.category);
+  // Sort and page variants are the same listing: point them at one URL.
+  const canonical =
+    category && isUuid(category)
+      ? `/product/catalog?category=${category}`
+      : "/product/catalog";
+  return {
+    title: t("title"),
+    alternates: { canonical },
+    // Search results pages are thin, endless duplicates: keep them out.
+    robots: first(raw.q) ? { index: false, follow: true } : undefined,
+  };
 }
 
 export default async function CatalogPage({

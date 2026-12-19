@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Check, CircleCheckBig, Loader2, XCircle } from "lucide-react";
+import { Check, CircleCheckBig, Loader2, Star, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { OrderPayment } from "@/components/order/order-payment";
 import { ProductImage } from "@/components/product/product-image";
@@ -191,6 +191,15 @@ export function OrderView({ id, placed }: { id: string; placed: boolean }) {
                   <p className="text-xs text-muted-foreground">
                     {formatVnd(item.unitPrice)} × {item.quantity}
                   </p>
+                  {order.status === "delivered" && item.productId && (
+                    <Link
+                      href={`/product/${item.productId}#reviews`}
+                      className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <Star className="h-3.5 w-3.5" aria-hidden />
+                      {t("review")}
+                    </Link>
+                  )}
                 </div>
                 <span className="text-sm font-semibold">{formatVnd(item.lineTotal)}</span>
               </li>

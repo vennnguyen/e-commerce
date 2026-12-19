@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PinoLogger } from 'nestjs-pino';
 import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
+import { Favorite } from 'src/app/favorite/entities/favorite.entity';
 import { SortBy } from 'src/app/product/dto/search-product.dto';
 import { Product } from 'src/app/product/entities/product.entity';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
@@ -327,6 +328,22 @@ export class ProductSearchService {
     return this.cache.wrap(CATALOG_CACHE, `featured:${limit}`, () =>
       this.paginate(queryBuilder, 1, limit),
     );
+  }
+
+  /** Active products the user saved, most recently saved first. */
+  getFavorites(userId: string, page = 1, limit = 12): Promise<SearchResult> {
+    const queryBuilder = this.baseQuery()
+      .innerJoin(
+        Favorite,
+        'favorite',
+        'favorite.productId = product.id AND favorite.userId = :userId',
+        { userId },
+      )
+      .where('product.isActive = :isActive', { isActive: true })
+      .orderBy('favorite.createdAt', 'DESC')
+      .addOrderBy('favorite.id', 'DESC');
+
+    return this.paginate(queryBuilder, page, limit);
   }
 
   /** Newest active products for the landing page. */

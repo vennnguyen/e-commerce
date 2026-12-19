@@ -1,20 +1,34 @@
 import "server-only";
 import { ApiHttpError, serverApiGet } from "@/lib/api/server-api";
+import { CACHE_SECONDS, CACHE_TAGS } from "@/lib/cache/tags";
 import { isUuid } from "@/lib/uuid";
 import type {
   CatalogCategory,
+  Coupon,
   ProductDetailView,
   ProductResponse,
+  ProductReviews,
   ProductSearchQuery,
 } from "@/types/api.type";
 
-/** Catalog data is public: no cookies are forwarded. */
+/**
+ * Catalog data is public: no cookies are forwarded, so the responses go to
+ * Next's Data Cache (keyed by URL, so per locale and per query) and are shared
+ * by every visitor. Admin writes through the API proxy revalidate the tags;
+ * stock moved by orders shows up within the revalidate period.
+ */
+const catalogCache = {
+  revalidate: CACHE_SECONDS.catalog,
+  tags: [CACHE_TAGS.catalog],
+};
+
 export const catalogServer = {
   search(query: ProductSearchQuery): Promise<ProductResponse> {
     return serverApiGet<ProductResponse>("/product/search", {
       params: { ...query, isActive: true },
       locale: null,
       skipAuth: true,
+      next: catalogCache,
     });
   },
 
@@ -24,6 +38,7 @@ export const catalogServer = {
     try {
       return await serverApiGet<ProductDetailView>(`/product/${id}`, {
         skipAuth: true,
+        next: catalogCache,
       });
     } catch (error) {
       if (
@@ -36,7 +51,40 @@ export const catalogServer = {
     }
   },
 
+  /** First page of reviews, without the visitor's own one (no session here). */
+  reviews(productId: string, limit: number): Promise<ProductReviews> {
+    return serverApiGet<ProductReviews>(`/product/${productId}/reviews`, {
+      params: { page: 1, limit },
+      locale: null,
+      skipAuth: true,
+      next: catalogCache,
+    });
+  },
+
   categories(): Promise<CatalogCategory[]> {
-    return serverApiGet<CatalogCategory[]>("/category", { skipAuth: true });
+    return serverApiGet<CatalogCategory[]>("/category", {
+      skipAuth: true,
+      next: catalogCache,
+    });
+  },
+
+  /** Featured products, newest first (`limit` 1-20). Not translated: no locale. */
+  featured(limit: number): Promise<ProductResponse> {
+    return serverApiGet<ProductResponse>("/product/featured", {
+      params: { limit },
+      locale: null,
+      skipAuth: true,
+      next: catalogCache,
+    });
+  },
+
+  /** Active coupons customers may see. Checkout re-checks every code. */
+  featuredCoupons(limit = 6): Promise<Coupon[]> {
+    return serverApiGet<Coupon[]>("/coupons/featured", {
+      params: { limit },
+      locale: null,
+      skipAuth: true,
+      next: { revalidate: CACHE_SECONDS.coupons, tags: [CACHE_TAGS.coupons] },
+    });
   },
 };

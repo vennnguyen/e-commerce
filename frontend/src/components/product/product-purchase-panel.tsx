@@ -191,7 +191,7 @@ export function ProductPurchasePanel({
           type="button"
           size="lg"
           variant="outline"
-          className="flex-1"
+          className="sm:flex-1"
           disabled={Boolean(unavailableReason) || pendingAction !== null}
           onClick={() => void submit("add")}
         >
@@ -205,7 +205,7 @@ export function ProductPurchasePanel({
         <Button
           type="button"
           size="lg"
-          className="flex-1"
+          className="sm:flex-1"
           disabled={Boolean(unavailableReason) || pendingAction !== null}
           onClick={() => void submit("buy")}
         >
