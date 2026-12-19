@@ -1,69 +1,132 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { BrandMarquee } from "@/components/landing/brand-marquee";
+import { CouponSection } from "@/components/landing/coupon-section";
+import { FeaturedSpotlight } from "@/components/landing/featured-spotlight";
+import { FeaturesSection } from "@/components/landing/features-section";
+import { HeroSection } from "@/components/landing/hero-section";
+import { ProductBento } from "@/components/landing/product-bento";
+import { PromoBanners } from "@/components/landing/promo-banners";
+import { SaleBanner } from "@/components/landing/sale-banner";
+import { interleaveByCategory, pickSpotlight } from "@/lib/landing";
+import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
+import { catalogServer } from "@/services/catalog.server";
 
-export default function Home() {
+const BENTO_SIZE = 8;
+const SPOTLIGHT_SIZE = 2;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("home");
+  const title = t("metaTitle", { brand: SITE_NAME });
+  const description = t("metaDescription", { brand: SITE_NAME });
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    // A page's openGraph replaces the layout's: repeat site name and image.
+    openGraph: {
+      title,
+      description,
+      url: "/",
+      type: "website",
+      siteName: SITE_NAME,
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [DEFAULT_OG_IMAGE.url],
+    },
+  };
+}
+
+/**
+ * Every call is served from the Data Cache (see `catalogServer`), so the page
+ * costs the backend a few requests per cache period, not per visitor. A
+ * failing call only hides its section.
+ */
+async function loadHomeData() {
+  const [featured, total, macbooks, coupons] = await Promise.all([
+    catalogServer.featured(20).then((r) => r.products).catch(() => []),
+    catalogServer.search({ limit: 1 }).then((r) => r.total).catch(() => 0),
+    catalogServer
+      .search({ query: "MacBook Pro", limit: 20 })
+      .then((r) => r.products)
+      .catch(() => []),
+    catalogServer.featuredCoupons(6).catch(() => []),
+  ]);
+
+  const bento = interleaveByCategory(featured, BENTO_SIZE);
+  const spotlight = pickSpotlight(featured, bento, SPOTLIGHT_SIZE);
+  const heroProduct =
+    macbooks
+      .filter((p) => p.name.toLowerCase().includes("macbook pro"))
+      .sort((a, b) => a.price - b.price)[0] ?? null;
+
+  return { bento, spotlight, total, coupons, heroProduct };
+}
+
+export default async function HomePage() {
+  const { bento, spotlight, total, coupons, heroProduct } = await loadHomeData();
+  const home = absoluteUrl("/");
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${home}#organization`,
+        name: SITE_NAME,
+        url: home,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        name: SITE_NAME,
+        url: home,
+        publisher: { "@id": `${home}#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${absoluteUrl("/product/catalog")}?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      ...(bento.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              itemListElement: bento.map((product, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                url: absoluteUrl(`/product/${product.id}`),
+                name: product.name,
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
+      />
+      <HeroSection
+        product={heroProduct && { id: heroProduct.id, price: heroProduct.price }}
+      />
+      <ProductBento products={bento} total={total} />
+      <CouponSection coupons={coupons} />
+      <FeaturesSection />
+      <PromoBanners />
+      <BrandMarquee />
+      <FeaturedSpotlight products={spotlight} />
+      <SaleBanner />
+    </main>
   );
 }

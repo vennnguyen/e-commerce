@@ -11,6 +11,7 @@ type ServerGetOptions = {
   locale?: Locale | null;
   params?: Record<string, string | number | boolean | undefined | null>;
   cache?: RequestCache;
+  /** `{ revalidate, tags }` caches public data (pair it with `skipAuth`). */
   next?: NextFetchRequestConfig;
   skipAuth?: boolean;
 };
@@ -78,7 +79,11 @@ export async function serverApiGet<T>(
     method: "GET",
     headers,
     credentials: "include",
-    cache: options.cache ?? "no-store",
+    // A revalidate period opts the response into the Data Cache; giving
+    // "no-store" alongside it would cancel both.
+    cache:
+      options.cache ??
+      (options.next?.revalidate === undefined ? "no-store" : undefined),
     next: options.next,
   });
 
