@@ -7,6 +7,7 @@ import type {
   Coupon,
   ProductDetailView,
   ProductResponse,
+  ProductReviews,
   ProductSearchQuery,
 } from "@/types/api.type";
 
@@ -48,6 +49,16 @@ export const catalogServer = {
       }
       throw error;
     }
+  },
+
+  /** First page of reviews, without the visitor's own one (no session here). */
+  reviews(productId: string, limit: number): Promise<ProductReviews> {
+    return serverApiGet<ProductReviews>(`/product/${productId}/reviews`, {
+      params: { page: 1, limit },
+      locale: null,
+      skipAuth: true,
+      next: catalogCache,
+    });
   },
 
   categories(): Promise<CatalogCategory[]> {

@@ -31,10 +31,11 @@ export class FavoriteService {
     return this.productSearch.getFavorites(userId, query.page, query.limit);
   }
 
+  /** The same products as `list`, so a count of them matches it. */
   async ids(user: User): Promise<string[]> {
     const userId = requireRegistered(user, GUEST_MESSAGE);
     const rows = await this.favoriteRepository.find({
-      where: { userId },
+      where: { userId, product: { isActive: true } },
       select: { id: true, productId: true },
       order: { createdAt: 'DESC' },
     });

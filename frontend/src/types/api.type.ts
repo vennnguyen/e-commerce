@@ -318,27 +318,67 @@ export interface UploadImagesResponse {
   message: string;
 }
 
-export interface ProductReview {
-  id: number;
-  productId: number;
-  userId: string;
-  orderId: number | null;
+/** One review, as anyone may see it. */
+export interface Review {
+  id: string;
+  productId: string;
   rating: number;
-  comment: string;
-  isVerifiedPurchase: boolean;
-  isApproved: boolean;
+  comment: string | null;
+  authorName: string;
+  /** The author received this product in a delivered order. */
+  isVerified: boolean;
   createdAt: string;
   updatedAt: string;
-  deletedAt: string | null;
 }
 
-export interface ProductDetail extends Product {
-  images?: ProductImage[];
-  reviews?: ProductReview[];
-  options?: ProductOption[];
-  variants?: ProductVariant[];
-  weight?: number;
-  attributes?: ProductAttribute[];
+/** `GET /product/:id/reviews`, newest first. */
+export interface ProductReviews {
+  reviews: Review[];
+  summary: {
+    average: number;
+    count: number;
+    /** Number of reviews per star, keys 1 to 5. */
+    breakdown: Record<number, number>;
+  };
+  /** The signed-in user's own review; null without a session. */
+  myReview: Review | null;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface CreateReviewDto {
+  productId: string;
+  rating: number;
+  comment?: string;
+}
+
+/** An empty comment removes it. */
+export interface UpdateReviewDto {
+  rating?: number;
+  comment?: string;
+}
+
+export interface AdminReviewQuery {
+  page: number;
+  limit: number;
+  productId?: string;
+}
+
+export interface AdminReview extends Review {
+  productName: string;
+  userId: string;
+  authorEmail: string;
+  orderId: string | null;
+}
+
+export interface AdminReviewPage {
+  reviews: AdminReview[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 export interface ProductPricing {

@@ -4,12 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ChevronRight, Star } from "lucide-react";
+import { FavoriteButton } from "@/components/favorite/favorite-button";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
+import { ProductReviews } from "@/components/review/product-reviews";
 import { variantUnitPrice } from "@/lib/product-variants";
 import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
 import { catalogServer } from "@/services/catalog.server";
-import type { ProductAttribute, ProductDetailView } from "@/types/api.type";
+import type { ProductAttribute, ProductDetailView, Review } from "@/types/api.type";
+
+const REVIEWS_PER_PAGE = 5;
 
 // generateMetadata and the page both need the product: fetch it once per request.
 const getProduct = cache((id: string) => catalogServer.product(id));
@@ -56,7 +60,11 @@ function productImageUrls(product: ProductDetailView): string[] {
 }
 
 /** schema.org Product + BreadcrumbList, for rich results. */
-function productStructuredData(product: ProductDetailView, catalogTitle: string) {
+function productStructuredData(
+  product: ProductDetailView,
+  reviews: Review[],
+  catalogTitle: string,
+) {
   const url = absoluteUrl(`/product/${product.id}`);
   const active = product.hasVariants
     ? product.variants.filter((variant) => variant.isActive)
@@ -125,6 +133,13 @@ function productStructuredData(product: ProductDetailView, catalogTitle: string)
                 ratingValue: Number(product.ratingAverage),
                 reviewCount: product.reviewCount,
               },
+              review: reviews.map((review) => ({
+                "@type": "Review",
+                author: { "@type": "Person", name: review.authorName },
+                datePublished: review.createdAt,
+                reviewBody: review.comment ?? undefined,
+                reviewRating: { "@type": "Rating", ratingValue: review.rating },
+              })),
             }
           : {}),
       },
@@ -149,6 +164,7 @@ export default async function ProductPage({
   const product = await getProduct((await params).id);
   if (!product) notFound();
 
+  const reviews = await catalogServer.reviews(product.id, REVIEWS_PER_PAGE);
   const t = await getTranslations("productDetail");
   const tc = await getTranslations("productCatalog");
   const variants = product.variants.filter((variant) => variant.isActive);
@@ -162,7 +178,9 @@ export default async function ProductPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: jsonLd(productStructuredData(product, tc("title"))),
+          __html: jsonLd(
+            productStructuredData(product, reviews.reviews, tc("title")),
+          ),
         }}
       />
       <nav
@@ -192,19 +210,26 @@ export default async function ProductPage({
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-2xl font-bold text-foreground lg:text-3xl">
-              {product.name}
-            </h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="font-display text-2xl font-bold text-foreground lg:text-3xl">
+                {product.name}
+              </h1>
+              <FavoriteButton
+                productId={product.id}
+                productName={product.name}
+                className="h-11 w-11"
+              />
+            </div>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <span>
                 {t("sku")}: {product.sku}
               </span>
               {product.reviewCount > 0 && (
-                <span className="flex items-center gap-1">
+                <a href="#reviews" className="flex items-center gap-1 hover:text-primary">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                   {Number(product.ratingAverage).toFixed(1)} (
                   {product.reviewCount} {t("reviews")})
-                </span>
+                </a>
               )}
             </div>
             {product.shortDescription && (
@@ -266,6 +291,12 @@ export default async function ProductPage({
           </section>
         )}
       </div>
+
+      <ProductReviews
+        productId={product.id}
+        firstPage={reviews}
+        canReview={product.isActive}
+      />
     </main>
   );
 }

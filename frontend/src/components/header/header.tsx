@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { CartButton } from "@/components/header/header-cart-button";
+import { FavoritesButton } from "@/components/header/header-favorites-button";
 import { MobileMenu } from "@/components/header/header-mobile-menu";
 import { NavLink } from "@/components/header/header-nav-link";
 import { SearchBar } from "@/components/header/header-search-bar";
 import { UserMenu } from "@/components/header/header-user-menu";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { useCart } from "@/hooks/use-cart";
+import { useFavoriteIds } from "@/hooks/use-favorites";
 import { useCurrentUser, useSignOut } from "@/hooks/user-auth";
 import { SITE_NAME } from "@/lib/site";
 import { Menu, X } from "lucide-react";
@@ -21,6 +23,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: user, isLoading: loading } = useCurrentUser();
   const { data: cart } = useCart();
+  const { data: favoriteIds } = useFavoriteIds();
 
   const { mutate: signOut, isPending: isSigningOut } = useSignOut({
     success: t("signedOut"),
@@ -67,6 +70,12 @@ export function Header() {
           <div className="flex items-center justify-end gap-3 lg:flex-1">
             <div className="hidden lg:block">
               <SearchBar shopUrl="" />
+            </div>
+            <div className="hidden sm:block">
+              <FavoritesButton
+                count={favoriteIds?.length ?? 0}
+                label={t("favorites")}
+              />
             </div>
             <CartButton
               href="/cart"

@@ -17,7 +17,8 @@
     "signedOut": "Đã đăng xuất",
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
-    "mainNav": "Điều hướng chính"
+    "mainNav": "Điều hướng chính",
+    "myOrders": "Đơn hàng của tôi"
   },
   "common": {
     "cart": "Giỏ hàng",
@@ -474,7 +475,8 @@
     "setDefault": "Đặt mặc định",
     "defaultSet": "Đã đặt làm địa chỉ mặc định",
     "allOrders": "Tất cả",
-    "andMore": "và {count} sản phẩm khác"
+    "andMore": "và {count} sản phẩm khác",
+    "tabFavorites": "Yêu thích"
   },
   "address": {
     "fullName": "Họ tên người nhận",
@@ -575,7 +577,8 @@
     "switchToCod": "Đổi sang thanh toán khi nhận hàng",
     "codChosen": "Bạn sẽ thanh toán khi nhận hàng.",
     "switchToBankTransfer": "Chuyển khoản thay vì COD",
-    "paymentError": "Không tạo được thanh toán, vui lòng thử lại"
+    "paymentError": "Không tạo được thanh toán, vui lòng thử lại",
+    "review": "Đánh giá"
   },
   "paymentResult": {
     "pageTitle": "Kết quả thanh toán",
@@ -610,7 +613,8 @@
       "coupons": "Mã giảm giá",
       "orders": "Đơn hàng",
       "payments": "Thanh toán",
-      "dashboard": "Tổng quan"
+      "dashboard": "Tổng quan",
+      "reviews": "Đánh giá"
     },
     "common": {
       "totalItems": "{total} mục",
@@ -1087,6 +1091,23 @@
         "product": "Sản phẩm",
         "quantity": "Số lượng"
       }
+    },
+    "reviews": {
+      "title": "Đánh giá",
+      "description": "Đánh giá của khách trên mọi sản phẩm. Xóa những nội dung không phù hợp.",
+      "columns": {
+        "product": "Sản phẩm",
+        "review": "Đánh giá",
+        "author": "Khách hàng",
+        "date": "Thời gian"
+      },
+      "empty": "Chưa có đánh giá nào.",
+      "noComment": "Không có nhận xét",
+      "deleteNamed": "Xoá đánh giá của {name}",
+      "deleteTitle": "Xoá đánh giá?",
+      "deleteDescription": "Đánh giá của {name} về {product} sẽ không còn hiển thị và điểm trung bình được tính lại.",
+      "deleted": "Đã xoá đánh giá",
+      "deleteFailed": "Không xoá được đánh giá"
     }
   },
   "home": {
@@ -1200,5 +1221,55 @@
     "copyright": "© {year} {brand}. Bảo lưu mọi quyền.",
     "terms": "Điều khoản dịch vụ",
     "privacy": "Chính sách bảo mật"
+  },
+  "reviews": {
+    "title": "Đánh giá ({count})",
+    "count": "{count} đánh giá",
+    "averageLabel": "{value} trên 5 sao",
+    "starLabel": "{count} sao",
+    "verified": "Đã mua hàng",
+    "empty": "Chưa có đánh giá nào. Hãy là người đầu tiên!",
+    "loadError": "Không tải được đánh giá.",
+    "retry": "Thử lại",
+    "pagination": "Phân trang đánh giá",
+    "prevPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "pageInfo": "Trang {page} / {total}",
+    "signInToReview": "Đăng nhập để đánh giá sản phẩm này.",
+    "signIn": "Đăng nhập",
+    "writeTitle": "Bạn thấy sản phẩm này thế nào?",
+    "editTitle": "Sửa đánh giá của bạn",
+    "ratingRequired": "Vui lòng chọn số sao",
+    "ratingWords": {
+      "1": "Rất tệ",
+      "2": "Tệ",
+      "3": "Bình thường",
+      "4": "Tốt",
+      "5": "Tuyệt vời"
+    },
+    "comment": "Nhận xét (tùy chọn)",
+    "commentPlaceholder": "Chia sẻ trải nghiệm của bạn về sản phẩm...",
+    "submit": "Gửi đánh giá",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "created": "Cảm ơn bạn đã đánh giá!",
+    "updated": "Đã cập nhật đánh giá",
+    "saveError": "Không lưu được đánh giá, vui lòng thử lại",
+    "yourReview": "Đánh giá của bạn",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "deleteTitle": "Xóa đánh giá này?",
+    "deleteDesc": "Đánh giá của bạn sẽ không còn hiển thị. Bạn có thể viết lại sau.",
+    "deleted": "Đã xóa đánh giá",
+    "deleteError": "Không xóa được đánh giá"
+  },
+  "favorites": {
+    "title": "Sản phẩm yêu thích ({count})",
+    "toggle": "Yêu thích {name}",
+    "add": "Thêm vào yêu thích",
+    "remove": "Bỏ yêu thích",
+    "toggleError": "Không cập nhật được danh sách yêu thích",
+    "empty": "Bạn chưa có sản phẩm yêu thích nào.",
+    "browse": "Xem sản phẩm"
   }
 }

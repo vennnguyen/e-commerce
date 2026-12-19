@@ -22,6 +22,8 @@ export function tagsForWrite(path: string[]): string[] {
     case "product-image":
     case "category":
     case "i18n":
+    // A review changes the product's rating, which lists and pages show.
+    case "reviews":
       return [CACHE_TAGS.catalog];
     case "coupons":
       // validate/apply only read; admin create/update/delete change the list.

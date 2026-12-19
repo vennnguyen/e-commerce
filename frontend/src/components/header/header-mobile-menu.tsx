@@ -70,6 +70,9 @@ export function MobileMenu({
         <Link href={shopCatalogHref} onClick={onClose} aria-current={isProductsActive ? "page" : undefined} className={`header-mobile-nav-link ${isProductsActive ? "header-mobile-nav-link-active" : ""}`}>
           {t("products")}
         </Link>
+        <Link href="/account?tab=favorites" onClick={onClose} className="header-mobile-nav-link">
+          {t("favorites")}
+        </Link>
         <a href="#support" onClick={onClose} className="header-mobile-nav-link">{t("support")}</a>
         <a href="#contact" onClick={onClose} className="header-mobile-nav-link">{t("contact")}</a>
       </nav>

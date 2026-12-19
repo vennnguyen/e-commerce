@@ -17,7 +17,8 @@
     "signedOut": "Signed out",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "mainNav": "Main navigation"
+    "mainNav": "Main navigation",
+    "myOrders": "My orders"
   },
   "common": {
     "cart": "Cart",
@@ -474,7 +475,8 @@
     "setDefault": "Make default",
     "defaultSet": "Default address updated",
     "allOrders": "All",
-    "andMore": "and {count} more"
+    "andMore": "and {count} more",
+    "tabFavorites": "Favorites"
   },
   "address": {
     "fullName": "Recipient name",
@@ -575,7 +577,8 @@
     "switchToCod": "Switch to cash on delivery",
     "codChosen": "You will pay on delivery.",
     "switchToBankTransfer": "Pay by bank transfer instead",
-    "paymentError": "Could not start the payment, please try again"
+    "paymentError": "Could not start the payment, please try again",
+    "review": "Write a review"
   },
   "paymentResult": {
     "pageTitle": "Payment result",
@@ -610,7 +613,8 @@
       "coupons": "Coupons",
       "orders": "Orders",
       "payments": "Payments",
-      "dashboard": "Overview"
+      "dashboard": "Overview",
+      "reviews": "Reviews"
     },
     "common": {
       "totalItems": "{total} items",
@@ -1087,6 +1091,23 @@
         "product": "Product",
         "quantity": "Quantity"
       }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "description": "Customer reviews of every product. Delete the ones that are not appropriate.",
+      "columns": {
+        "product": "Product",
+        "review": "Review",
+        "author": "Customer",
+        "date": "Time"
+      },
+      "empty": "No reviews yet.",
+      "noComment": "No comment",
+      "deleteNamed": "Delete the review by {name}",
+      "deleteTitle": "Delete this review?",
+      "deleteDescription": "The review of {product} by {name} will no longer be shown, and the average rating is recalculated.",
+      "deleted": "Review deleted",
+      "deleteFailed": "Could not delete the review"
     }
   },
   "home": {
@@ -1200,5 +1221,55 @@
     "copyright": "© {year} {brand}. All rights reserved.",
     "terms": "Terms of service",
     "privacy": "Privacy policy"
+  },
+  "reviews": {
+    "title": "Reviews ({count})",
+    "count": "{count, plural, one {# review} other {# reviews}}",
+    "averageLabel": "{value} out of 5 stars",
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "verified": "Verified purchase",
+    "empty": "No reviews yet. Be the first!",
+    "loadError": "Could not load the reviews.",
+    "retry": "Retry",
+    "pagination": "Review pages",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageInfo": "Page {page} / {total}",
+    "signInToReview": "Sign in to review this product.",
+    "signIn": "Sign in",
+    "writeTitle": "How do you like this product?",
+    "editTitle": "Edit your review",
+    "ratingRequired": "Please choose a star rating",
+    "ratingWords": {
+      "1": "Terrible",
+      "2": "Bad",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "Share your experience with this product...",
+    "submit": "Submit review",
+    "save": "Save",
+    "cancel": "Cancel",
+    "created": "Thank you for your review!",
+    "updated": "Review updated",
+    "saveError": "Could not save the review, please try again",
+    "yourReview": "Your review",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete this review?",
+    "deleteDesc": "Your review will no longer be shown. You can write a new one later.",
+    "deleted": "Review deleted",
+    "deleteError": "Could not delete the review"
+  },
+  "favorites": {
+    "title": "Favorite products ({count})",
+    "toggle": "Favorite {name}",
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "toggleError": "Could not update your favorites",
+    "empty": "You have no favorite products yet.",
+    "browse": "Browse products"
   }
 }

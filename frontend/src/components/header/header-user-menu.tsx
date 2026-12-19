@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { User } from "@/types/api.type";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 interface UserMenuProps {
@@ -29,6 +30,7 @@ export function UserMenu({
   signInHref,
   shopCatalogHref,
 }: UserMenuProps) {
+  const t = useTranslations("header");
   if (loading) {
     return (
       <div className="w-24 h-10 rounded-full bg-secondary/50 animate-pulse" />
@@ -44,7 +46,7 @@ export function UserMenu({
           "h-10 px-5 rounded-full bg-gradient-to-r from-primary to-accent hover:from-primary/95 hover:to-accent/95 text-white font-bold shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 hover:scale-[1.03] active:scale-[0.97] transition-all duration-150 ease-out ml-1 cursor-pointer",
         )}
       >
-        Đăng nhập
+        {t("signIn")}
       </Link>
     );
   }
@@ -91,7 +93,7 @@ export function UserMenu({
           className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
         >
           <Link href="/account">
-            <span>Tài khoản</span>
+            <span>{t("account")}</span>
             <span className="w-1.5 h-1.5 bg-primary/60 rounded-full" />
           </Link>
         </DropdownMenuItem>
@@ -101,7 +103,16 @@ export function UserMenu({
           className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
         >
           <Link href="/account?tab=orders">
-            <span>Đơn hàng của tôi</span>
+            <span>{t("myOrders")}</span>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          asChild
+          className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
+        >
+          <Link href="/account?tab=favorites">
+            <span>{t("favorites")}</span>
           </Link>
         </DropdownMenuItem>
 
@@ -110,7 +121,7 @@ export function UserMenu({
           className="w-full flex items-center justify-between font-semibold rounded-xl focus:bg-primary/5 focus:text-primary transition-all duration-150 ease-out cursor-pointer"
         >
           <Link href={shopCatalogHref}>
-            <span>Sản phẩm</span>
+            <span>{t("products")}</span>
           </Link>
         </DropdownMenuItem>
 
@@ -127,10 +138,10 @@ export function UserMenu({
           {isSigningOut ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Đang đăng xuất...
+              {t("signingOut")}
             </>
           ) : (
-            "Đăng xuất..."
+            t("signOut")
           )}
         </DropdownMenuItem>
       </DropdownMenuContent>
