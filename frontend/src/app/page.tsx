@@ -9,7 +9,7 @@ import { ProductBento } from "@/components/landing/product-bento";
 import { PromoBanners } from "@/components/landing/promo-banners";
 import { SaleBanner } from "@/components/landing/sale-banner";
 import { interleaveByCategory, pickSpotlight } from "@/lib/landing";
-import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, SITE_NAME, STORE_CONTACT, absoluteUrl, jsonLd } from "@/lib/site";
 import { catalogServer } from "@/services/catalog.server";
 
 const BENTO_SIZE = 8;
@@ -79,6 +79,13 @@ export default async function HomePage() {
         "@id": `${home}#organization`,
         name: SITE_NAME,
         url: home,
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          telephone: STORE_CONTACT.phone,
+          email: STORE_CONTACT.email,
+          availableLanguage: "vi",
+        },
       },
       {
         "@type": "WebSite",

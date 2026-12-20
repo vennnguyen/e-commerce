@@ -116,7 +116,7 @@ node demo.mjs          # in ra địa chỉ dạng https://....trycloudflare.com
 node demo.mjs stop     # tắt
 ```
 
-Cửa hàng chạy trên máy này, dùng chung cơ sở dữ liệu và cấu hình `backend/.env.dev` với bản phát triển: đơn hàng và tài khoản người xem tạo ra sẽ nằm trong đó. Mỗi lần bật có địa chỉ mới và mất vài phút để dựng. Máy tắt hoặc ngủ thì web cũng tắt. Đăng nhập Google và webhook payOS không dùng được vì chúng cần địa chỉ cố định. Chỉ dùng để xem thử, không để bán hàng.
+Cửa hàng chạy trên máy này, dùng chung cơ sở dữ liệu và cấu hình `backend/.env.dev` với bản phát triển: đơn hàng và tài khoản người xem tạo ra sẽ nằm trong đó. Mỗi lần bật có địa chỉ mới và mất vài phút để dựng; chạy lại lệnh khi web đang bật thì chỉ cập nhật mã mới, địa chỉ giữ nguyên. Máy tắt hoặc ngủ thì web cũng tắt. Đăng nhập Google và webhook payOS không dùng được vì chúng cần địa chỉ cố định. Chỉ dùng để xem thử, không để bán hàng.
 
 ## Cách 2: chạy cả hệ thống bằng Docker
 

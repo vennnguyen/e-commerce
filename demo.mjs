@@ -1,5 +1,5 @@
 // Puts the store of this computer on a temporary public address:
-//   node demo.mjs         start, or start again with a new address
+//   node demo.mjs         start, or update a running one (same address)
 //   node demo.mjs stop    take it offline
 // Needs Docker Desktop, Node.js 22 and a filled in backend/.env.dev.
 import { spawnSync } from "node:child_process";
@@ -53,13 +53,23 @@ if (!docker(["compose", "-f", "backend/docker-compose.dev.yml", "up", "-d"]).ok)
 
 // The address is only known once the tunnel runs, and the pages are built with it.
 console.log("→ Lấy địa chỉ công khai...");
-docker(compose("down"), { quiet: true });
-if (!docker(compose("up", "-d", "--no-deps", "tunnel")).ok) fail("Không mở được đường truyền.");
-let address;
+/** The address in the log; a restarted tunnel has several, the last one counts. */
+function currentAddress() {
+  const { output } = docker(compose("logs", "tunnel"), { quiet: true });
+  return output.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/g)?.at(-1);
+}
+// Cloudflare answers 530 for a tunnel it has lost, e.g. after the computer slept.
+let address = currentAddress();
+const alive =
+  address && (await fetch(address, { redirect: "manual" }).then((r) => r.status !== 530, () => false));
+if (!alive) {
+  address = undefined;
+  docker(compose("down"), { quiet: true });
+  if (!docker(compose("up", "-d", "--no-deps", "tunnel")).ok) fail("Không mở được đường truyền.");
+}
 for (let i = 0; i < 30 && !address; i++) {
   await sleep(1000);
-  const { output } = docker(compose("logs", "tunnel"), { quiet: true });
-  address = output.match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/)?.[0];
+  address = currentAddress();
 }
 if (!address) fail("Cloudflare chưa cấp địa chỉ. Đợi vài phút rồi chạy lại.");
 

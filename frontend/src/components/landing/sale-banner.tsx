@@ -26,7 +26,7 @@ export async function SaleBanner() {
             </p>
             <h2
               id="sale-title"
-              className="mb-4 font-display text-4xl font-bold tracking-tight lg:text-5xl"
+              className="mb-4 text-balance font-display text-4xl font-bold tracking-tight lg:text-5xl"
             >
               {t("title")}
             </h2>

@@ -1,6 +1,13 @@
 /** Store identity shared by the header, footer, metadata and structured data. */
 export const SITE_NAME = "Mtiktech";
 
+/** How customers reach the store: footer, support pages and structured data. */
+export const STORE_CONTACT = {
+  phone: "+84869547255",
+  phoneLabel: "0869 547 255",
+  email: "tuan100205@gmail.com",
+};
+
 /** Store-wide social preview image, served by `app/og/route.tsx`. */
 export const DEFAULT_OG_IMAGE = {
   url: "/og",

@@ -1233,33 +1233,33 @@
     "features": {
       "heading": "Mua sắm thông minh với <brand>{name}</brand>",
       "learnMore": "Tìm hiểu thêm",
-      "techTitle": "Công nghệ mới nhất",
-      "techDesc": "Chúng tôi luôn cập nhật những sản phẩm công nghệ mới nhất từ các thương hiệu hàng đầu thế giới.",
+      "techTitle": "Sản phẩm đa dạng",
+      "techDesc": "Điện thoại, laptop, máy tính bảng, đồng hồ thông minh và phụ kiện ở cùng một nơi.",
       "tech1": "Thương hiệu hàng đầu (Apple, Samsung...)",
-      "tech2": "Bảo hành 12 tháng 1-đổi-1",
-      "tech3": "Hỗ trợ trả góp 0% lãi suất thẻ tín dụng",
-      "priceTitle": "Giá tốt nhất",
-      "priceDesc": "Cam kết mang đến mức giá cạnh tranh với chính sách giá bán lẻ đặc biệt.",
-      "price1": "Hoàn tiền chênh lệch nếu tìm thấy nơi rẻ hơn",
-      "price2": "Thu cũ đổi mới trợ giá lên tới 2 triệu",
-      "price3": "Chiết khấu thêm khi thanh toán chuyển khoản",
-      "shippingTitle": "Miễn phí vận chuyển",
-      "shippingDesc": "Miễn phí giao hàng toàn quốc cho đơn hàng đủ điều kiện, giao nhanh trong 24h.",
-      "shipping1": "Giao siêu tốc 2h trong khu vực nội thành",
-      "shipping2": "Đóng gói chống sốc 3 lớp an toàn",
-      "shipping3": "Đồng kiểm hàng thoải mái khi nhận"
+      "tech2": "Bảo hành theo chính sách của hãng",
+      "tech3": "Thông số chi tiết và đánh giá của người mua",
+      "priceTitle": "Giá rõ ràng",
+      "priceDesc": "Giảm giá và phí vận chuyển hiện sẵn trong giỏ hàng, trước khi bạn đặt.",
+      "price1": "Nhập mã giảm giá ngay trong giỏ hàng",
+      "price2": "Sắp xếp sản phẩm theo giá để dễ so sánh",
+      "price3": "Thanh toán khi nhận hàng hoặc chuyển khoản",
+      "shippingTitle": "Giao hàng toàn quốc",
+      "shippingDesc": "Miễn phí vận chuyển cho đơn hàng đủ điều kiện.",
+      "shipping1": "Theo dõi từng bước của đơn hàng",
+      "shipping2": "Tự hủy đơn khi chưa giao và chưa thanh toán",
+      "shipping3": "Lưu nhiều địa chỉ nhận hàng"
     },
     "promo": {
       "flagshipTitle": "FLAGSHIP PRO",
       "flagshipDesc": "Dòng sản phẩm cao cấp mới nhất với thiết kế đỉnh cao và công nghệ tiên tiến.",
       "flagshipCta": "Khám phá ngay",
       "flagshipAlt": "Người dùng làm việc với laptop",
-      "specialTitle": "PHIÊN BẢN ĐẶC BIỆT",
-      "specialDesc": "Khám phá bộ sưu tập phiên bản giới hạn với thiết kế độc đáo dành riêng cho mùa đông.",
+      "specialTitle": "PHỤ KIỆN",
+      "specialDesc": "Máy tính bảng, sạc dự phòng và phụ kiện cho công việc và giải trí mỗi ngày.",
       "specialCta": "Xem thêm",
       "specialAlt": "Máy tính bảng, sạc dự phòng và phụ kiện"
     },
-    "brands": "Thương hiệu đồng hành",
+    "brands": "Thương hiệu tại cửa hàng",
     "spotlight": {
       "title": "Sản phẩm nổi bật tuần nay",
       "subtitle": "Bộ sưu tập các thiết bị công nghệ đỉnh cao được tuyển chọn riêng cho bạn.",
@@ -1268,9 +1268,9 @@
       "buyNow": "Mua ngay"
     },
     "sale": {
-      "badge": "Ưu đãi có hạn",
-      "title": "Giảm đến 70%!",
-      "description": "Nhanh tay sở hữu các sản phẩm công nghệ với mức giá ưu đãi cực sốc. Chương trình chỉ áp dụng trong thời gian có hạn!",
+      "badge": "Thanh toán khi nhận hàng",
+      "title": "Nhận hàng rồi mới trả tiền",
+      "description": "Chọn sản phẩm, đặt hàng và thanh toán cho người giao khi nhận được hàng. Giao hàng toàn quốc.",
       "cta": "Mua ngay",
       "imageAlt": "Khách hàng vui vẻ mua sắm thiết bị công nghệ"
     }
@@ -1285,17 +1285,15 @@
     "payment": "Thanh toán",
     "shipping": "Vận chuyển",
     "contactTitle": "Liên hệ",
-    "hotline": "Hotline: 1900 xxxx xx",
-    "email": "Email: support@example.com",
-    "address": "Địa chỉ: 123 Đường ABC, Quận 1, TP.HCM",
+    "hotline": "Hotline",
+    "email": "Email",
     "fastShipping": "Giao hàng nhanh",
     "nationwide": "Toàn quốc",
     "genuineWarranty": "Bảo hành chính hãng",
-    "warrantyPeriod": "12-24 tháng",
+    "warrantyPeriod": "Theo chính sách của hãng",
+    "customerCare": "Chăm sóc khách hàng",
     "diversePayment": "Thanh toán đa dạng",
     "paymentMethods": "COD, chuyển khoản QR",
-    "support247": "Hỗ trợ 24/7",
-    "alwaysReady": "Luôn sẵn sàng",
     "copyright": "© {year} {brand}. Bảo lưu mọi quyền.",
     "terms": "Điều khoản dịch vụ",
     "privacy": "Chính sách bảo mật"
@@ -1349,5 +1347,161 @@
     "toggleError": "Không cập nhật được danh sách yêu thích",
     "empty": "Bạn chưa có sản phẩm yêu thích nào.",
     "browse": "Xem sản phẩm"
+  },
+  "support": {
+    "title": "Trung tâm trợ giúp",
+    "intro": "Hướng dẫn mua hàng, thanh toán, giao nhận và các chính sách của {name}.",
+    "faqTitle": "Câu hỏi thường gặp",
+    "contactTitle": "Cần thêm trợ giúp?",
+    "faq": {
+      "q1": {
+        "title": "Tôi có cần tài khoản để mua hàng không?",
+        "body": "Bạn có thể xem sản phẩm và thêm vào giỏ hàng khi chưa đăng nhập. Để đặt hàng, bạn cần đăng nhập; giỏ hàng đã chọn được giữ nguyên."
+      },
+      "q2": {
+        "title": "Tôi không nhận được email xác minh tài khoản?",
+        "body": "Hãy kiểm tra mục Spam hoặc Quảng cáo. Nếu vẫn không thấy, vui lòng liên hệ với chúng tôi."
+      },
+      "q3": {
+        "title": "Làm sao để theo dõi đơn hàng?",
+        "body": "Vào Tài khoản, mục Đơn hàng. Mỗi đơn hiển thị các bước: chờ xác nhận, đã xác nhận, đang giao hàng và đã giao hàng."
+      },
+      "q4": {
+        "title": "Tôi muốn hủy đơn hàng thì làm thế nào?",
+        "body": "Mở đơn hàng và chọn Hủy đơn hàng. Bạn tự hủy được khi đơn chưa thanh toán và chưa bắt đầu giao. Đơn đã thanh toán: vui lòng liên hệ để được hủy và hoàn tiền."
+      },
+      "q5": {
+        "title": "Tôi đổi địa chỉ nhận hàng ở đâu?",
+        "body": "Vào Tài khoản, mục Địa chỉ để thêm hoặc sửa địa chỉ cho các đơn sau. Với đơn đã đặt, vui lòng liên hệ với chúng tôi trước khi đơn được giao."
+      },
+      "q6": {
+        "title": "Vì sao mã giảm giá không dùng được?",
+        "body": "Mã có thể đã hết hạn, hết lượt dùng hoặc đơn hàng chưa đạt giá trị tối thiểu. Giỏ hàng sẽ hiển thị lý do cụ thể."
+      }
+    },
+    "shipping": {
+      "title": "Vận chuyển",
+      "intro": "Cách {name} tính phí, giao hàng và cập nhật trạng thái đơn.",
+      "s1": {
+        "title": "Khu vực giao hàng",
+        "body": "Chúng tôi giao hàng toàn quốc, đến địa chỉ bạn chọn khi đặt hàng."
+      },
+      "s2": {
+        "title": "Phí vận chuyển",
+        "body": "Phí vận chuyển và mức miễn phí vận chuyển được tính tự động và hiển thị trong giỏ hàng trước khi bạn đặt. Số tiền trên đơn hàng là số tiền cuối cùng bạn trả."
+      },
+      "s3": {
+        "title": "Theo dõi đơn hàng",
+        "body": "Trạng thái đơn được cập nhật trong Tài khoản, mục Đơn hàng, từ lúc xác nhận đến khi giao xong."
+      },
+      "s4": {
+        "title": "Khi nhận hàng",
+        "body": "Vui lòng kiểm tra tình trạng gói hàng và sản phẩm khi nhận. Nếu hàng bị hư hỏng hoặc không đúng đơn, hãy báo ngay cho chúng tôi kèm hình ảnh."
+      }
+    },
+    "payment": {
+      "title": "Thanh toán",
+      "intro": "Các cách thanh toán tại {name} và cách xử lý khi gặp lỗi.",
+      "s1": {
+        "title": "Thanh toán khi nhận hàng (COD)",
+        "body": "Bạn trả tiền mặt cho người giao khi nhận được hàng. Không cần trả trước."
+      },
+      "s2": {
+        "title": "Chuyển khoản ngân hàng bằng mã QR",
+        "body": "Quét mã QR bằng ứng dụng ngân hàng để thanh toán qua payOS. Đơn hàng được cập nhật khi payOS xác nhận đã nhận tiền. Chúng tôi không lưu thông tin thẻ hay tài khoản ngân hàng của bạn."
+      },
+      "s3": {
+        "title": "Thời hạn thanh toán",
+        "body": "Đơn chọn chuyển khoản cần được thanh toán trong thời hạn hiển thị trên trang đơn hàng. Quá thời hạn, đơn chưa thanh toán tự động được hủy và bạn có thể đặt lại."
+      },
+      "s4": {
+        "title": "Đã chuyển tiền nhưng đơn chưa cập nhật",
+        "body": "Hãy đợi ít phút rồi mở lại trang đơn hàng. Nếu vẫn chưa cập nhật, gửi cho chúng tôi mã đơn hàng và ảnh chụp giao dịch để được kiểm tra hoặc hoàn tiền."
+      }
+    },
+    "returns": {
+      "title": "Đổi trả hàng",
+      "intro": "Cách yêu cầu đổi, trả hàng và hoàn tiền tại {name}.",
+      "s1": {
+        "title": "Trường hợp được hỗ trợ",
+        "body": "- Sản phẩm bị lỗi kỹ thuật từ nhà sản xuất.\n- Sản phẩm hư hỏng trong quá trình vận chuyển.\n- Giao sai hoặc thiếu sản phẩm so với đơn hàng."
+      },
+      "s2": {
+        "title": "Điều kiện",
+        "body": "Sản phẩm còn đầy đủ hộp, phụ kiện và quà tặng kèm theo (nếu có), không bị hư hỏng do người dùng. Với điện thoại và máy tính, vui lòng sao lưu dữ liệu và đăng xuất các tài khoản cá nhân trước khi gửi lại."
+      },
+      "s3": {
+        "title": "Cách yêu cầu",
+        "body": "Liên hệ với chúng tôi sớm nhất có thể sau khi nhận hàng, kèm mã đơn hàng, mô tả lỗi và hình ảnh hoặc video. Chúng tôi sẽ kiểm tra và hướng dẫn bước tiếp theo."
+      },
+      "s4": {
+        "title": "Hoàn tiền",
+        "body": "Khi yêu cầu trả hàng được chấp nhận, số tiền bạn đã trả cho sản phẩm được hoàn lại bằng chuyển khoản ngân hàng."
+      }
+    },
+    "warranty": {
+      "title": "Chính sách bảo hành",
+      "intro": "Cách sử dụng quyền lợi bảo hành cho sản phẩm mua tại {name}.",
+      "s1": {
+        "title": "Thời hạn bảo hành",
+        "body": "Sản phẩm được bảo hành theo thời hạn và điều kiện của từng hãng. Bạn có thể hỏi chúng tôi thời hạn cụ thể của một sản phẩm trước khi mua."
+      },
+      "s2": {
+        "title": "Khi cần bảo hành",
+        "body": "Chuẩn bị mã đơn hàng và mô tả lỗi, sau đó mang sản phẩm đến trung tâm bảo hành của hãng hoặc liên hệ với chúng tôi để được hướng dẫn."
+      },
+      "s3": {
+        "title": "Trường hợp thường không được bảo hành",
+        "body": "- Rơi vỡ, vào nước hoặc dùng sai hướng dẫn.\n- Đã tự ý sửa chữa hoặc thay linh kiện.\n- Hết thời hạn bảo hành, hoặc số sê-ri bị mờ, rách hay sửa đổi.\nKết quả cuối cùng do trung tâm bảo hành của hãng xác định."
+      }
+    },
+    "terms": {
+      "title": "Điều khoản dịch vụ",
+      "intro": "Các điều khoản áp dụng khi bạn dùng website và mua hàng tại {name}.",
+      "s1": {
+        "title": "Tài khoản",
+        "body": "Bạn chịu trách nhiệm về thông tin đã cung cấp và giữ bí mật mật khẩu của mình. Hãy báo cho chúng tôi nếu bạn nghi ngờ có người khác dùng tài khoản của bạn."
+      },
+      "s2": {
+        "title": "Đặt hàng",
+        "body": "Đơn hàng có hiệu lực khi chúng tôi xác nhận. Chúng tôi có thể hủy đơn khi sản phẩm hết hàng, thông tin nhận hàng không đúng hoặc giá hiển thị bị lỗi rõ ràng. Nếu bạn đã thanh toán, số tiền đó được hoàn lại."
+      },
+      "s3": {
+        "title": "Giá và khuyến mãi",
+        "body": "Giá tính bằng đồng Việt Nam. Giá áp dụng cho đơn hàng là giá tại thời điểm bạn đặt. Mã giảm giá có điều kiện và thời hạn riêng."
+      },
+      "s4": {
+        "title": "Đánh giá sản phẩm",
+        "body": "Vui lòng đánh giá trung thực, không dùng lời lẽ xúc phạm và không đăng thông tin cá nhân của người khác. Chúng tôi có thể gỡ đánh giá vi phạm."
+      },
+      "s5": {
+        "title": "Thay đổi điều khoản",
+        "body": "Điều khoản có thể được cập nhật. Đơn hàng đã đặt tuân theo điều khoản tại thời điểm đặt."
+      }
+    },
+    "privacy": {
+      "title": "Chính sách bảo mật",
+      "intro": "{name} thu thập những thông tin nào, dùng để làm gì và bạn kiểm soát chúng ra sao.",
+      "s1": {
+        "title": "Thông tin được thu thập",
+        "body": "- Tài khoản: họ tên, email, số điện thoại và thông tin bạn tự điền trong hồ sơ. Mật khẩu được lưu ở dạng đã mã hóa một chiều.\n- Mua hàng: địa chỉ nhận hàng, đơn hàng, đánh giá và sản phẩm yêu thích.\n- Đăng nhập: địa chỉ IP và loại trình duyệt của từng phiên, để bảo vệ tài khoản."
+      },
+      "s2": {
+        "title": "Mục đích sử dụng",
+        "body": "Thông tin được dùng để xử lý và giao đơn hàng, hỗ trợ bạn, gửi email về tài khoản và bảo vệ website khỏi lạm dụng. Chúng tôi không bán thông tin cá nhân của bạn."
+      },
+      "s3": {
+        "title": "Bên thứ ba",
+        "body": "Chúng tôi chỉ chia sẻ thông tin cần thiết với đơn vị giao hàng, cổng thanh toán payOS khi bạn chuyển khoản, dịch vụ gửi email, và Google nếu bạn chọn đăng nhập bằng Google."
+      },
+      "s4": {
+        "title": "Cookie",
+        "body": "Website dùng cookie để giữ phiên đăng nhập và giỏ hàng. Khách chưa đăng ký được cấp một tài khoản tạm khi thêm hàng vào giỏ; tài khoản này tự động bị xóa khi không còn được sử dụng."
+      },
+      "s5": {
+        "title": "Quyền của bạn",
+        "body": "Bạn có thể xem và sửa thông tin trong Tài khoản. Để yêu cầu xóa tài khoản hoặc hỏi về dữ liệu của mình, vui lòng liên hệ với chúng tôi."
+      }
+    }
   }
 }

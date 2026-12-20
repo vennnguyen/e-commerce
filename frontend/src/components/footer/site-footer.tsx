@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CreditCard, Headphones, ShieldCheck, Truck } from "lucide-react";
-import { SITE_NAME } from "@/lib/site";
+import { ContactList } from "@/components/support/contact-list";
+import { INFO_PAGES, SUPPORT_SLUGS } from "@/components/support/support-pages";
+import { SITE_NAME, STORE_CONTACT } from "@/lib/site";
 import { catalogServer } from "@/services/catalog.server";
 import type { CatalogCategory } from "@/types/api.type";
 
@@ -19,12 +21,9 @@ const TRUST = [
   { icon: Truck, title: "fastShipping", detail: "nationwide" },
   { icon: ShieldCheck, title: "genuineWarranty", detail: "warrantyPeriod" },
   { icon: CreditCard, title: "diversePayment", detail: "paymentMethods" },
-  { icon: Headphones, title: "support247", detail: "alwaysReady" },
 ] as const;
 
-const SUPPORT = ["helpCenter", "warranty", "returns", "payment", "shipping"] as const;
-
-/** Store footer, server-rendered (no client JS). `#support`/`#contact` are header anchors. */
+/** Store footer, server-rendered (no client JS). `#contact` is a header anchor. */
 export async function SiteFooter() {
   const [t, categories] = await Promise.all([
     getTranslations("footer"),
@@ -63,22 +62,30 @@ export async function SiteFooter() {
             </ul>
           </nav>
 
-          <div id="support" className="scroll-mt-24">
-            <h2 className="mb-4 font-semibold text-white">{t("supportTitle")}</h2>
+          <nav aria-labelledby="footer-support">
+            <h2 id="footer-support" className="mb-4 font-semibold text-white">{t("supportTitle")}</h2>
             <ul className="space-y-2.5 text-sm">
-              {SUPPORT.map((key) => (
-                <li key={key}>{t(key)}</li>
+              <li>
+                <Link href="/support" className="transition-colors hover:text-white">
+                  {t("helpCenter")}
+                </Link>
+              </li>
+              {SUPPORT_SLUGS.map((slug) => (
+                <li key={slug}>
+                  <Link
+                    href={INFO_PAGES[slug].path}
+                    className="transition-colors hover:text-white"
+                  >
+                    {t(slug)}
+                  </Link>
+                </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <address id="contact" className="scroll-mt-24 not-italic">
             <h2 className="mb-4 font-semibold text-white">{t("contactTitle")}</h2>
-            <ul className="space-y-2.5 text-sm">
-              <li>{t("hotline")}</li>
-              <li>{t("email")}</li>
-              <li>{t("address")}</li>
-            </ul>
+            <ContactList linkClassName="transition-colors hover:text-white" />
           </address>
         </div>
 
@@ -92,13 +99,28 @@ export async function SiteFooter() {
               </span>
             </li>
           ))}
+          <li className="flex items-center gap-3">
+            <Headphones className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+            <span>
+              <span className="block text-sm font-semibold text-white">{t("customerCare")}</span>
+              <span className="block text-xs">{STORE_CONTACT.phoneLabel}</span>
+            </span>
+          </li>
         </ul>
 
         <div className="mt-8 flex flex-col justify-between gap-4 text-sm sm:flex-row">
           <p>{t("copyright", { year: new Date().getFullYear(), brand: SITE_NAME })}</p>
           <ul className="flex gap-6">
-            <li>{t("terms")}</li>
-            <li>{t("privacy")}</li>
+            <li>
+              <Link href={INFO_PAGES.terms.path} className="transition-colors hover:text-white">
+                {t("terms")}
+              </Link>
+            </li>
+            <li>
+              <Link href={INFO_PAGES.privacy.path} className="transition-colors hover:text-white">
+                {t("privacy")}
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
