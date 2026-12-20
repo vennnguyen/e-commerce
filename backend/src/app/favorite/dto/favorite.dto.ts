@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class AddFavoriteDto {
   @ApiProperty({ format: 'uuid' })
@@ -20,4 +28,10 @@ export class FavoriteQueryDto {
   @Min(1)
   @Max(50)
   limit?: number = 12;
+
+  @ApiPropertyOptional({ example: 'en', description: 'Mã ngôn ngữ' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  locale?: string;
 }

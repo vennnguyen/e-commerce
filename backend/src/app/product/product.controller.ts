@@ -28,6 +28,13 @@ import { SearchProductDto } from 'src/app/product/dto/search-product.dto';
 import { SuggestProductDto } from 'src/app/product/dto/suggest-product.dto';
 import { UserRole } from 'src/shared/types/enum';
 
+const LOCALE_QUERY = {
+  name: 'locale',
+  required: false,
+  description:
+    'Mã ngôn ngữ, ví dụ `en`. Phần chưa dịch giữ nguyên văn bản gốc.',
+};
+
 @ApiTags('Sản phẩm (Product)')
 @Controller('product')
 export class ProductController {
@@ -73,6 +80,7 @@ export class ProductController {
       maxPrice: dto.maxPrice,
       isActive: dto.isActive,
       sortBy: dto.sortBy,
+      locale: dto.locale,
     });
   }
 
@@ -99,9 +107,13 @@ export class ProductController {
     schema: { example: ResEx.product.list },
   })
   @ApiQuery({ name: 'limit', required: false, example: 8 })
-  async getFeatured(@Query('limit') limit?: string) {
+  @ApiQuery(LOCALE_QUERY)
+  async getFeatured(
+    @Query('limit') limit?: string,
+    @Query('locale') locale?: string,
+  ) {
     const limitNum = Math.min(Math.max(parseInt(limit || '8', 10) || 8, 1), 20);
-    return this.productSearchService.getFeatured(limitNum);
+    return this.productSearchService.getFeatured(limitNum, locale);
   }
 
   @Get('landing')
@@ -114,9 +126,13 @@ export class ProductController {
     schema: { example: ResEx.product.list },
   })
   @ApiQuery({ name: 'limit', required: false, example: 8 })
-  async getLanding(@Query('limit') limit?: string) {
+  @ApiQuery(LOCALE_QUERY)
+  async getLanding(
+    @Query('limit') limit?: string,
+    @Query('locale') locale?: string,
+  ) {
     const limitNum = Math.min(Math.max(parseInt(limit || '8', 10) || 8, 1), 20);
-    return this.productSearchService.getLanding(limitNum);
+    return this.productSearchService.getLanding(limitNum, locale);
   }
 
   @Get(':id/pricing')
@@ -143,8 +159,12 @@ export class ProductController {
     description: 'Ví dụ phản hồi',
     schema: { example: ResEx.product.one },
   })
-  async findOne(@Param('id', ParseUUIDPipe) id: string) {
-    const product = await this.productService.getDetail(id);
+  @ApiQuery(LOCALE_QUERY)
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('locale') locale?: string,
+  ) {
+    const product = await this.productService.getDetail(id, locale);
     void this.productService.incrementView(id);
     return product;
   }

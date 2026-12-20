@@ -19,6 +19,8 @@ import {
 } from 'src/shared/helpers/api-i18n';
 import { resolveVariantUnitPrice } from 'src/shared/utils/product.-price.util';
 import { PinoLogger } from 'nestjs-pino';
+import { LocaleService } from 'src/app/i18n/locale.service';
+import { TranslationService } from 'src/app/i18n/translation.service';
 import { StorageService } from 'src/app/storage/storage.service';
 
 @Injectable()
@@ -33,6 +35,8 @@ export class ProductService {
     private readonly variantService: ProductVariantService,
     private readonly storage: StorageService,
     private readonly cache: CacheService,
+    private readonly locales: LocaleService,
+    private readonly translations: TranslationService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductService.name);
@@ -99,10 +103,18 @@ export class ProductService {
     return this.findOne(productId);
   }
 
-  /** `findOne` through the cache, for the public product page. */
-  getDetail(id: string) {
-    return this.cache.wrap(CATALOG_CACHE, `product:${id}`, () =>
-      this.findOne(id),
+  /** `findOne` through the cache and translated, for the product page. */
+  async getDetail(id: string, localeCode?: string) {
+    const locale = await this.locales.resolve(localeCode);
+    return this.cache.wrap(
+      CATALOG_CACHE,
+      `product:${id}:${locale?.code ?? ''}`,
+      async () => {
+        const product = await this.findOne(id);
+        return locale
+          ? this.translations.localizeProductDetail(product, locale)
+          : product;
+      },
     );
   }
 

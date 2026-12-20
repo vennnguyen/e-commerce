@@ -27,6 +27,7 @@ import { PaymentModule } from './app/payment/payment.module';
 import { DashboardModule } from './app/dashboard/dashboard.module';
 import { ReviewModule } from './app/review/review.module';
 import { FavoriteModule } from './app/favorite/favorite.module';
+import { I18nModule } from './app/i18n/i18n.module';
 import { EmailModule } from './app/email/email.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -65,6 +66,7 @@ const envFile =
     DashboardModule,
     ReviewModule,
     FavoriteModule,
+    I18nModule,
     EmailModule,
     ScheduleModule.forRoot(),
   ],

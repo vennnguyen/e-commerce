@@ -17,9 +17,10 @@ import { EntityManager, In, Not } from 'typeorm';
  * Writes a product's options, variants and attributes. Every method takes the
  * EntityManager of the caller's transaction.
  *
- * Rows are matched by natural key (option name, option value, variant SKU) so
- * that an update keeps their ids: carts and orders will reference variant ids.
- * Rows missing from the payload are deleted.
+ * Rows are matched by natural key (option name, option value, variant SKU, an
+ * attribute's texts) so that an update keeps their ids: carts and orders refer
+ * to variants, and translations to all of the others. Rows missing from the
+ * payload are deleted, and their translations with them.
  */
 @Injectable()
 export class ProductVariantService {
@@ -45,21 +46,39 @@ export class ProductVariantService {
     productId: string,
     attributes: CreateProductAttributeDto[],
   ): Promise<void> {
-    await manager.delete(ProductAttribute, { productId });
-    if (attributes.length === 0) return;
+    const stale = await manager.find(ProductAttribute, {
+      where: { productId },
+    });
 
-    await manager.save(
-      attributes.map((dto, index) =>
-        manager.create(ProductAttribute, {
-          productId,
-          key: dto.key,
-          value: dto.value,
-          group: dto.group ?? null,
-          displayOrder: dto.displayOrder ?? index,
-          isFilterable: dto.isFilterable ?? false,
-        }),
-      ),
-    );
+    for (const [index, dto] of attributes.entries()) {
+      const fields = {
+        productId,
+        key: dto.key,
+        value: dto.value,
+        group: dto.group ?? null,
+        displayOrder: dto.displayOrder ?? index,
+        isFilterable: dto.isFilterable ?? false,
+      };
+      // A changed value is a new attribute: its old translation is wrong now.
+      const current = stale.findIndex(
+        (row) =>
+          row.key === fields.key &&
+          row.value === fields.value &&
+          (row.group || null) === (fields.group || null),
+      );
+      if (current === -1) {
+        await manager.save(manager.create(ProductAttribute, fields));
+      } else {
+        const [{ id }] = stale.splice(current, 1);
+        await manager.update(ProductAttribute, id, fields);
+      }
+    }
+
+    if (stale.length > 0) {
+      await manager.delete(ProductAttribute, {
+        id: In(stale.map((row) => row.id)),
+      });
+    }
   }
 
   /** Total stock of the product's active variants. */

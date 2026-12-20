@@ -5,6 +5,9 @@ import { CacheService, CATALOG_CACHE } from 'src/app/cache/cache.service';
 import { Favorite } from 'src/app/favorite/entities/favorite.entity';
 import { SortBy } from 'src/app/product/dto/search-product.dto';
 import { Product } from 'src/app/product/entities/product.entity';
+import { ProductTranslation } from 'src/app/i18n/entities/translation.entity';
+import { ContentLocale, LocaleService } from 'src/app/i18n/locale.service';
+import { TranslationService } from 'src/app/i18n/translation.service';
 import { ProductImage } from 'src/app/product-image/entities/product-image.entity';
 import { StorageService } from 'src/app/storage/storage.service';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -47,6 +50,8 @@ export interface SearchOptions {
   maxPrice?: number;
   isActive?: boolean;
   sortBy?: SortBy;
+  /** Language of the returned texts; also searched by `query`. */
+  locale?: string;
 }
 
 type ProductWithImage = Product & { primaryImage?: ProductImage | null };
@@ -63,6 +68,8 @@ export class ProductSearchService {
     private readonly productRepository: Repository<Product>,
     private readonly storage: StorageService,
     private readonly cache: CacheService,
+    private readonly locales: LocaleService,
+    private readonly translations: TranslationService,
     private readonly logger: PinoLogger,
   ) {
     this.logger.setContext(ProductSearchService.name);
@@ -189,14 +196,18 @@ export class ProductSearchService {
     queryBuilder: SelectQueryBuilder<Product>,
     page: number,
     limit: number,
+    locale: ContentLocale | null,
   ): Promise<SearchResult> {
-    const [products, total] = await queryBuilder
+    const [rows, total] = await queryBuilder
       .offset((page - 1) * limit)
       .limit(limit)
       .getManyAndCount();
 
+    const products = this.transformToSearchBody(rows);
     return {
-      products: this.transformToSearchBody(products),
+      products: locale
+        ? await this.translations.localizeProductList(products, locale)
+        : products,
       total,
       page,
       limit,
@@ -208,11 +219,12 @@ export class ProductSearchService {
    * Only plain listings (category, page, sort) are cached. Free text and price
    * ranges have endless combinations: they would fill Redis and rarely hit.
    */
-  searchProducts(
+  async searchProducts(
     query: string | undefined,
-    options: SearchOptions = {},
+    { locale: localeCode, ...options }: SearchOptions = {},
   ): Promise<SearchResult> {
-    const load = () => this.queryProducts(query, options);
+    const locale = await this.locales.resolve(localeCode);
+    const load = () => this.queryProducts(query, options, locale);
     const { minPrice, maxPrice, ...listing } = options;
     if (query?.trim() || minPrice !== undefined || maxPrice !== undefined) {
       return load();
@@ -223,13 +235,15 @@ export class ProductSearchService {
       listing.categoryId,
       listing.isActive,
       listing.sortBy,
+      locale?.code,
     ]);
     return this.cache.wrap(CATALOG_CACHE, `list:${key}`, load);
   }
 
   private async queryProducts(
     query: string | undefined,
-    options: SearchOptions,
+    options: Omit<SearchOptions, 'locale'>,
+    locale: ContentLocale | null,
   ): Promise<SearchResult> {
     const {
       page = 1,
@@ -250,8 +264,21 @@ export class ProductSearchService {
           'LOWER(product.shortDescription) LIKE :searchTerm OR ' +
           'LOWER(product.description) LIKE :searchTerm OR ' +
           'LOWER(product.sku) LIKE :searchTerm OR ' +
-          'LOWER(category.name) LIKE :searchTerm)',
-        { searchTerm },
+          'LOWER(category.name) LIKE :searchTerm' +
+          (locale
+            ? ` OR EXISTS (${queryBuilder
+                .subQuery()
+                .select('1')
+                .from(ProductTranslation, 'translation')
+                .where('translation.productId = product.id')
+                .andWhere('translation.localeId = :searchLocaleId')
+                .andWhere(
+                  '(LOWER(translation.name) LIKE :searchTerm OR LOWER(translation.shortDescription) LIKE :searchTerm)',
+                )
+                .getQuery()})`
+            : '') +
+          ')',
+        { searchTerm, searchLocaleId: locale?.id },
       );
     }
 
@@ -279,7 +306,7 @@ export class ProductSearchService {
 
     this.applySorting(queryBuilder, sortBy, query);
 
-    return this.paginate(queryBuilder, page, limit);
+    return this.paginate(queryBuilder, page, limit, locale);
   }
 
   async suggest(
@@ -318,20 +345,29 @@ export class ProductSearchService {
   }
 
   /** Active featured products, newest first. */
-  async getFeatured(limit = 8): Promise<SearchResult> {
+  async getFeatured(limit = 8, localeCode?: string): Promise<SearchResult> {
+    const locale = await this.locales.resolve(localeCode);
     const queryBuilder = this.baseQuery()
       .where('product.isFeatured = :featured', { featured: true })
       .andWhere('product.isActive = :isActive', { isActive: true })
       .orderBy('product.createdAt', 'DESC')
       .addOrderBy('product.id', 'DESC');
 
-    return this.cache.wrap(CATALOG_CACHE, `featured:${limit}`, () =>
-      this.paginate(queryBuilder, 1, limit),
+    return this.cache.wrap(
+      CATALOG_CACHE,
+      `featured:${limit}:${locale?.code ?? ''}`,
+      () => this.paginate(queryBuilder, 1, limit, locale),
     );
   }
 
   /** Active products the user saved, most recently saved first. */
-  getFavorites(userId: string, page = 1, limit = 12): Promise<SearchResult> {
+  async getFavorites(
+    userId: string,
+    page = 1,
+    limit = 12,
+    localeCode?: string,
+  ): Promise<SearchResult> {
+    const locale = await this.locales.resolve(localeCode);
     const queryBuilder = this.baseQuery()
       .innerJoin(
         Favorite,
@@ -343,18 +379,21 @@ export class ProductSearchService {
       .orderBy('favorite.createdAt', 'DESC')
       .addOrderBy('favorite.id', 'DESC');
 
-    return this.paginate(queryBuilder, page, limit);
+    return this.paginate(queryBuilder, page, limit, locale);
   }
 
   /** Newest active products for the landing page. */
-  async getLanding(limit = 8): Promise<SearchResult> {
+  async getLanding(limit = 8, localeCode?: string): Promise<SearchResult> {
+    const locale = await this.locales.resolve(localeCode);
     const queryBuilder = this.baseQuery()
       .where('product.isActive = :isActive', { isActive: true })
       .orderBy('product.createdAt', 'DESC')
       .addOrderBy('product.id', 'DESC');
 
-    return this.cache.wrap(CATALOG_CACHE, `landing:${limit}`, () =>
-      this.paginate(queryBuilder, 1, limit),
+    return this.cache.wrap(
+      CATALOG_CACHE,
+      `landing:${limit}:${locale?.code ?? ''}`,
+      () => this.paginate(queryBuilder, 1, limit, locale),
     );
   }
 }

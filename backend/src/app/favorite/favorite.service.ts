@@ -28,7 +28,12 @@ export class FavoriteService {
   /** Same shape as the catalog listing; hidden products are left out. */
   async list(user: User, query: FavoriteQueryDto): Promise<SearchResult> {
     const userId = requireRegistered(user, GUEST_MESSAGE);
-    return this.productSearch.getFavorites(userId, query.page, query.limit);
+    return this.productSearch.getFavorites(
+      userId,
+      query.page,
+      query.limit,
+      query.locale,
+    );
   }
 
   /** The same products as `list`, so a count of them matches it. */
