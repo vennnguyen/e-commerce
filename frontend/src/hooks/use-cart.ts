@@ -9,7 +9,7 @@ export const CART_QUERY_KEY = ["cart"] as const;
 
 /**
  * Guests have an anonymous session too, so the cart loads for every visitor
- * once a session exists (see `useEnsureAnonymousSession`).
+ * once a session exists (see `useRequireSession`).
  */
 export const useCart = () => {
   const { data: session } = useAuthSession();

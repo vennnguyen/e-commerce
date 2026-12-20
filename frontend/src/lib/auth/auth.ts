@@ -18,46 +18,6 @@ function getAppUrl(): string {
   return raw.replace(/\/+$/, "");
 }
 
-function useCrossSiteAuthCookies(): boolean {
-  if (process.env.BETTER_AUTH_SAMESITE_NONE === "false") {
-    return false;
-  }
-  if (process.env.BETTER_AUTH_SAMESITE_NONE === "true") {
-    return true;
-  }
-  const url = process.env.BETTER_AUTH_URL || "";
-  return url.startsWith("https://");
-}
-
-const authCookieRootDomain =
-  process.env.BETTER_AUTH_COOKIE_DOMAIN?.trim().replace(/^\./, "") || "";
-
-// eslint-disable-next-line react-hooks/rules-of-hooks
-const crossSiteCookies = useCrossSiteAuthCookies();
-const advancedAuth =
-  crossSiteCookies || authCookieRootDomain
-    ? {
-        advanced: {
-          ...(crossSiteCookies
-            ? {
-                defaultCookieAttributes: {
-                  sameSite: "none" as const,
-                  secure: true,
-                },
-              }
-            : {}),
-          ...(authCookieRootDomain
-            ? {
-                crossSubDomainCookies: {
-                  enabled: true,
-                  domain: authCookieRootDomain,
-                },
-              }
-            : {}),
-        },
-      }
-    : {};
-
 //database
 const pool = new Pool({
   host: process.env.DB_HOST || "localhost",
@@ -120,7 +80,6 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET || "",
   baseURL: process.env.BETTER_AUTH_URL || appUrl,
   basePath: "/api/auth",
-  ...advancedAuth,
   trustedOrigins: parseEnvOrigins(
     process.env.BETTER_AUTH_URL,
     process.env.NEXT_PUBLIC_APP_URL,
@@ -216,6 +175,8 @@ export const auth = betterAuth({
       expiresAt: "expires_at",
     },
   },
+  // Cookie attributes stay at better-auth's defaults (SameSite=Lax, Secure on
+  // https): the browser only ever talks to this origin, never to the API's.
   advanced: {
     database: {
       generateId: () => uuidv7(),

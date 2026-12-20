@@ -1,8 +1,29 @@
-# Adds HTTPS. Set DOMAIN and APP_URL=https://<domain> in .env, put
-# fullchain.pem and privkey.pem in nginx/certs/, then:
-#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+# Adds HTTPS with a Let's Encrypt certificate that is requested and renewed by
+# itself. ./deploy.sh sets everything up; by hand, set these in .env:
+#   DOMAIN=shop.example.com
+#   APP_URL=https://shop.example.com
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.https.yml
 services:
+  certbot:
+    image: certbot/certbot:v5.12.1
+    restart: unless-stopped
+    init: true
+    entrypoint: ['sh', '/certbot.sh']
+    environment:
+      DOMAIN: ${DOMAIN:?set it in .env}
+      ACME_SERVER: ${ACME_SERVER:-https://acme-v02.api.letsencrypt.org/directory}
+    volumes:
+      - ./nginx/certbot.sh:/certbot.sh:ro
+      - letsencrypt:/etc/letsencrypt
+      - certs:/certs
+      - acme:/var/www/acme
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/certs/version']
+      interval: 2s
+      retries: 30
+
   nginx:
+    entrypoint: ['sh', '/start-https.sh']
     environment:
       DOMAIN: ${DOMAIN:?set it in .env}
     ports:
@@ -10,4 +31,13 @@ services:
     volumes:
       # Same target as in docker-compose.yml, so it replaces the HTTP template.
       - ./nginx/https.conf.template:/etc/nginx/templates/default.conf.template:ro
-      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/start-https.sh:/start-https.sh:ro
+      - certs:/etc/nginx/certs:ro
+      - acme:/var/www/acme:ro
+    depends_on:
+      certbot: { condition: service_healthy }
+
+volumes:
+  letsencrypt:
+  certs:
+  acme:
