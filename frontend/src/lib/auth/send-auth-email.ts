@@ -1,4 +1,9 @@
 import axios from "axios";
+import {
+  sendAuthEmailDirectly,
+  sendsDirectly,
+  type AuthEmailKind,
+} from "@/lib/auth/auth-email-direct";
 import { internalApi, internalSecret } from "@/lib/auth/internal-api";
 
 interface SendAuthEmailPayload {
@@ -8,9 +13,19 @@ interface SendAuthEmailPayload {
 }
 
 async function postAuthEmail(
-  path: "/email/verification" | "/email/password-reset",
+  kind: AuthEmailKind,
   payload: SendAuthEmailPayload,
 ): Promise<void> {
+  if (sendsDirectly()) {
+    try {
+      await sendAuthEmailDirectly(kind, payload);
+    } catch (error) {
+      console.error(`[auth] Email not sent (${kind}): ${(error as Error).message}`);
+    }
+    return;
+  }
+
+  const path = `/email/${kind}`;
   const secret = internalSecret("auth email was NOT sent");
   if (!secret) return;
 
@@ -37,7 +52,7 @@ export async function sendVerificationEmail(
   name: string,
   url: string,
 ): Promise<void> {
-  await postAuthEmail("/email/verification", { to, name, url });
+  await postAuthEmail("verification", { to, name, url });
 }
 
 export async function sendPasswordResetEmail(
@@ -45,5 +60,5 @@ export async function sendPasswordResetEmail(
   name: string,
   url: string,
 ): Promise<void> {
-  await postAuthEmail("/email/password-reset", { to, name, url });
+  await postAuthEmail("password-reset", { to, name, url });
 }

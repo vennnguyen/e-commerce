@@ -10,10 +10,11 @@ Cửa hàng trực tuyến bán điện thoại, laptop và phụ kiện: xem v�
 
 Công nghệ và kỹ thuật đã dùng: xem [docs/CONG-NGHE.md](docs/CONG-NGHE.md).
 
-Có hai cách chạy:
+Có ba cách chạy:
 
 - [Cách 1: chạy để phát triển](#cách-1-chạy-để-phát-triển) – sửa mã thấy kết quả ngay.
 - [Cách 2: chạy cả hệ thống bằng Docker](#cách-2-chạy-cả-hệ-thống-bằng-docker) – dùng để xem thử bản hoàn chỉnh hoặc triển khai lên máy chủ.
+- [Cách 3: đưa lên mạng miễn phí](#cách-3-đưa-lên-mạng-miễn-phí) – Render, Vercel và Supabase, không cần thuê máy chủ.
 
 ## Cách 1: chạy để phát triển
 
@@ -184,6 +185,56 @@ docker compose down                              # dừng, giữ dữ liệu
 
 `docker compose down -v` **xóa luôn cơ sở dữ liệu**.
 
+## Cách 3: đưa lên mạng miễn phí
+
+| Nơi | Chạy phần nào | Giới hạn của gói miễn phí |
+| --- | --- | --- |
+| Supabase | Cơ sở dữ liệu và ảnh sản phẩm | 500 MB dữ liệu; tạm dừng sau 1 tuần không dùng, phải vào trang quản lý bật lại |
+| Render | `backend/` | Ngủ sau 15 phút không có người vào; lượt vào kế tiếp chờ khoảng 1 phút |
+| Vercel | `frontend/` | Chỉ cho mục đích cá nhân, không dùng để kinh doanh |
+
+Cần có trước:
+
+- Dự án đã chạy được trên máy theo Cách 1, và Docker Desktop đang mở.
+- Mã nguồn mới nhất ở nhánh `main` trên GitHub. Bạn phải là chủ kho mã; nếu không, bấm **Fork** để có bản của mình.
+
+### Bước 1: Supabase
+
+1. Vào [supabase.com](https://supabase.com), tạo project ở vùng Singapore. Đã có project chứa ảnh sản phẩm thì dùng luôn project đó. Quên mật khẩu cơ sở dữ liệu thì đặt lại trong phần cài đặt Database của project.
+2. Ở thư mục gốc của dự án, chạy `node hosting.mjs`. Lệnh tạo ra file `.env.hosting`.
+3. Trong Supabase bấm **Connect**, chọn **Session pooler**, chép địa chỉ vào dòng `SUPABASE_DB_URL` của file đó và điền mật khẩu vào dòng `SUPABASE_DB_PASSWORD`.
+4. Chạy lại `node hosting.mjs`.
+
+Lệnh này tạo bảng, chép sản phẩm, tài khoản và đơn hàng từ máy lên Supabase, rồi ghi các giá trị cần cho hai bước sau vào `.env.render` và `.env.vercel`. Cả ba file đều chứa mật khẩu: Git đã bỏ qua chúng, đừng gửi cho ai.
+
+### Bước 2: Render
+
+1. Vào [render.com](https://render.com), đăng nhập bằng GitHub, chọn **New > Blueprint** rồi chọn kho mã này.
+2. Render đọc file `render.yaml` và hỏi từng giá trị: chép từ `.env.render` sang. `CLIENT_URL` cứ để tạm như trong file.
+3. Chờ dịch vụ báo **Live**, rồi mở `https://<địa chỉ Render>/api/v1/i18n/locales`. Thấy dòng chữ có `"vi"` là backend đã chạy.
+
+### Bước 3: Vercel
+
+1. Vào [vercel.com](https://vercel.com), đăng nhập bằng GitHub, chọn **Add New > Project** rồi chọn kho mã này.
+2. Ở **Root Directory**, chọn `frontend`.
+3. Ở **Environment Variables**, dán toàn bộ nội dung `.env.vercel`, rồi điền `NEXT_PUBLIC_API_URL` là địa chỉ Render, ví dụ `https://mtiktech-api.onrender.com`.
+4. Bấm **Deploy**. Xong sẽ có địa chỉ dạng `https://….vercel.app`.
+
+### Bước 4: nối hai bên
+
+- Render, mục **Environment**: đổi `CLIENT_URL` thành địa chỉ Vercel.
+- Đăng nhập Google: thêm `https://<địa chỉ Vercel>/api/auth/callback/google` vào *Authorized redirect URIs*.
+- Chuyển khoản payOS: thêm ba biến `PAYOS_*` vào mục **Environment** của Render, và khai báo webhook `https://<địa chỉ Render>/api/v1/payments/webhook/payos` ở payOS.
+
+### Nên biết
+
+- Mỗi lần đẩy mã lên `main`, hai nơi tự cập nhật. Migration tự chạy khi backend khởi động.
+- Đổi biến trên Vercel xong phải **Redeploy** mới có tác dụng.
+- Muốn backend không ngủ, dùng một dịch vụ gọi định kỳ như [cron-job.org](https://cron-job.org) mở địa chỉ `/api/v1/i18n/locales` của Render mỗi 10 phút. Việc này cũng giữ cho Supabase không bị tạm dừng.
+- Không có Redis và Elasticsearch, nên tìm kiếm phải gõ đúng dấu và đúng chính tả.
+- Email xác minh do Vercel gửi, vì gói miễn phí của Render chặn cổng gửi mail.
+- `node hosting.mjs --replace` **xóa dữ liệu trên Supabase** rồi chép lại từ máy này.
+
 ## Kiểm tra mã
 
 | | Backend | Frontend |
@@ -215,6 +266,7 @@ pnpm migration:run
 | Không nhận được email xác minh | Kiểm tra `SMTP_PASS` là App Password, và `INTERNAL_API_SECRET` giống nhau ở hai file |
 | Đã đăng nhập mà API báo 401 | `DB_*` ở hai file phải trỏ cùng một cơ sở dữ liệu |
 | Trang chủ trống hoặc lỗi tải sản phẩm | Backend chưa chạy, hoặc `NEXT_PUBLIC_API_URL` sai |
+| Bản trên Render và Vercel mở lần đầu rất chậm | Backend đang thức dậy, chờ khoảng 1 phút |
 | Sửa dữ liệu bằng SQL mà trang chưa đổi | Dữ liệu còn trong bộ nhớ đệm tới 5 phút, và trong chỉ mục tìm kiếm tới 10 phút |
 | Tìm không dấu hoặc gõ sai chính tả mà không ra | Elasticsearch chưa chạy. Log backend phải có `elasticsearch.synced` |
 

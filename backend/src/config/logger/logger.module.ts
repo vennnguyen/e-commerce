@@ -42,6 +42,7 @@ import { CORRELATION_ID_HEADER } from 'src/core/middlewares/correlation-id.middl
               paths: [
                 'req.headers.authorization',
                 'req.headers.cookie',
+                'req.headers["x-internal-secret"]',
                 'req.body.password',
               ],
               censor: '[REDACTED]',
