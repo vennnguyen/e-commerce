@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
@@ -82,9 +81,9 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable}`}
     >
       <body className="font-sans antialiased">
-        <Suspense fallback={null}>
-          <RootLayoutIntl>{children}</RootLayoutIntl>
-        </Suspense>
+        {/* No Suspense around this: it would start every response as a 200,
+            so a missing product could no longer answer 404. */}
+        <RootLayoutIntl>{children}</RootLayoutIntl>
       </body>
     </html>
   );

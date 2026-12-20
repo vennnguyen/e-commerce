@@ -5,11 +5,15 @@ import {
   SignInDto,
   SignUpDto,
 } from "@/types/api.type";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useQuery } from "@tanstack/react-query";
 import type { User } from "@/types/api.type";
 import { mutationErrorToast } from "@/lib/api/api-error";
 import axiosInstance from "@/lib/api/axios";
@@ -168,33 +172,38 @@ export const useGoogleSignIn = (messages?: { error?: string }) => {
   return { signInWithGoogle, isLoading };
 };
 
-export const useAuthSession = () => {
-  return useQuery<AuthSession>({
-    queryKey: ["auth", "session"],
-    queryFn: async () => {
-      // validateStatus: luôn resolve để interceptor 401 không redirect khách chưa đăng nhập về /auth/signin.
-      const res = await axiosInstance.get<AuthMeResponse>("/auth/me", {
-        validateStatus: () => true,
-      });
+export const authSessionQuery = queryOptions({
+  queryKey: ["auth", "session"],
+  queryFn: async (): Promise<AuthSession> => {
+    // validateStatus: luôn resolve để interceptor 401 không redirect khách chưa đăng nhập về /auth/signin.
+    const res = await axiosInstance.get<AuthMeResponse>("/auth/me", {
+      validateStatus: () => true,
+    });
 
-      const ok = res.status >= 200 && res.status < 300;
-      const data = res.data;
+    // A busy or broken server says nothing about who the visitor is.
+    if (res.status === 429 || res.status >= 500) {
+      throw new Error(`/auth/me answered ${res.status}`);
+    }
 
-      if (!ok || !data?.success || !data.authenticated || !data.user) {
-        return { user: null, isGuest: false, isAuthenticated: false };
-      }
+    const ok = res.status >= 200 && res.status < 300;
+    const data = res.data;
 
-      const isGuest =
-        data.user.isAnonymous === true ||
-        data.user.role === GUEST_USER_ROLE ||
-        (typeof data.user.email === "string" &&
-          data.user.email.endsWith("@temp.local"));
+    if (!ok || !data?.success || !data.authenticated || !data.user) {
+      return { user: null, isGuest: false, isAuthenticated: false };
+    }
 
-      return { user: data.user, isGuest, isAuthenticated: true };
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-};
+    const isGuest =
+      data.user.isAnonymous === true ||
+      data.user.role === GUEST_USER_ROLE ||
+      (typeof data.user.email === "string" &&
+        data.user.email.endsWith("@temp.local"));
+
+    return { user: data.user, isGuest, isAuthenticated: true };
+  },
+  staleTime: 5 * 60 * 1000,
+});
+
+export const useAuthSession = () => useQuery(authSessionQuery);
 
 export const useCurrentUser = (): {
   data: User | null;
