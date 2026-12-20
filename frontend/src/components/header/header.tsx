@@ -59,7 +59,7 @@ export function Header({ languages }: { languages: Language[] }) {
             <NavLink href="/product/catalog" active={isProducts}>
               {t("products")}
             </NavLink>
-            <NavLink href="#support" active={false} isAnchor>
+            <NavLink href="/support" active={pathname.startsWith("/support")}>
               {t("support")}
             </NavLink>
             <NavLink href="#contact" active={false} isAnchor>

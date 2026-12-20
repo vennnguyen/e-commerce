@@ -52,7 +52,7 @@ export function MobileMenu({
         <Link href="/account?tab=favorites" onClick={onClose} className="header-mobile-nav-link">
           {t("favorites")}
         </Link>
-        <a href="#support" onClick={onClose} className="header-mobile-nav-link">{t("support")}</a>
+        <Link href="/support" onClick={onClose} className="header-mobile-nav-link">{t("support")}</Link>
         <a href="#contact" onClick={onClose} className="header-mobile-nav-link">{t("contact")}</a>
       </nav>
 

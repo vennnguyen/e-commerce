@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { INFO_PAGES } from "@/components/support/support-pages";
 import { absoluteUrl } from "@/lib/site";
 import { catalogServer } from "@/services/catalog.server";
 
@@ -28,6 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9,
     },
+    ...["/support", ...Object.values(INFO_PAGES).map(({ path }) => path)].map((path) => ({
+      url: absoluteUrl(path),
+      changeFrequency: "monthly" as const,
+      priority: 0.3,
+    })),
   ];
 
   // Without the backend (e.g. at build time in CI) the sitemap still lists

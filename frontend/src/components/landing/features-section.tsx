@@ -6,7 +6,7 @@ import { SITE_NAME } from "@/lib/site";
 const FEATURES = [
   { key: "tech", icon: Sparkles, href: "/product/catalog" },
   { key: "price", icon: BadgePercent, href: "/product/catalog?sort=price_asc" },
-  { key: "shipping", icon: Truck, href: "#support" },
+  { key: "shipping", icon: Truck, href: "/support/shipping" },
 ] as const;
 
 export async function FeaturesSection() {

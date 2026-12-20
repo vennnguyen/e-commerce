@@ -20,6 +20,7 @@ import { Button } from "../ui/button";
 import Image from "next/image";
 import { useGoogleSignIn, useSignIn } from "@/hooks/user-auth";
 import { safeRedirectPath } from "@/lib/safe-redirect";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -165,13 +166,13 @@ export function SignInForm({
 
       <FieldDescription className="px-6 text-center text-muted-foreground">
         {t("terms")}{" "}
-        <a href="/terms" className="underline">
+        <Link href="/terms" className="underline">
           {t("termsLink")}
-        </a>{" "}
+        </Link>{" "}
         {t("termsAnd")}{" "}
-        <a href="/privacy" className="underline">
+        <Link href="/privacy" className="underline">
           {t("privacyLink")}
-        </a>
+        </Link>
         .
       </FieldDescription>
     </div>
