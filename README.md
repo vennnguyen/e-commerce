@@ -179,8 +179,10 @@ docker compose down                              # dừng, giữ dữ liệu
 | | Backend | Frontend |
 | --- | --- | --- |
 | Lint | `pnpm lint` | `pnpm lint` |
-| Test | `pnpm test` | – |
+| Test | `pnpm test` | `pnpm test:e2e` |
 | Build (kèm kiểm tra kiểu) | `pnpm build` | `pnpm build` |
+
+`pnpm test:e2e` mở Chrome thật và đi hết luồng mua hàng: tìm sản phẩm, giỏ hàng, đăng nhập, mã giảm giá, đặt hàng, quản trị giao đơn. Cần có Chrome và container Postgres đang chạy. Lệnh tự build hai ứng dụng và chạy chúng ở cổng 8090 và 3090, trên cơ sở dữ liệu riêng `ecommerce_e2e` được **xóa và tạo lại mỗi lần chạy**; dữ liệu dev không bị đụng tới và không có email nào được gửi. Khi chỉ sửa test, đặt `E2E_SKIP_BUILD=1` để bỏ qua bước build.
 
 GitHub Actions chạy các bước này cho mỗi pull request và mỗi lần đẩy lên `main`.
 

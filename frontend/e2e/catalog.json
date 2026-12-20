@@ -1,0 +1,36 @@
+{
+  "categories": [
+    { "key": "phone", "name": "Điện thoại", "slug": "dien-thoai", "displayOrder": 1 },
+    { "key": "phone/saomai", "name": "Sao Mai", "slug": "sao-mai", "parentKey": "phone", "displayOrder": 1 },
+    { "key": "accessory", "name": "Phụ kiện", "slug": "phu-kien", "displayOrder": 2 }
+  ],
+  "products": [
+    {
+      "category": "phone/saomai",
+      "name": "Điện thoại Sao Mai X1",
+      "slug": "e2e-sao-mai-x1",
+      "sku": "DEMO-E2E-PHONE",
+      "price": 5000000,
+      "options": [
+        {
+          "name": "Dung lượng",
+          "type": "text",
+          "values": [
+            { "value": "128-gb", "label": "128 GB", "displayOrder": 0 },
+            { "value": "256-gb", "label": "256 GB", "displayOrder": 1 }
+          ]
+        }
+      ],
+      "variants": [
+        { "sku": "DEMO-E2E-PHONE-128", "price": 5000000, "stockQuantity": 8, "optionValues": ["128-gb"], "isActive": true },
+        { "sku": "DEMO-E2E-PHONE-256", "price": 6000000, "stockQuantity": 0, "optionValues": ["256-gb"], "isActive": true }
+      ],
+      "isActive": true,
+      "isFeatured": true
+    },
+    { "category": "accessory", "name": "Tai nghe Sao Mai Buds", "slug": "e2e-buds", "sku": "DEMO-E2E-BUDS", "price": 300000, "stockQuantity": 50, "isActive": true },
+    { "category": "accessory", "name": "Cáp sạc Sao Mai C", "slug": "e2e-cable", "sku": "DEMO-E2E-CABLE", "price": 100000, "stockQuantity": 2, "isActive": true },
+    { "category": "accessory", "name": "Chuột Sao Mai M1", "slug": "e2e-mouse", "sku": "DEMO-E2E-MOUSE", "price": 250000, "stockQuantity": 10, "isActive": true },
+    { "category": "accessory", "name": "Củ sạc Sao Mai 30W", "slug": "e2e-charger", "sku": "DEMO-E2E-CHARGER", "price": 200000, "stockQuantity": 0, "isActive": true }
+  ]
+}

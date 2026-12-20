@@ -66,6 +66,7 @@ flowchart LR
 | Google OAuth | Đăng nhập Google |
 | Docker, Docker Compose | Môi trường phát triển và bản chạy thật |
 | nginx | Cổng vào duy nhất, HTTPS, nén |
+| Playwright | Mở Chrome thật, kiểm thử trọn luồng mua hàng và quản trị đơn |
 | GitHub Actions | Tự động lint, build, test cho mỗi pull request |
 
 ## 3. Kỹ thuật theo từng phần
@@ -164,4 +165,3 @@ Cửa hàng hiện chỉ có tiếng Việt, nút đổi ngôn ngữ tự ẩn. 
 | --- | --- |
 | Sentry, Axiom | Chưa theo dõi lỗi và log tập trung |
 | Triển khai tự động (CD) | CI có sẵn; đưa lên máy chủ còn làm tay |
-| Kiểm thử tự động cho frontend | Hiện chỉ có lint và kiểm tra kiểu |
