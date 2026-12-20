@@ -35,6 +35,11 @@ export const envSchema = z.looseObject({
   REDIS_PASSWORD: z.string().optional(),
   CACHE_TTL_SECONDS: z.coerce.number().int().min(1).default(300),
 
+  //Elasticsearch (optional): product search. Without it Postgres searches.
+  ELASTICSEARCH_NODE: z.url().optional().or(z.literal('')),
+  ELASTICSEARCH_USERNAME: z.string().optional(),
+  ELASTICSEARCH_PASSWORD: z.string().optional(),
+
   //Email (SMTP)
   SMTP_USER: z.email(),
   SMTP_PASS: z.string().min(1),

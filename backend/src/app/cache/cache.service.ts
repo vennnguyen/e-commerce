@@ -24,6 +24,7 @@ export class CacheService {
   private readonly ttlSeconds: number;
   /** Concurrent misses for one key share a single database read. */
   private readonly loading = new Map<string, Promise<unknown>>();
+  private readonly listeners = new Map<CacheNamespace, Array<() => void>>();
 
   constructor(
     private readonly redis: RedisService,
@@ -69,8 +70,20 @@ export class CacheService {
     return promise;
   }
 
+  /**
+   * Runs `listener` after every invalidation on this backend, with or without
+   * Redis. Every write to the namespace's data announces itself this way.
+   */
+  onInvalidate(namespace: CacheNamespace, listener: () => void) {
+    this.listeners.set(namespace, [
+      ...(this.listeners.get(namespace) ?? []),
+      listener,
+    ]);
+  }
+
   /** Call after the write has committed, never inside its transaction. */
   async invalidate(namespace: CacheNamespace): Promise<void> {
+    for (const listener of this.listeners.get(namespace) ?? []) listener();
     await this.attempt('invalidate', () =>
       this.redis.ready?.set(versionKey(namespace), randomUUID()),
     );

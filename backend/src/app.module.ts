@@ -17,6 +17,7 @@ import { UserModule } from './app/user/user.module';
 import { AddressModule } from './app/address/address.module';
 import { CategoryModule } from './app/category/category.module';
 import { ProductModule } from './app/product/product.module';
+import { ElkProductModule } from './app/elk-product/elk-product.module';
 import { ProductImageModule } from './app/product-image/product-image.module';
 import { CartModule } from './app/cart/cart.module';
 import { ProfileModule } from './app/profile/profile.module';
@@ -56,6 +57,7 @@ const envFile =
     AddressModule,
     CategoryModule,
     ProductModule,
+    ElkProductModule,
     ProductImageModule,
     CartModule,
     ProfileModule,
