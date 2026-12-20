@@ -1,4 +1,4 @@
-# The backend on Render's free plan: see "Cách 3" in README.md. The storefront
+# The backend on Render's free plan: see docs/HUONG-DAN-DEPLOY.md. The storefront
 # runs on Vercel (frontend/vercel.json) and the database on Supabase.
 # Values marked `sync: false` are asked for when the Blueprint is created;
 # `node hosting.mjs` writes them to .env.render.

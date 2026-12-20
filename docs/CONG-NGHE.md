@@ -62,7 +62,7 @@ flowchart LR
 | Công nghệ | Dùng để |
 | --- | --- |
 | Supabase Storage | Lưu ảnh sản phẩm |
-| Render, Vercel, Supabase Postgres | Đưa bản chạy thử lên mạng miễn phí (README, Cách 3) |
+| Render, Vercel, Supabase Postgres | Đưa bản chạy thử lên mạng miễn phí ([hướng dẫn](HUONG-DAN-DEPLOY.md)) |
 | payOS | Chuyển khoản bằng mã QR |
 | Google OAuth | Đăng nhập Google |
 | Docker, Docker Compose | Môi trường phát triển và bản chạy thật |

@@ -1,4 +1,4 @@
-// Prepares the free hosting (Render + Vercel + Supabase, "Cách 3" in README.md):
+// Prepares the free hosting (Render + Vercel + Supabase, docs/HUONG-DAN-DEPLOY.md):
 //   node hosting.mjs             first run: creates .env.hosting to fill in;
 //                                then: tables and data go to Supabase, and the
 //                                settings for both hosts to .env.render/.env.vercel
@@ -37,7 +37,8 @@ if (!existsSync(".env.hosting")) {
   writeFileSync(
     ".env.hosting",
     `# Supabase > nút "Connect" > "Session pooler" (cổng 5432): chép nguyên địa chỉ,
-# cứ để chữ [YOUR-PASSWORD] như cũ và điền mật khẩu ở dòng dưới.
+# cứ để nguyên phần trong ngoặc vuông và điền mật khẩu ở dòng dưới.
+# Mật khẩu có dấu # hoặc dấu cách thì đặt trong cặp nháy đơn.
 SUPABASE_DB_URL=
 SUPABASE_DB_PASSWORD=
 `,
@@ -141,26 +142,28 @@ if (open.stdout.trim() !== "0") {
 }
 
 // --- Settings of both hosts ---------------------------------------------
-const previous = readEnv(".env.render");
+// A second run keeps the secrets and the addresses that are already in use.
+const previous = { ...readEnv(".env.render"), ...readEnv(".env.vercel") };
 const secret = (name) => previous[name] || randomBytes(32).toString("hex");
 const pick = (source, names) => Object.fromEntries(names.map((name) => [name, source[name] ?? ""]));
 // parseEnv reads no escapes: choose a quote that the value does not contain.
 const quote = (value) =>
   /^[\w@%+=:,./-]*$/.test(value) ? value : ["'", '"', "`"].map((q) => `${q}${value}${q}`).find((_, i) => !value.includes("'\"`"[i])) ?? value;
-const save = (file, note, values, format) =>
-  writeFileSync(file, `${note}\n${Object.entries(values).map(([name, value]) => `${name}=${format(value)}`).join("\n")}\n`);
+const lines = (values, format = String) =>
+  Object.entries(values).map(([name, value]) => `${name}=${format(value)}\n`).join("");
 
 const secrets = { BETTER_AUTH_SECRET: secret("BETTER_AUTH_SECRET"), INTERNAL_API_SECRET: secret("INTERNAL_API_SECRET") };
 
 // Render asks for the values one by one: no quotes there.
-save(".env.render", "# Điền vào Render khi tạo Blueprint. CLIENT_URL là địa chỉ web trên Vercel.", {
+writeFileSync(".env.render", lines({
   ...pick(target, ["DB_HOST", "DB_USERNAME", "DB_PASSWORD"]),
   ...secrets,
   CLIENT_URL: previous.CLIENT_URL || "https://example.com",
   ...pick(backend, ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_BUCKET_NAME"]),
-}, String);
-save(".env.vercel", "# Dán cả file vào Vercel > Environment Variables. NEXT_PUBLIC_API_URL là địa chỉ của Render.", {
-  NEXT_PUBLIC_API_URL: readEnv(".env.vercel").NEXT_PUBLIC_API_URL || "",
+}));
+
+// Vercel takes the whole file: leave out the services that are not set up.
+const vercel = {
   ...secrets,
   ...target,
   // Transaction pooler: many short-lived servers share few connections.
@@ -168,5 +171,10 @@ save(".env.vercel", "# Dán cả file vào Vercel > Environment Variables. NEXT_
   DB_POOL_MAX: "3",
   ...pick(backend, ["SMTP_USER", "SMTP_PASS", "SMTP_FROM"]),
   ...pick(frontend, ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]),
-}, quote);
+};
+writeFileSync(".env.vercel", lines({
+  // The address of Render, filled in by hand once it is known.
+  NEXT_PUBLIC_API_URL: previous.NEXT_PUBLIC_API_URL || "",
+  ...Object.fromEntries(Object.entries(vercel).filter(([, value]) => value)),
+}, quote));
 console.log("✓ Đã ghi .env.render và .env.vercel: giá trị để điền vào hai trang đó (file bí mật, đừng gửi cho ai).");
