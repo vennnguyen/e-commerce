@@ -3,7 +3,8 @@ import { toast } from "sonner";
 
 const axiosInstance = axios.create({
   baseURL: "/api/nest",
-  timeout: 30000,
+  // A free host needs up to a minute to wake the backend.
+  timeout: 90_000,
   headers: {
     "Content-Type": "application/json",
   },

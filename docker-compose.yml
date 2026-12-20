@@ -18,6 +18,7 @@ x-database: &database
   DB_USERNAME: postgres
   DB_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
   DB_NAME: ecommerce
+  DB_SSL: 'false'
 
 services:
   postgres:

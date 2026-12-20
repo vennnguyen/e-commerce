@@ -46,6 +46,14 @@ async function proxyToNest(request: NextRequest, path: string[]) {
     if (value) proxyHeaders[header] = value;
   });
 
+  // Vercel sets this header itself, so it cannot be forged there. The secret
+  // tells the backend, on another host, that it may believe the address.
+  const clientIp = process.env.VERCEL && request.headers.get("x-real-ip");
+  if (clientIp && process.env.INTERNAL_API_SECRET) {
+    proxyHeaders["x-client-ip"] = clientIp;
+    proxyHeaders["x-internal-secret"] = process.env.INTERNAL_API_SECRET;
+  }
+
   if (sessionToken) {
     proxyHeaders.Authorization = `Bearer ${sessionToken}`;
   }

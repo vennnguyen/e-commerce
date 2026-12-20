@@ -25,9 +25,12 @@ const pool = new Pool({
   user: process.env.DB_USERNAME || "postgres",
   password: process.env.DB_PASSWORD || "postgres",
   database: process.env.DB_NAME || "ecommerce",
-  max: 20,
+  // Serverless hosts run many copies of this server: give each a small pool.
+  max: parseInt(process.env.DB_POOL_MAX || "20", 10),
+  // As `databaseSsl` in the backend: encrypted, certificate not checked.
+  ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : undefined,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  connectionTimeoutMillis: 10_000,
 });
 
 const appUrl = getAppUrl();

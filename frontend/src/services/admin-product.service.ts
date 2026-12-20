@@ -1,4 +1,5 @@
 import axiosInstance from "@/lib/api/axios";
+import { shrinkImage } from "@/lib/shrink-image";
 import type {
   AdminProductInput,
   AdminProductQuery,
@@ -48,19 +49,24 @@ export const adminProductService = {
 
   /** Up to 10 JPEG/PNG/GIF/WebP files of 5 MB; the first becomes primary if none is. */
   async uploadImages(productId: string, files: File[]): Promise<ProductImage[]> {
-    const form = new FormData();
-    for (const file of files) form.append("files", file);
-    const { data } = await axiosInstance.post<ProductImage[]>(
-      "/product-image/upload-and-create",
-      form,
-      {
-        params: { productId },
-        // The browser sets the multipart boundary; JSON would mangle FormData.
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 120_000,
-      },
-    );
-    return data;
+    const created: ProductImage[] = [];
+    // One request each: some hosts limit the size of a request to a few MB.
+    for (const file of files) {
+      const form = new FormData();
+      form.append("files", await shrinkImage(file));
+      const { data } = await axiosInstance.post<ProductImage[]>(
+        "/product-image/upload-and-create",
+        form,
+        {
+          params: { productId },
+          // The browser sets the multipart boundary; JSON would mangle FormData.
+          headers: { "Content-Type": "multipart/form-data" },
+          timeout: 120_000,
+        },
+      );
+      created.push(...data);
+    }
+    return created;
   },
 
   async updateImage(

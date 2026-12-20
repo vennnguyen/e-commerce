@@ -22,6 +22,7 @@ const shared = {
   DB_USERNAME: database.user,
   DB_PASSWORD: database.password,
   DB_NAME,
+  DB_SSL: "",
   BETTER_AUTH_SECRET: "e2e-only-value-for-signing-test-sessions",
   INTERNAL_API_SECRET: "e2e-only-value-between-the-two-servers",
 };
@@ -52,5 +53,8 @@ export const frontendEnv = {
   NEXT_PUBLIC_API_URL: BACKEND_URL,
   NEXT_PUBLIC_APP_URL: FRONTEND_URL,
   BETTER_AUTH_URL: FRONTEND_URL,
+  // Empty: emails go through the backend, whose mailbox is fake.
+  SMTP_USER: "",
+  SMTP_PASS: "",
   NEXT_TELEMETRY_DISABLED: "1",
 };

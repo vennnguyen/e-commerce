@@ -1,9 +1,12 @@
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import { NextFunction, Request, Response } from 'express';
+import { isIP } from 'net';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
 import { APP_CONFIG } from 'src/config/app/app.config';
 import { ConfigService } from '@nestjs/config/dist/config.service';
+import { verifyInternalSecret } from 'src/shared/utils/internal-secret.util';
 
 export function setupApp(
   app: NestExpressApplication,
@@ -40,6 +43,21 @@ export function setupApp(
   // Read the client address from X-Forwarded-For when the request comes from a
   // private address (nginx, the Next.js proxy), for per-visitor rate limits.
   app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
+
+  // On separate hosts (Vercel + Render) the visitor's address cannot be told
+  // from the proxies in between, so the Next.js server sends it along.
+  const internalSecret = config.get<string>('INTERNAL_API_SECRET');
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    const ip = req.header('x-client-ip');
+    if (
+      ip &&
+      isIP(ip) &&
+      verifyInternalSecret(req.header('x-internal-secret'), internalSecret)
+    ) {
+      Object.defineProperty(req, 'ip', { value: ip });
+    }
+    next();
+  });
 
   // Validate Pipe
   app.useGlobalPipes(

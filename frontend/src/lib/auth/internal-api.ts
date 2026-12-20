@@ -4,7 +4,9 @@ import { getPublicApiV1Base } from "@/lib/api/api-url";
 
 export const internalApi = axios.create({
   baseURL: `${getPublicApiV1Base()}/internal`,
-  timeout: 15_000,
+  // A free host needs up to a minute to wake the backend; giving up sooner
+  // would lose the guest cart on sign-in.
+  timeout: 60_000,
   headers: { "Content-Type": "application/json" },
 });
 

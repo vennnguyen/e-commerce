@@ -12,6 +12,7 @@ export const envSchema = z.looseObject({
   DB_USERNAME: z.string().min(1).trim(),
   DB_PASSWORD: z.string().min(1).default('password'),
   DB_NAME: z.string().min(1).trim(),
+  DB_SSL: z.enum(['true', 'false', '']).optional(),
   DB_POOL_MAX: z.coerce.number().default(10),
   DB_POOL_MIN: z.coerce.number().default(2),
   DB_POOL_CONNECTION_TIMEOUT_MS: z.coerce.number().default(5000),
