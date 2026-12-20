@@ -11,6 +11,8 @@ import { Category } from './entities/category.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Not, Repository } from 'typeorm';
 import { Product } from '../product/entities/product.entity';
+import { LocaleService } from '../i18n/locale.service';
+import { TranslationService } from '../i18n/translation.service';
 
 @Injectable()
 export class CategoryService {
@@ -20,6 +22,8 @@ export class CategoryService {
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
     private readonly cache: CacheService,
+    private readonly locales: LocaleService,
+    private readonly translations: TranslationService,
   ) {}
 
   async create(dto: CreateCategoryDto) {
@@ -39,22 +43,44 @@ export class CategoryService {
     return saved;
   }
 
-  /** Active categories; admins may ask for the hidden ones too. */
-  async findAll(options: { includeInactive?: boolean } = {}) {
+  /**
+   * Active categories, translated when `locale` is another active language.
+   * Admins may ask for the hidden ones too, always in the original texts.
+   */
+  async findAll(options: { includeInactive?: boolean; locale?: string } = {}) {
     const load = (where: FindOptionsWhere<Category>) =>
       this.categoryRepository.find({
         where,
         order: { displayOrder: 'ASC', createdAt: 'DESC' },
       });
     if (options.includeInactive) return load({});
-    return this.cache.wrap(CATALOG_CACHE, 'categories', () =>
-      load({ isActive: true }),
+    const locale = await this.locales.resolve(options.locale);
+    return this.cache.wrap(
+      CATALOG_CACHE,
+      `categories:${locale?.code ?? ''}`,
+      async () => {
+        const categories = await load({ isActive: true });
+        return locale
+          ? this.translations.localizeCategories(categories, locale)
+          : categories;
+      },
     );
   }
 
-  async findOne(id: string) {
-    return this.cache.wrap(CATALOG_CACHE, `category:${id}`, () =>
-      this.loadActive(id),
+  async findOne(id: string, localeCode?: string) {
+    const locale = await this.locales.resolve(localeCode);
+    return this.cache.wrap(
+      CATALOG_CACHE,
+      `category:${id}:${locale?.code ?? ''}`,
+      async () => {
+        const category = await this.loadActive(id);
+        if (!locale) return category;
+        const [translated] = await this.translations.localizeCategories(
+          [category],
+          locale,
+        );
+        return translated;
+      },
     );
   }
 

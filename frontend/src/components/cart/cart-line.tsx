@@ -14,7 +14,7 @@ import type { CartItem } from "@/types/api.type";
 
 const MAX_QUANTITY = 99;
 
-export function CartLine({ item }: { item: CartItem }) {
+export function CartLine({ item, name }: { item: CartItem; name: string }) {
   const t = useTranslations("shopcart");
   const update = useUpdateCartItem();
   const remove = useRemoveCartItem();
@@ -31,7 +31,7 @@ export function CartLine({ item }: { item: CartItem }) {
 
   const onRemove = () =>
     remove.mutate(item.id, {
-      onSuccess: () => toast.success(t("removed", { name: item.name })),
+      onSuccess: () => toast.success(t("removed", { name })),
       onError: mutationErrorToast(t("updateError")),
     });
 
@@ -61,7 +61,7 @@ export function CartLine({ item }: { item: CartItem }) {
             href={`/product/${item.productId}`}
             className="line-clamp-2 font-semibold text-foreground hover:text-primary"
           >
-            {item.name}
+            {name}
           </Link>
           {item.options.length > 0 && (
             <p className="text-sm text-muted-foreground">
@@ -133,7 +133,7 @@ export function CartLine({ item }: { item: CartItem }) {
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={t("remove", { name: item.name })}
+              aria-label={t("remove", { name })}
               disabled={busy}
               onClick={onRemove}
               className="text-muted-foreground hover:text-destructive"

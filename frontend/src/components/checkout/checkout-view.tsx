@@ -18,6 +18,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/use-cart";
+import { useProductNames } from "@/hooks/use-i18n";
 import { useCheckout } from "@/hooks/use-orders";
 import { useCreatePayment } from "@/hooks/use-payments";
 import { useAddresses, useCreateAddress } from "@/hooks/use-profile";
@@ -35,6 +36,7 @@ export function CheckoutView() {
   const { data: session, isLoading: sessionLoading } = useAuthSession();
   const registered = Boolean(session?.isAuthenticated && !session.isGuest);
   const cart = useCart();
+  const nameOf = useProductNames((cart.data?.items ?? []).map((item) => item.productId));
   const addresses = useAddresses();
   const createAddress = useCreateAddress();
   const checkout = useCheckout();
@@ -239,7 +241,7 @@ export function CheckoutView() {
                 <ProductImage src={item.imageUrl} alt="" sizes="56px" className="p-1" />
               </div>
               <div className="min-w-0 flex-1 text-sm">
-                <p className="line-clamp-1 font-medium">{item.name}</p>
+                <p className="line-clamp-1 font-medium">{nameOf(item.productId, item.name)}</p>
                 {item.options.length > 0 && (
                   <p className="text-xs text-muted-foreground">
                     {item.options.map((o) => o.value).join(" · ")}

@@ -8,6 +8,7 @@ import { CartLine } from "@/components/cart/cart-line";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCart } from "@/hooks/use-cart";
+import { useProductNames } from "@/hooks/use-i18n";
 import { useAuthSession } from "@/hooks/user-auth";
 import { formatVnd } from "@/lib/format";
 
@@ -15,6 +16,7 @@ export function CartView() {
   const t = useTranslations("shopcart");
   const { data: session, isLoading: sessionLoading } = useAuthSession();
   const { data: cart, isLoading, isError, refetch } = useCart();
+  const nameOf = useProductNames((cart?.items ?? []).map((item) => item.productId));
 
   if (sessionLoading || (session?.isAuthenticated && isLoading)) {
     return (
@@ -59,7 +61,7 @@ export function CartView() {
       <section className="rounded-2xl border border-border bg-card px-5">
         <ul className="divide-y divide-border">
           {cart.items.map((item) => (
-            <CartLine key={item.id} item={item} />
+            <CartLine key={item.id} item={item} name={nameOf(item.productId, item.name)} />
           ))}
         </ul>
       </section>

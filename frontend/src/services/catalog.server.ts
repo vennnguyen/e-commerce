@@ -2,6 +2,7 @@ import "server-only";
 import { ApiHttpError, serverApiGet } from "@/lib/api/server-api";
 import { CACHE_SECONDS, CACHE_TAGS } from "@/lib/cache/tags";
 import { isUuid } from "@/lib/uuid";
+import type { Locale } from "@/i18n/config";
 import type {
   CatalogCategory,
   Coupon,
@@ -16,6 +17,8 @@ import type {
  * Next's Data Cache (keyed by URL, so per locale and per query) and are shared
  * by every visitor. Admin writes through the API proxy revalidate the tags;
  * stock moved by orders shows up within the revalidate period.
+ *
+ * `locale` defaults to the visitor's; `null` gives the original texts.
  */
 const catalogCache = {
   revalidate: CACHE_SECONDS.catalog,
@@ -23,10 +26,13 @@ const catalogCache = {
 };
 
 export const catalogServer = {
-  search(query: ProductSearchQuery): Promise<ProductResponse> {
+  search(
+    query: ProductSearchQuery,
+    locale?: Locale | null,
+  ): Promise<ProductResponse> {
     return serverApiGet<ProductResponse>("/product/search", {
       params: { ...query, isActive: true },
-      locale: null,
+      locale,
       skipAuth: true,
       next: catalogCache,
     });
@@ -61,18 +67,18 @@ export const catalogServer = {
     });
   },
 
-  categories(): Promise<CatalogCategory[]> {
+  categories(locale?: Locale | null): Promise<CatalogCategory[]> {
     return serverApiGet<CatalogCategory[]>("/category", {
+      locale,
       skipAuth: true,
       next: catalogCache,
     });
   },
 
-  /** Featured products, newest first (`limit` 1-20). Not translated: no locale. */
+  /** Featured products, newest first (`limit` 1-20). */
   featured(limit: number): Promise<ProductResponse> {
     return serverApiGet<ProductResponse>("/product/featured", {
       params: { limit },
-      locale: null,
       skipAuth: true,
       next: catalogCache,
     });

@@ -12,7 +12,8 @@ const MAX_PAGES = 50;
 async function productIds(): Promise<string[]> {
   const ids: string[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const result = await catalogServer.search({ page, limit: PAGE_SIZE });
+    // No locale: reading the cookie would make the sitemap dynamic.
+    const result = await catalogServer.search({ page, limit: PAGE_SIZE }, null);
     ids.push(...result.products.map((product) => product.id));
     if (page >= result.totalPages) break;
   }
@@ -33,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // the fixed pages; the next revalidation adds the products.
   const [ids, categories] = await Promise.all([
     productIds().catch(() => []),
-    catalogServer.categories().catch(() => []),
+    catalogServer.categories(null).catch(() => []),
   ]);
 
   return [

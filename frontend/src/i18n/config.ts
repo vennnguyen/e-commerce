@@ -11,7 +11,9 @@ export function isLocale(value: string): value is Locale {
 export function normalizeLocaleCode(value?: string | null): Locale {
   if (!value) return defaultLocale;
   const normalized = value.trim().toLowerCase().split("-")[0];
-  return normalized || defaultLocale;
+  // Same rule as the backend. The cookie is the visitor's to edit, and the
+  // result ends up in file paths, URLs and `<html lang>`.
+  return /^[a-z]{2,3}$/.test(normalized) ? normalized : defaultLocale;
 }
 
 export function isTranslationLocale(value: string): value is TranslationLocale {

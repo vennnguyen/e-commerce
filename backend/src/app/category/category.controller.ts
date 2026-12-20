@@ -28,6 +28,13 @@ import { RequireRoles } from 'src/core/decorators/roles-with-guard.decorator';
 import { UserRole } from 'src/shared/types/enum';
 import { SessionAuthService } from 'src/app/auth/session-auth.service';
 
+const LOCALE_QUERY = {
+  name: 'locale',
+  required: false,
+  description:
+    'Mã ngôn ngữ, ví dụ `en`. Phần chưa dịch giữ nguyên văn bản gốc.',
+};
+
 @ApiTags('Danh mục (Category)')
 @Controller('category')
 export class CategoryController {
@@ -60,6 +67,7 @@ export class CategoryController {
     description:
       '[Admin] `true`: gồm cả danh mục đang ẩn (cần quyền admin). Mặc định chỉ danh mục đang hiện.',
   })
+  @ApiQuery(LOCALE_QUERY)
   @ApiResponse({
     description: 'Danh sách danh mục',
     schema: {
@@ -69,8 +77,11 @@ export class CategoryController {
   async findAll(
     @Req() request: Request,
     @Query('includeInactive') includeInactive?: string,
+    @Query('locale') locale?: string,
   ) {
-    if (includeInactive !== 'true') return this.categoryService.findAll();
+    if (includeInactive !== 'true') {
+      return this.categoryService.findAll({ locale });
+    }
 
     // The public list needs no session; only this variant is for admins.
     const user = await this.sessionAuth.resolveAuthenticatedUser(
@@ -100,8 +111,12 @@ export class CategoryController {
       example: ResEx.category.detail,
     },
   })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.categoryService.findOne(id);
+  @ApiQuery(LOCALE_QUERY)
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('locale') locale?: string,
+  ) {
+    return this.categoryService.findOne(id, locale);
   }
 
   @Put(':id')

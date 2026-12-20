@@ -12,6 +12,7 @@ import { Header } from "@/components/header/header";
 import { HideOnAdmin } from "@/components/footer/hide-on-admin";
 import { SiteFooter } from "@/components/footer/site-footer";
 import { DEFAULT_OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/site";
+import { i18nServer } from "@/services/i18n.server";
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -47,14 +48,21 @@ export async function generateMetadata(): Promise<Metadata> {
 async function RootLayoutIntl({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const locale = await getLocale();
-  const messages = await getMessages();
+  const [locale, messages, locales] = await Promise.all([
+    getLocale(),
+    getMessages(),
+    i18nServer.locales(),
+  ]);
+  const languages = locales.map(({ code, name, nativeName }) => ({
+    code,
+    label: nativeName || name,
+  }));
 
   return (
     <NextIntlClientProvider messages={messages} locale={locale}>
       <LocaleDocumentLang />
       <QueryProvider>
-        <Header/>
+        <Header languages={languages} />
         {children}
         <HideOnAdmin>
           <SiteFooter />

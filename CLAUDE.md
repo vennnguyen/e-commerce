@@ -31,7 +31,7 @@ Planned services that are not wired up yet: Elasticsearch, Axiom, Sentry.
 - Image upload is multipart (`POST /product-image/upload` and `/upload-and-create`, field `files`, at most 10 files of 5 MB each). Images are stored in Supabase.
 - Search exists twice: `/product/search|suggest` queries Postgres, and `/elk-product/search|suggest` queries Elasticsearch.
 - Merging an anonymous user's cart into their new account is a server-to-server call, `POST /internal/cart/merge`, guarded by `x-internal-secret` like `internal/email`.
-- Content translations are separate tables managed under `/i18n/...` (per category, product, option, option value and attribute). Catalog GET endpoints take a `locale` query param.
+- Content translations are separate tables managed under `/i18n/...` (per category, product, option, option value and attribute). Catalog GET endpoints take a `locale` query param. `GET|PUT /i18n/products/{id}/content/{locale}` (every text of one product), `?includeInactive=true` on `/i18n/locales` and `locale` on the product lists and favorites are our additions.
 
 ## Commands
 
@@ -63,6 +63,13 @@ pnpm build
 pnpm lint
 ```
 The frontend has no tests.
+
+Production stack (repo root; needs a root `.env`, see `.env.example`):
+```bash
+docker compose up -d --build                                                # HTTP
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d      # HTTPS, certs in nginx/certs/
+```
+Only nginx is published: `/api/v1` goes to the backend (`/api/v1/internal` answers 404), everything else to the frontend. A one-shot `migrate` service runs the compiled migrations (`migration:run:prod`) before the backend starts. `NEXT_PUBLIC_*` values are fixed at image build time, so server code that needs the backend reads `API_INTERNAL_URL` first (`getPublicApiRoot`). `output: "standalone"` is on only with `NEXT_OUTPUT=standalone`, because `next start` does not support it. When you add an env var, also add it to `docker-compose.yml` and the root `.env.example`.
 
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every PR. The backend job runs `eslint` without `--fix`, then build and test; the frontend job runs lint and `next build`, which includes the TypeScript check. Both jobs use Node 22, pnpm 11.20.0 and `pnpm install --frozen-lockfile`, so commit the lockfile whenever dependencies change. The components in `frontend/src/components/ui` are Radix-based shadcn components, even though `components.json` says `base-nova`. Use `asChild` there, not Base UI's `render` prop.
 
@@ -102,16 +109,18 @@ This is the main thing to understand before changing anything user- or session-r
 - **Favorites.** `FavoriteModule`, registered users only. Add and remove are idempotent. `GET /favorites` has the shape of the catalog listing; `/favorites/ids` fills in the hearts. Both leave out hidden products.
 - **Categories.** `GET /category` lists active categories; `?includeInactive=true` adds hidden ones and is admin-only (401/403 otherwise; the controller resolves the user itself because the route is public). Slugs stay unique across soft-deleted rows, and a category cannot move under its own descendant.
 - **Dashboard.** `DashboardModule` (`/dashboard/*`, admin only) runs raw SQL through `DataSource`. Every route takes optional `from`/`to` (`YYYY-MM-DD`, whole days in Vietnam time, both inclusive, at most 366 days, default the last 30; `dashboard-range.ts` is pure and unit-tested). Revenue means orders that are paid and not cancelled, dated by the completed payment's `paid_at`; line-based figures (top products, by category) use `line_total`, before the order discount. Admins also get `customerName`/`customerPhone` on `GET /orders/page`, and `GET /payments/page` rows carry `orderNumber`.
+- **Translations.** `I18nModule` (`src/app/i18n`). The base columns are Vietnamese (`DEFAULT_LOCALE`) and are the fallback for every missing text; translating into `vi` is refused with 400, and that locale cannot be hidden, renamed or deleted. On catalog routes an unknown or hidden `locale` means the base texts, never an error. `LocaleService.resolve(code)` gives the locale or null, and cache keys must include its code. `TranslationService` is one generic service driven by the `KINDS` map. Catalog modules import `I18nModule`, never the reverse. A locale with translations cannot be deleted (409), only hidden. Saving a product keeps the ids of attributes whose texts did not change; translations hang on those ids. Error messages are not translated.
 - **Locations.** `province`/`ward` rows are seeded by a migration from `src/app/location/data/vn-units-<version>.ts`, generated from thanglequoc/vietnamese-provinces-database (MIT; keep the attribution header). When units change, add a new data file and a new seed migration (upserts); never edit the old ones. Address FKs to them are `ON DELETE SET NULL`, and rows keep their copied names.
 - **Booleans in query strings.** Implicit conversion turns `"false"` into `true` before `@Transform` runs, so boolean transforms must read the raw `obj[key]`, not `value` (see `toBoolean` in the product DTOs).
 - **Swagger.** Swagger tags and summaries are written in Vietnamese. Response examples live centrally in `src/swagger/response-examples.ts` (`ResEx`), so add new examples there.
 - **Imports.** Imports are absolute from the `src/...` root (for example `import { X } from 'src/shared/...'`).
+- **Client address.** `trust proxy` covers private addresses only: nginx overwrites `X-Forwarded-For` and the Next proxy passes it on, so the throttler counts per visitor. Never publish the backend port directly, or that header can be forged.
 - **Cross-cutting.** Logging uses `nestjs-pino` (inject `PinoLogger`). Every route gets a correlation-ID middleware, and a global `ThrottlerGuard` applies to all routes.
 
 ## Frontend conventions
 
 - **Server components by default.** Keep pages and layouts as server components, and fetch their data there with `server-api.ts`. Put `"use client"` only on the smallest interactive leaf (a button, a form, a dropdown) and pass it data as props, rather than marking a whole page or section as a client component. This keeps the client JS bundle small, which is a stated project goal.
-- **i18n.** i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/{vi,en}.json`. Add every new UI string to both files.
+- **i18n.** i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/{vi,en}.json`. Add every new UI string to both files. Admins can replace any of these texts per language (`/admin/locales/[code]`, stored in `locale_config`); `src/i18n/request.ts` lays them over the file, and only over keys the file has. The list of languages comes from the backend (`i18nServer.locales()`): a hidden one falls back to `vi`, and one without a message file shows the English texts.
 - **Imports and components.** The `@/` alias maps to `frontend/src`. The shadcn/ui primitives in `src/components/ui` are generated (see `components.json`); feature components sit next to them by domain (`auth/`, `header/`).
 - **Data and forms.** Data fetching uses TanStack Query (`src/provider/query-provider.tsx`, `src/lib/query-client.ts`), and forms use react-hook-form + zod. Use `useWatch`, not `watch()`, which the React Compiler lint rejects.
 - **Storefront routes.** These are public, server-rendered catalog pages:
@@ -125,11 +134,11 @@ This is the main thing to understand before changing anything user- or session-r
   - `/payment/result`: the payOS return/cancel URL.
   - `/account?tab=profile|addresses|orders|favorites` (the URL holds the tab)
   
-  Admin routes live under `/admin` (the layout gates on role `admin`: guests go to sign-in, others get 404; the store header hides there): `/admin` is the dashboard (server-rendered; the range filter only changes the URL), then `orders`, `orders/[id]`, `payments`, `products`, `products/new`, `products/[id]`, `categories`, `coupons`, `reviews`. List filters live in the URL through `history.replaceState`, called from an effect (never inside a setState updater: it updates the router while rendering).
+  Admin routes live under `/admin` (the layout gates on role `admin`: guests go to sign-in, others get 404; the store header hides there): `/admin` is the dashboard (server-rendered; the range filter only changes the URL), then `orders`, `orders/[id]`, `payments`, `products`, `products/new`, `products/[id]`, `products/[id]/translations`, `categories`, `coupons`, `reviews`, `locales`, `locales/[code]`. List filters live in the URL through `history.replaceState`, called from an effect (never inside a setState updater: it updates the router while rendering).
   
   Exports of a `"use client"` module become client references in server code, so constants that a server page also reads go in a plain module (e.g. `account-tabs.ts`).
 - **API calls.**
-  - `serverApiGet` adds `?locale=` unless you pass `locale: null`. Pass `null` for endpoints whose query DTO rejects unknown params (e.g. `/product/search`, `/dashboard/*`).
+  - `serverApiGet` adds `?locale=` unless you pass `locale: null`. Pass `null` for endpoints whose query DTO rejects unknown params (e.g. `/dashboard/*`), and on prerendered routes such as the sitemap, because reading the cookie makes them dynamic.
   - It throws `ApiHttpError` with a `status`.
 - **Sessions and redirects.**
   - Guests get their anonymous session on demand, through `useRequireSession()` before the first cart write, not on page view.

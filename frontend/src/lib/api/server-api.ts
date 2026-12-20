@@ -5,8 +5,9 @@ import type { Locale } from "@/i18n/config";
 type ServerGetOptions = {
   /**
    * Sent as `?locale=`; defaults to the request's locale. Pass `null` for
-   * endpoints that do not take one (e.g. `/product/search`): their query DTOs
-   * reject unknown params with 400.
+   * endpoints that do not take one (e.g. `/dashboard/*`): their query DTOs
+   * reject unknown params with 400. Reading the request's locale also makes a
+   * route dynamic, so prerendered ones pass `null` too.
    */
   locale?: Locale | null;
   params?: Record<string, string | number | boolean | undefined | null>;
@@ -14,6 +15,7 @@ type ServerGetOptions = {
   /** `{ revalidate, tags }` caches public data (pair it with `skipAuth`). */
   next?: NextFetchRequestConfig;
   skipAuth?: boolean;
+  signal?: AbortSignal;
 };
 
 type ServerMutateOptions = {
@@ -85,6 +87,7 @@ export async function serverApiGet<T>(
       options.cache ??
       (options.next?.revalidate === undefined ? "no-store" : undefined),
     next: options.next,
+    signal: options.signal,
   });
 
   await assertOk(res, path);

@@ -8,6 +8,7 @@ import {
   IsString,
   IsUUID,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -93,4 +94,14 @@ export class SearchProductDto {
   @IsOptional()
   @IsEnum(SortBy)
   sortBy?: SortBy = SortBy.RELEVANCE;
+
+  @ApiPropertyOptional({
+    example: 'en',
+    description:
+      'Mã ngôn ngữ của tên và mô tả trả về. `query` tìm cả trong bản dịch này.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  locale?: string;
 }

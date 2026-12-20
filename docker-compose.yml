@@ -1,0 +1,123 @@
+# The whole store behind nginx:
+#   cp .env.example .env    # then fill it in
+#   docker compose up -d --build
+# Only nginx is reachable from outside. For local development use
+# backend/docker-compose.dev.yml (databases only) instead.
+name: ecommerce-prod
+
+x-restart: &restart
+  restart: unless-stopped
+  init: true
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+x-database: &database
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_USERNAME: postgres
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+  DB_NAME: ecommerce
+
+services:
+  postgres:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: ecommerce
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d ecommerce']
+      interval: 5s
+      retries: 20
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    # A cache: losing it is harmless, filling the disk or memory is not.
+    command: redis-server --save "" --maxmemory 128mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 20
+
+  # Runs once per `up`, before the backend starts.
+  migrate:
+    image: ecommerce-backend
+    build: ./backend
+    command: node ./node_modules/typeorm/cli.js migration:run -d dist/config/database/data-source.js
+    environment: *database
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  backend:
+    <<: *restart
+    image: ecommerce-backend
+    build: ./backend
+    environment:
+      <<: *database
+      PORT: 8080
+      CLIENT_URL: ${APP_URL:?set it in .env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set it in .env}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?set it in .env}
+      SMTP_USER: ${SMTP_USER:?set it in .env}
+      SMTP_PASS: ${SMTP_PASS:?set it in .env}
+      SMTP_FROM: ${SMTP_FROM:?set it in .env}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_BUCKET_NAME: ${SUPABASE_BUCKET_NAME:-}
+      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+      PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+      SHIPPING_FLAT_FEE: ${SHIPPING_FLAT_FEE:-30000}
+      SHIPPING_FREE_THRESHOLD: ${SHIPPING_FREE_THRESHOLD:-500000}
+      ORDER_PAYMENT_TIMEOUT_MINUTES: ${ORDER_PAYMENT_TIMEOUT_MINUTES:-30}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/api/v1/i18n/locales']
+      interval: 10s
+      start_period: 30s
+      retries: 5
+
+  frontend:
+    <<: *restart
+    image: ecommerce-frontend
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_APP_URL: ${APP_URL:?set it in .env}
+    environment:
+      <<: *database
+      API_INTERNAL_URL: http://backend:8080
+      BETTER_AUTH_URL: ${APP_URL:?set it in .env}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set it in .env}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?set it in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/robots.txt']
+      interval: 10s
+      start_period: 20s
+      retries: 5
+
+  nginx:
+    <<: *restart
+    image: nginx:1.28-alpine
+    ports:
+      - '${HTTP_PORT:-80}:80'
+    volumes:
+      - ./nginx/http.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/store.conf:/etc/nginx/store.conf:ro
+    depends_on:
+      frontend: { condition: service_healthy }
+
+volumes:
+  pgdata:

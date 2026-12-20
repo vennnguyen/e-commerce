@@ -7,7 +7,7 @@ import { MobileMenu } from "@/components/header/header-mobile-menu";
 import { NavLink } from "@/components/header/header-nav-link";
 import { SearchBar } from "@/components/header/header-search-bar";
 import { UserMenu } from "@/components/header/header-user-menu";
-import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { LanguageSwitcher, type Language } from "@/components/ui/language-switcher";
 import { useCart } from "@/hooks/use-cart";
 import { useFavoriteIds } from "@/hooks/use-favorites";
 import { useCurrentUser, useSignOut } from "@/hooks/user-auth";
@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function Header() {
+export function Header({ languages }: { languages: Language[] }) {
   const t = useTranslations("header");
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -84,7 +84,10 @@ export function Header() {
               label={t("cart")}
             />
             <div className="hidden lg:block">
-              <LanguageSwitcher className="header-icon-btn h-10! w-10!" />
+              <LanguageSwitcher
+                languages={languages}
+                className="header-icon-btn h-10! w-10!"
+              />
             </div>
             <div className="hidden sm:block">
               <UserMenu
@@ -122,6 +125,7 @@ export function Header() {
           shopCatalogHref="/product/catalog"
           signInHref="/auth/signin"
           shopUrl=""
+          languages={languages}
         />
       </div>
     </header>
