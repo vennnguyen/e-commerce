@@ -1,0 +1,81 @@
+# Shows the store on this computer to others through a temporary public address.
+# Started by `node demo.mjs`, which passes in every ${...}; uses the databases of
+# backend/docker-compose.dev.yml, so the demo and local development share data.
+name: ecommerce-demo
+
+x-database: &database
+  DB_HOST: ecommerce-postgres
+  DB_PORT: 5432
+  DB_USERNAME: ${DB_USERNAME}
+  DB_PASSWORD: ${DB_PASSWORD}
+  DB_NAME: ${DB_NAME}
+
+services:
+  # Free "quick tunnel" of Cloudflare: no account, a new address on every start.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://nginx:80
+
+  backend:
+    image: ecommerce-demo-backend
+    build: ./backend
+    init: true
+    environment:
+      <<: *database
+      PORT: 8080
+      CLIENT_URL: ${APP_URL}
+      REDIS_HOST: ecommerce-redis
+      REDIS_PORT: 6379
+      ELASTICSEARCH_NODE: http://ecommerce-elasticsearch:9200
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_FROM: ${SMTP_FROM}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_BUCKET_NAME: ${SUPABASE_BUCKET_NAME:-}
+      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+      PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+    networks: [default, dev]
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/api/v1/i18n/locales']
+      interval: 5s
+      start_period: 30s
+      retries: 10
+
+  frontend:
+    image: ecommerce-demo-frontend
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_APP_URL: ${APP_URL}
+    init: true
+    environment:
+      <<: *database
+      API_INTERNAL_URL: http://backend:8080
+      BETTER_AUTH_URL: ${APP_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET}
+    networks: [default, dev]
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/robots.txt']
+      interval: 5s
+      start_period: 20s
+      retries: 10
+
+  nginx:
+    image: nginx:1.28-alpine
+    volumes:
+      - ./nginx/demo.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/store.conf:/etc/nginx/store.conf:ro
+    depends_on:
+      frontend: { condition: service_healthy }
+
+networks:
+  dev:
+    name: backend_default
+    external: true

@@ -107,6 +107,17 @@ pnpm seed:demo seed-data/demo-catalog.json seed-data/images   # nạp, chạy l�
 pnpm seed:demo --purge                                        # xóa toàn bộ sản phẩm mẫu
 ```
 
+### Cho người khác xem thử qua Internet
+
+Không cần máy chủ, tên miền hay tài khoản. Mở Docker Desktop rồi chạy ở thư mục gốc:
+
+```bash
+node demo.mjs          # in ra địa chỉ dạng https://....trycloudflare.com
+node demo.mjs stop     # tắt
+```
+
+Cửa hàng chạy trên máy này, dùng chung cơ sở dữ liệu và cấu hình `backend/.env.dev` với bản phát triển: đơn hàng và tài khoản người xem tạo ra sẽ nằm trong đó. Mỗi lần bật có địa chỉ mới và mất vài phút để dựng. Máy tắt hoặc ngủ thì web cũng tắt. Đăng nhập Google và webhook payOS không dùng được vì chúng cần địa chỉ cố định. Chỉ dùng để xem thử, không để bán hàng.
+
 ## Cách 2: chạy cả hệ thống bằng Docker
 
 Chỉ cần Docker, không cần Node.js hay pnpm. Docker dựng PostgreSQL, Redis, Elasticsearch, backend, frontend và nginx; chỉ nginx mở cổng ra ngoài. Cơ sở dữ liệu ở đây tách riêng với Cách 1.

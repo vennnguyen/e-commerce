@@ -67,6 +67,7 @@ flowchart LR
 | Docker, Docker Compose | Môi trường phát triển và bản chạy thật |
 | nginx | Cổng vào duy nhất, HTTPS, nén |
 | Let's Encrypt, certbot | Cấp và tự gia hạn chứng chỉ HTTPS |
+| Cloudflare Tunnel | Địa chỉ công khai tạm thời để cho xem thử (`demo.mjs`) |
 | Playwright | Mở Chrome thật, kiểm thử trọn luồng mua hàng và quản trị đơn |
 | GitHub Actions | Tự động lint, build, test cho mỗi pull request |
 
