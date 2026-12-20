@@ -43,6 +43,12 @@ export const useAdminLocales = () =>
     queryFn: () => adminI18nService.locales(),
   });
 
+/** Is there any language to translate into, besides the original one? */
+export const useHasTranslations = () => {
+  const { data } = useAdminLocales();
+  return data?.some((locale) => !locale.isDefault) ?? false;
+};
+
 export const useSaveLocale = () => {
   const queryClient = useQueryClient();
   return useMutation({

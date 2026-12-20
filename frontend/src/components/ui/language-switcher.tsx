@@ -28,6 +28,7 @@ interface LanguageSwitcherProps {
   className?: string;
 }
 
+/** Shows nothing while the store has only one language. */
 export function LanguageSwitcher({ languages, className }: LanguageSwitcherProps) {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
@@ -37,6 +38,8 @@ export function LanguageSwitcher({ languages, className }: LanguageSwitcherProps
     setLocaleCookie(newLocale);
     window.location.reload();
   };
+
+  if (languages.length < 2) return null;
 
   return (
     <DropdownMenu>

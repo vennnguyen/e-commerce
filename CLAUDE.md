@@ -51,7 +51,6 @@ pnpm test -- -t "should be defined"                         # single test by nam
 pnpm migration:generate src/migrations/<Name>   # diff entities -> new migration
 pnpm migration:run | migration:revert | migration:show
 pnpm seed:demo seed-data/demo-catalog.json seed-data/images   # demo catalog (DEMO- SKUs), idempotent
-pnpm seed:translations                                        # English names for categories, options and values from a word list; fills gaps only
 pnpm seed:demo --purge                                        # hard-delete every DEMO- product and its image files
 ```
 `seed:demo` goes through the real services (no HTTP, no admin session). Images are `<SKU>-<n>.jpg|png|webp` files (1 is primary); a rerun attaches images to demo products that still have none. `backend/seed-data/` is gitignored: the catalog facts come from a retailer and must not be committed or shipped.
@@ -122,7 +121,7 @@ This is the main thing to understand before changing anything user- or session-r
 ## Frontend conventions
 
 - **Server components by default.** Keep pages and layouts as server components, and fetch their data there with `server-api.ts`. Put `"use client"` only on the smallest interactive leaf (a button, a form, a dropdown) and pass it data as props, rather than marking a whole page or section as a client component. This keeps the client JS bundle small, which is a stated project goal.
-- **i18n.** i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/{vi,en}.json`. Add every new UI string to both files. Admins can replace any of these texts per language (`/admin/locales/[code]`, stored in `locale_config`); `src/i18n/request.ts` lays them over the file, and only over keys the file has. The list of languages comes from the backend (`i18nServer.locales()`): a hidden one falls back to `vi`, and one without a message file shows the English texts.
+- **i18n.** The store is in Vietnamese only (English was removed on the owner's request, 2026-12-20: do not add it back, and write UI strings in Vietnamese); the multi-language machinery stays, and its switcher and translate buttons hide while there is one language. i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/vi.json`. Add every new UI string there. Admins can replace any of these texts per language (`/admin/locales/[code]`, stored in `locale_config`); `src/i18n/request.ts` lays them over the file, and only over keys the file has. The list of languages comes from the backend (`i18nServer.locales()`): a hidden one falls back to `vi`, and one without a message file shows the Vietnamese texts.
 - **Imports and components.** The `@/` alias maps to `frontend/src`. The shadcn/ui primitives in `src/components/ui` are generated (see `components.json`); feature components sit next to them by domain (`auth/`, `header/`).
 - **Data and forms.** Data fetching uses TanStack Query (`src/provider/query-provider.tsx`, `src/lib/query-client.ts`), and forms use react-hook-form + zod. Use `useWatch`, not `watch()`, which the React Compiler lint rejects.
 - **Storefront routes.** These are public, server-rendered catalog pages:

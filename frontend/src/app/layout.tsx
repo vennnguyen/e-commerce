@@ -25,10 +25,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, locale] = await Promise.all([
-    getTranslations("layout"),
-    getLocale(),
-  ]);
+  const t = await getTranslations("layout");
   return {
     // Relative canonical/OG URLs resolve against the storefront origin.
     metadataBase: siteUrl(),
@@ -38,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       siteName: SITE_NAME,
       type: "website",
-      locale: locale === "en" ? "en_US" : "vi_VN",
+      locale: "vi_VN",
       images: [DEFAULT_OG_IMAGE],
     },
     twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE.url] },

@@ -20,6 +20,7 @@ import {
   useCreateProduct,
   useUpdateProduct,
 } from "@/hooks/use-admin-products";
+import { useHasTranslations } from "@/hooks/use-i18n";
 import { useBeforeUnload } from "@/hooks/use-before-unload";
 import { toastApiError } from "@/lib/api/api-error";
 import { flattenCategoryTree } from "@/lib/category-tree";
@@ -202,6 +203,8 @@ export function ProductForm({ product }: { product?: ProductDetailView }) {
   }, onInvalid);
 
   const categoryOptions = flattenCategoryTree(categories);
+  const hasTranslations = useHasTranslations();
+
   // The product may sit in a category that was deleted (absent from the list).
   const categoryMissing =
     product?.categoryId && !categories.some((c) => c.id === product.categoryId);
@@ -223,12 +226,14 @@ export function ProductForm({ product }: { product?: ProductDetailView }) {
           <div className="flex items-center gap-2">
             {product ? (
               <>
-                <Button type="button" variant="ghost" size="sm" asChild>
-                  <Link href={`/admin/products/${product.id}/translations`}>
-                    <Languages className="h-4 w-4" />
-                    {t("translations")}
-                  </Link>
-                </Button>
+                {hasTranslations ? (
+                  <Button type="button" variant="ghost" size="sm" asChild>
+                    <Link href={`/admin/products/${product.id}/translations`}>
+                      <Languages className="h-4 w-4" />
+                      {t("translations")}
+                    </Link>
+                  </Button>
+                ) : null}
                 <Button type="button" variant="ghost" size="sm" asChild>
                   <Link href={`/product/${product.id}`} target="_blank">
                     <ExternalLink className="h-4 w-4" />

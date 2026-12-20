@@ -1,6 +1,6 @@
 # Mtiktech – website bán đồ công nghệ
 
-Cửa hàng trực tuyến bán điện thoại, laptop và phụ kiện: xem và tìm sản phẩm, giỏ hàng, đặt hàng, thanh toán COD hoặc chuyển khoản qua payOS, đánh giá, yêu thích, song ngữ Việt – Anh và trang quản trị.
+Cửa hàng trực tuyến bán điện thoại, laptop và phụ kiện: xem và tìm sản phẩm, giỏ hàng, đặt hàng, thanh toán COD hoặc chuyển khoản qua payOS, đánh giá, yêu thích và trang quản trị.
 
 | Thư mục | Nội dung | Cổng khi phát triển |
 | --- | --- | --- |
@@ -104,7 +104,6 @@ Nếu có file dữ liệu mẫu trong `backend/seed-data/` (không đưa lên G
 ```bash
 cd backend
 pnpm seed:demo seed-data/demo-catalog.json seed-data/images   # nạp, chạy lại không bị trùng
-pnpm seed:translations                                        # thêm tên tiếng Anh cho danh mục, màu sắc, phiên bản
 pnpm seed:demo --purge                                        # xóa toàn bộ sản phẩm mẫu
 ```
 
