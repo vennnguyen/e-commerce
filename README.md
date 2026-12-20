@@ -1,0 +1,208 @@
+# Mtiktech – website bán đồ công nghệ
+
+Cửa hàng trực tuyến bán điện thoại, laptop và phụ kiện: xem và tìm sản phẩm, giỏ hàng, đặt hàng, thanh toán COD hoặc chuyển khoản qua payOS, đánh giá, yêu thích, song ngữ Việt – Anh và trang quản trị.
+
+| Thư mục | Nội dung | Cổng khi phát triển |
+| --- | --- | --- |
+| `frontend/` | Next.js 16 (cửa hàng, trang quản trị, đăng nhập) | 3000 |
+| `backend/` | NestJS 11 (REST API, Swagger) | 8080 |
+| `nginx/`, `docker-compose*.yml` | Chạy cả hệ thống bằng Docker | 80 / 443 |
+
+Công nghệ và kỹ thuật đã dùng: xem [docs/CONG-NGHE.md](docs/CONG-NGHE.md).
+
+Có hai cách chạy:
+
+- [Cách 1: chạy để phát triển](#cách-1-chạy-để-phát-triển) – sửa mã thấy kết quả ngay.
+- [Cách 2: chạy cả hệ thống bằng Docker](#cách-2-chạy-cả-hệ-thống-bằng-docker) – dùng để xem thử bản hoàn chỉnh hoặc triển khai lên máy chủ.
+
+## Cách 1: chạy để phát triển
+
+### Cần cài trước
+
+- Node.js 22
+- pnpm 11: `npm install -g pnpm@11.20.0`
+- Docker Desktop (để chạy PostgreSQL và Redis)
+
+### Bước 1: bật PostgreSQL và Redis
+
+```bash
+cd backend
+docker compose -f docker-compose.dev.yml up -d
+```
+
+PostgreSQL mở ở cổng **5433** và Redis ở cổng **36379**, để không trùng với bản đã cài sẵn trên máy.
+
+### Bước 2: tạo file cấu hình
+
+```bash
+# từ thư mục gốc của dự án
+cp backend/.env.example backend/.env.dev
+cp frontend/.env.example frontend/.env.dev
+```
+
+Phần lớn giá trị đã điền sẵn cho máy cá nhân. Bạn chỉ cần điền:
+
+| Biến | Ở file | Giá trị |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | cả hai | Chuỗi ngẫu nhiên, **giống nhau** ở hai file |
+| `INTERNAL_API_SECRET` | cả hai | Chuỗi ngẫu nhiên khác, **giống nhau** ở hai file |
+| `SMTP_USER`, `SMTP_FROM` | backend | Địa chỉ Gmail dùng để gửi email |
+| `SMTP_PASS` | backend | [App Password của Gmail](https://myaccount.google.com/apppasswords), không phải mật khẩu đăng nhập |
+
+Tạo chuỗi ngẫu nhiên: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+
+Các phần sau có thể bỏ trống, hệ thống vẫn chạy:
+
+| Phần | Biến | Khi bỏ trống |
+| --- | --- | --- |
+| Đăng nhập Google | `GOOGLE_*` (frontend) | Không đăng nhập bằng Google được |
+| Ảnh sản phẩm | `SUPABASE_*` (backend) | Tải ảnh lên báo lỗi 503 |
+| Chuyển khoản | `PAYOS_*` (backend) | Chỉ thanh toán được COD |
+| Redis | `REDIS_*` (backend) | Đọc thẳng từ PostgreSQL |
+
+### Bước 3: chạy backend
+
+```bash
+cd backend
+pnpm install
+pnpm migration:run    # tạo bảng và dữ liệu tỉnh/thành, ngôn ngữ
+pnpm start:dev
+```
+
+Kiểm tra: mở <http://localhost:8080/docs>, trang Swagger hiện ra.
+
+### Bước 4: chạy frontend
+
+Mở cửa sổ dòng lệnh khác:
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Mở <http://localhost:3000>. Cửa hàng lúc này chưa có sản phẩm.
+
+### Bước 5: tạo tài khoản quản trị
+
+1. Đăng ký tài khoản ở <http://localhost:3000/auth/signup> và bấm liên kết xác minh trong email.
+2. Cấp quyền quản trị (thay địa chỉ email):
+
+   ```bash
+   docker exec ecommerce-postgres psql -U postgres -d ecommerce -c "UPDATE \"user\" SET role='admin', email_verified=true WHERE email='ban@example.com'"
+   ```
+
+3. Đăng nhập lại rồi mở <http://localhost:3000/admin> để thêm danh mục và sản phẩm.
+
+Lệnh trên cũng xác minh email luôn, nên dùng được cả khi chưa cấu hình gửi email.
+
+### Dữ liệu mẫu
+
+Nếu có file dữ liệu mẫu trong `backend/seed-data/` (không đưa lên Git):
+
+```bash
+cd backend
+pnpm seed:demo seed-data/demo-catalog.json seed-data/images   # nạp, chạy lại không bị trùng
+pnpm seed:demo --purge                                        # xóa toàn bộ sản phẩm mẫu
+```
+
+## Cách 2: chạy cả hệ thống bằng Docker
+
+Chỉ cần Docker, không cần Node.js hay pnpm. Docker dựng PostgreSQL, Redis, backend, frontend và nginx; chỉ nginx mở cổng ra ngoài. Cơ sở dữ liệu ở đây tách riêng với Cách 1.
+
+### Bước 1: tạo file cấu hình
+
+```bash
+cp .env.example .env
+```
+
+Điền `APP_URL`, `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `INTERNAL_API_SECRET` và ba biến `SMTP_*`. Thiếu biến bắt buộc nào, Docker sẽ báo tên biến đó.
+
+Cổng 80 đang bận thì đặt ví dụ `HTTP_PORT=8088` **và** `APP_URL=http://localhost:8088`.
+
+### Bước 2: dựng và chạy
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Lần đầu mất vài phút. Khi `frontend` báo `healthy`, mở địa chỉ `APP_URL`. Các migration tự chạy trước khi backend khởi động, nên `migrate` ở trạng thái `Exited (0)` là đúng.
+
+Tạo tài khoản quản trị như ở Cách 1, với lệnh:
+
+```bash
+docker compose exec postgres psql -U postgres -d ecommerce -c "UPDATE \"user\" SET role='admin', email_verified=true WHERE email='ban@example.com'"
+```
+
+### Triển khai lên máy chủ với HTTPS
+
+1. Trỏ bản ghi DNS của tên miền về máy chủ, mở cổng 80 và 443.
+2. Trong `.env`: `DOMAIN=shop.example.com`, `APP_URL=https://shop.example.com`.
+3. Lấy chứng chỉ Let's Encrypt (cổng 80 phải đang trống):
+
+   ```bash
+   docker run --rm -p 80:80 -v /etc/letsencrypt:/etc/letsencrypt certbot/certbot \
+     certonly --standalone -d shop.example.com
+   mkdir -p nginx/certs
+   sudo cp -L /etc/letsencrypt/live/shop.example.com/{fullchain,privkey}.pem nginx/certs/
+   ```
+
+4. Chạy kèm file HTTPS:
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+   ```
+
+5. Khai báo địa chỉ mới ở các dịch vụ ngoài:
+   - Google: redirect URI `https://shop.example.com/api/auth/callback/google`
+   - payOS: webhook `https://shop.example.com/api/v1/payments/webhook/payos`
+
+Chứng chỉ có hạn 90 ngày. Để gia hạn: dừng nginx, chạy lại bước 3 rồi bật nginx.
+
+### Lệnh thường dùng
+
+```bash
+docker compose logs -f backend                   # xem log
+docker compose up -d --build                     # cập nhật sau khi lấy mã mới, hoặc sau khi đổi APP_URL
+docker compose exec -T postgres pg_dump -U postgres ecommerce > backup.sql   # sao lưu
+docker compose down                              # dừng, giữ dữ liệu
+```
+
+`docker compose down -v` **xóa luôn cơ sở dữ liệu**.
+
+## Kiểm tra mã
+
+| | Backend | Frontend |
+| --- | --- | --- |
+| Lint | `pnpm lint` | `pnpm lint` |
+| Test | `pnpm test` | – |
+| Build (kèm kiểm tra kiểu) | `pnpm build` | `pnpm build` |
+
+GitHub Actions chạy các bước này cho mỗi pull request và mỗi lần đẩy lên `main`.
+
+## Đổi cấu trúc cơ sở dữ liệu
+
+Sửa entity rồi tạo migration; không sửa migration đã có:
+
+```bash
+cd backend
+pnpm migration:generate src/migrations/TenThayDoi
+pnpm migration:run
+```
+
+## Lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+| --- | --- |
+| Backend dừng với `Environment validation failed` | Thiếu biến trong `backend/.env.dev`; tên biến có trong thông báo |
+| `relation "…" does not exist` | Chưa chạy `pnpm migration:run` |
+| Không nhận được email xác minh | Kiểm tra `SMTP_PASS` là App Password, và `INTERNAL_API_SECRET` giống nhau ở hai file |
+| Đã đăng nhập mà API báo 401 | `DB_*` ở hai file phải trỏ cùng một cơ sở dữ liệu |
+| Trang chủ trống hoặc lỗi tải sản phẩm | Backend chưa chạy, hoặc `NEXT_PUBLIC_API_URL` sai |
+| Sửa dữ liệu bằng SQL mà trang chưa đổi | Dữ liệu còn trong bộ nhớ đệm tới 5 phút |
+
+## Nguồn sử dụng lại
+
+- Mô hình MacBook 3D ở trang chủ: [Sketchfab](https://sketchfab.com/3d-models/macbook-3d-model-2b6b3acd0bef43f4bad4e8aa68ba77ef), giấy phép CC BY (tác giả ghi ngay dưới mô hình).
+- Dữ liệu tỉnh/thành, phường/xã: [thanglequoc/vietnamese-provinces-database](https://github.com/thanglequoc/vietnamese-provinces-database), giấy phép MIT.
