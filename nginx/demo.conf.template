@@ -1,0 +1,12 @@
+server {
+    listen 80 default_server;
+
+    # Every request comes from the cloudflared container; the visitor's address
+    # is in this header. Nothing else can reach this nginx: it has no open port.
+    set_real_ip_from 0.0.0.0/0;
+    real_ip_header CF-Connecting-IP;
+
+    # A temporary address must not end up in search results.
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    include /etc/nginx/store.conf;
+}
