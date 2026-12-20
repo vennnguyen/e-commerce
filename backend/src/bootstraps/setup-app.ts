@@ -37,6 +37,10 @@ export function setupApp(
     credentials: true,
   });
 
+  // Read the client address from X-Forwarded-For when the request comes from a
+  // private address (nginx, the Next.js proxy), for per-visitor rate limits.
+  app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
+
   // Validate Pipe
   app.useGlobalPipes(
     new ValidationPipe({

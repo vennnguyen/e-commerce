@@ -5,7 +5,14 @@ import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
-const FORWARDED_HEADERS = ["content-type", "accept", "accept-language"];
+const FORWARDED_HEADERS = [
+  "content-type",
+  "accept",
+  "accept-language",
+  // The visitor's address, set by nginx: the backend's rate limit counts per
+  // address, and without it every visitor would share this server's.
+  "x-forwarded-for",
+];
 
 async function getSessionToken(): Promise<string> {
   try {

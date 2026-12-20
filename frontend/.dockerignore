@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.env*
+.git
+*.log
+*.tsbuildinfo
+README.md
+AGENTS.md
+CLAUDE.md

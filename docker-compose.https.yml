@@ -1,0 +1,13 @@
+# Adds HTTPS. Set DOMAIN and APP_URL=https://<domain> in .env, put
+# fullchain.pem and privkey.pem in nginx/certs/, then:
+#   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+services:
+  nginx:
+    environment:
+      DOMAIN: ${DOMAIN:?set it in .env}
+    ports:
+      - '${HTTPS_PORT:-443}:443'
+    volumes:
+      # Same target as in docker-compose.yml, so it replaces the HTTP template.
+      - ./nginx/https.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/certs:/etc/nginx/certs:ro

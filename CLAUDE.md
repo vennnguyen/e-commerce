@@ -64,6 +64,13 @@ pnpm lint
 ```
 The frontend has no tests.
 
+Production stack (repo root; needs a root `.env`, see `.env.example`):
+```bash
+docker compose up -d --build                                                # HTTP
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d      # HTTPS, certs in nginx/certs/
+```
+Only nginx is published: `/api/v1` goes to the backend (`/api/v1/internal` answers 404), everything else to the frontend. A one-shot `migrate` service runs the compiled migrations (`migration:run:prod`) before the backend starts. `NEXT_PUBLIC_*` values are fixed at image build time, so server code that needs the backend reads `API_INTERNAL_URL` first (`getPublicApiRoot`). `output: "standalone"` is on only with `NEXT_OUTPUT=standalone`, because `next start` does not support it. When you add an env var, also add it to `docker-compose.yml` and the root `.env.example`.
+
 CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every PR. The backend job runs `eslint` without `--fix`, then build and test; the frontend job runs lint and `next build`, which includes the TypeScript check. Both jobs use Node 22, pnpm 11.20.0 and `pnpm install --frozen-lockfile`, so commit the lockfile whenever dependencies change. The components in `frontend/src/components/ui` are Radix-based shadcn components, even though `components.json` says `base-nova`. Use `asChild` there, not Base UI's `render` prop.
 
 ## Environment
@@ -107,6 +114,7 @@ This is the main thing to understand before changing anything user- or session-r
 - **Booleans in query strings.** Implicit conversion turns `"false"` into `true` before `@Transform` runs, so boolean transforms must read the raw `obj[key]`, not `value` (see `toBoolean` in the product DTOs).
 - **Swagger.** Swagger tags and summaries are written in Vietnamese. Response examples live centrally in `src/swagger/response-examples.ts` (`ResEx`), so add new examples there.
 - **Imports.** Imports are absolute from the `src/...` root (for example `import { X } from 'src/shared/...'`).
+- **Client address.** `trust proxy` covers private addresses only: nginx overwrites `X-Forwarded-For` and the Next proxy passes it on, so the throttler counts per visitor. Never publish the backend port directly, or that header can be forged.
 - **Cross-cutting.** Logging uses `nestjs-pino` (inject `PinoLogger`). Every route gets a correlation-ID middleware, and a global `ThrottlerGuard` applies to all routes.
 
 ## Frontend conventions

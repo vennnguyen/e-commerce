@@ -1,16 +1,9 @@
 import "server-only";
 import axios from "axios";
-
-function internalApiBaseUrl(): string {
-  const raw = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"
-  ).trim();
-  const root = raw.replace(/\/+$/, "");
-  return `${root}/api/v1/internal`;
-}
+import { getPublicApiV1Base } from "@/lib/api/api-url";
 
 export const internalApi = axios.create({
-  baseURL: internalApiBaseUrl(),
+  baseURL: `${getPublicApiV1Base()}/internal`,
   timeout: 15_000,
   headers: { "Content-Type": "application/json" },
 });

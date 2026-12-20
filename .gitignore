@@ -1,0 +1,7 @@
+# Secrets of docker-compose.yml (copy .env.example)
+.env
+.env.*
+!.env.example
+
+# TLS certificates used by docker-compose.https.yml
+/nginx/certs/
