@@ -1,7 +1,14 @@
 server {
     listen 80 default_server;
     server_tokens off;
-    return 301 https://${DOMAIN}$request_uri;
+
+    # Let's Encrypt asks for these files to check who owns the domain.
+    location /.well-known/acme-challenge/ {
+        root /var/www/acme;
+    }
+    location / {
+        return 301 https://${DOMAIN}$request_uri;
+    }
 }
 
 # Requests for any other name, e.g. the server's bare IP address.

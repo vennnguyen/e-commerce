@@ -138,36 +138,35 @@ Tạo tài khoản quản trị như ở Cách 1, với lệnh:
 docker compose exec postgres psql -U postgres -d ecommerce -c "UPDATE \"user\" SET role='admin', email_verified=true WHERE email='ban@example.com'"
 ```
 
-### Triển khai lên máy chủ với HTTPS
+### Đưa lên máy chủ với HTTPS
 
-1. Trỏ bản ghi DNS của tên miền về máy chủ, mở cổng 80 và 443.
-2. Trong `.env`: `DOMAIN=shop.example.com`, `APP_URL=https://shop.example.com`.
-3. Lấy chứng chỉ Let's Encrypt (cổng 80 phải đang trống):
+Cần một máy chủ Linux có IP công khai, khoảng 4 GB RAM, mở cổng 80 và 443, đã cài Docker (`curl -fsSL https://get.docker.com | sh`).
 
-   ```bash
-   docker run --rm -p 80:80 -v /etc/letsencrypt:/etc/letsencrypt certbot/certbot \
-     certonly --standalone -d shop.example.com
-   mkdir -p nginx/certs
-   sudo cp -L /etc/letsencrypt/live/shop.example.com/{fullchain,privkey}.pem nginx/certs/
-   ```
+```bash
+git clone <địa chỉ kho mã> store && cd store
+./deploy.sh        # lần đầu: tạo .env với mật khẩu ngẫu nhiên rồi dừng
+nano .env          # điền ba biến SMTP_*, và các dịch vụ muốn dùng
+./deploy.sh        # dựng, chạy và xin chứng chỉ HTTPS
+```
 
-4. Chạy kèm file HTTPS:
+Chưa có tên miền thì cửa hàng dùng địa chỉ miễn phí tạo từ IP máy chủ, ví dụ `https://203-0-113-7.sslip.io`. Khi có tên miền, tạo bản ghi DNS loại A trỏ về IP máy chủ rồi chạy:
 
-   ```bash
-   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
-   ```
+```bash
+./deploy.sh shop.example.com
+```
 
-5. Khai báo địa chỉ mới ở các dịch vụ ngoài:
-   - Google: redirect URI `https://shop.example.com/api/auth/callback/google`
-   - payOS: webhook `https://shop.example.com/api/v1/payments/webhook/payos`
+Dữ liệu được giữ nguyên khi đổi tên miền. Sau đó khai báo địa chỉ mới (script in sẵn) ở Google và payOS nếu có dùng.
 
-Chứng chỉ có hạn 90 ngày. Để gia hạn: dừng nginx, chạy lại bước 3 rồi bật nginx.
+Chứng chỉ Let's Encrypt được cấp và gia hạn tự động. Khi chưa xin được, trang vẫn chạy với chứng chỉ tạm nên trình duyệt sẽ cảnh báo; hệ thống thử lại mỗi 15 phút. Xem lý do bằng `docker compose logs certbot`, thử lại ngay bằng `docker compose restart certbot`.
+
+Địa chỉ `sslip.io` hợp để chạy thử: nó dùng chung hạn mức chứng chỉ với mọi người dùng sslip.io khác, nên có lúc có thể phải chờ. Một lựa chọn miễn phí khác là tạo tên ở [duckdns.org](https://www.duckdns.org) rồi truyền vào `deploy.sh`.
 
 ### Lệnh thường dùng
 
 ```bash
 docker compose logs -f backend                   # xem log
 docker compose up -d --build                     # cập nhật sau khi lấy mã mới, hoặc sau khi đổi APP_URL
+git pull && ./deploy.sh                          # cập nhật trên máy chủ chạy HTTPS
 docker compose exec -T postgres pg_dump -U postgres ecommerce > backup.sql   # sao lưu
 docker compose down                              # dừng, giữ dữ liệu
 ```

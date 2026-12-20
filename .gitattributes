@@ -1,0 +1,2 @@
+# These run inside Linux containers and on the server, also from a Windows checkout.
+*.sh text eol=lf
