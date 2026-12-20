@@ -62,6 +62,7 @@ flowchart LR
 | Công nghệ | Dùng để |
 | --- | --- |
 | Supabase Storage | Lưu ảnh sản phẩm |
+| Render, Vercel, Supabase Postgres | Đưa bản chạy thử lên mạng miễn phí (README, Cách 3) |
 | payOS | Chuyển khoản bằng mã QR |
 | Google OAuth | Đăng nhập Google |
 | Docker, Docker Compose | Môi trường phát triển và bản chạy thật |
@@ -144,6 +145,7 @@ Cửa hàng hiện chỉ có tiếng Việt, nút đổi ngôn ngữ tự ẩn. 
 
 ### Cơ sở dữ liệu
 
+- Trên Supabase, một migration thu hồi quyền của các vai trò công khai, nên không đọc được bảng nào qua Data API.
 - Id dùng UUIDv7: không đoán được như số tăng dần, nhưng vẫn sắp theo thời gian nên chỉ mục hiệu quả hơn UUIDv4.
 - Tiền lưu kiểu `numeric(18,2)`, tránh sai số của số thực.
 - Ràng buộc đặt ngay trong cơ sở dữ liệu, ví dụ mỗi sản phẩm tối đa một ảnh chính (unique index có điều kiện).
@@ -160,6 +162,8 @@ Cửa hàng hiện chỉ có tiếng Việt, nút đổi ngôn ngữ tự ẩn. 
 - Dockerfile nhiều giai đoạn: image cuối không chứa mã nguồn hay công cụ build.
 - Migration chạy thành một bước riêng trước khi backend khởi động; nếu lỗi, backend không chạy với cấu trúc bảng sai.
 - Thứ tự khởi động dựa trên healthcheck.
+- Chạy được cả khi tách ra nhiều nơi (Render, Vercel, Supabase): kết nối cơ sở dữ liệu có mã hóa, mỗi máy chủ Vercel chỉ giữ vài kết nối qua pooler, và Next.js tự gửi email khi backend bị chặn cổng mail.
+- Khi hai ứng dụng nằm ở hai nơi, Next.js gửi kèm địa chỉ của người xem cùng khóa bí mật, nên giới hạn tần suất vẫn tính theo từng người và không giả mạo được.
 
 ## 4. Chưa làm
 

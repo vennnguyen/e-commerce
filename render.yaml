@@ -1,0 +1,57 @@
+# The backend on Render's free plan: see "Cách 3" in README.md. The storefront
+# runs on Vercel (frontend/vercel.json) and the database on Supabase.
+# Values marked `sync: false` are asked for when the Blueprint is created;
+# `node hosting.mjs` writes them to .env.render.
+services:
+  - type: web
+    name: mtiktech-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    # One instance only, so the migrations cannot run twice at a time.
+    dockerCommand: sh start-hosted.sh
+    healthCheckPath: /api/v1/i18n/locales
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: postgres
+      # Supabase's session pooler: the direct address is IPv6, which Render lacks.
+      - key: DB_PORT
+        value: 5432
+      - key: DB_SSL
+        value: "true"
+      # The free pooler allows 15 connections in this mode.
+      - key: DB_POOL_MAX
+        value: 8
+      - key: DB_POOL_CONNECTION_TIMEOUT_MS
+        value: 10000
+      # Pages rendered by Vercel share one address, so leave them more room.
+      - key: THROTTLER_LIMIT
+        value: 200
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: INTERNAL_API_SECRET
+        sync: false
+      # The address of the storefront on Vercel.
+      - key: CLIENT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET_NAME
+        sync: false
+      # Required by the app but unused here: the free plan blocks the mail
+      # ports, so Vercel sends the emails (SMTP_* in its settings).
+      - key: SMTP_USER
+        value: unused@example.com
+      - key: SMTP_PASS
+        value: unused
+      - key: SMTP_FROM
+        value: unused@example.com
