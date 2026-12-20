@@ -6,7 +6,7 @@ import { useRouter, usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Search, X, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { LanguageSwitcher } from "@/components/ui/language-switcher"
+import { LanguageSwitcher, type Language } from "@/components/ui/language-switcher"
 import type { User } from "@/types/api.type"
 
 interface MobileMenuProps {
@@ -21,6 +21,7 @@ interface MobileMenuProps {
   shopUrl: string
   onSearch?: (searchTerm: string) => void
   searchQueryFromUrl?: string
+  languages: Language[]
 }
 
 export function MobileMenu({
@@ -35,6 +36,7 @@ export function MobileMenu({
   shopUrl,
   onSearch,
   searchQueryFromUrl,
+  languages,
 }: MobileMenuProps) {
   const t = useTranslations("header")
   const pathname = usePathname()
@@ -101,7 +103,7 @@ export function MobileMenu({
         </div>
 
         <div className="flex items-center gap-3">
-          <LanguageSwitcher className="header-icon-btn !text-foreground hover:!bg-primary/5 hover:!text-primary [&>button]:h-full [&>button]:w-full [&>button]:cursor-pointer [&>button]:border-0 [&>button]:shadow-none" />
+          <LanguageSwitcher languages={languages} className="header-icon-btn !text-foreground hover:!bg-primary/5 hover:!text-primary [&>button]:h-full [&>button]:w-full [&>button]:cursor-pointer [&>button]:border-0 [&>button]:shadow-none" />
 
           {loading ? (
             <div className="flex-1 h-10 rounded-full bg-secondary/50 animate-pulse" />

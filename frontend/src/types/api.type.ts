@@ -800,6 +800,87 @@ export interface AdminCategoryInput {
   displayOrder: number;
 }
 
+/** A language of the storefront, from `GET /i18n/locales`. */
+export interface SiteLocale {
+  id: string;
+  code: string;
+  name: string;
+  nativeName: string | null;
+  /** The language of the catalog's own texts; it has no translations. */
+  isDefault: boolean;
+  displayOrder: number;
+  /** Only in the admin's list, which includes hidden languages. */
+  isActive?: boolean;
+}
+
+export interface SiteLocales {
+  defaultLocale: string;
+  locales: SiteLocale[];
+}
+
+export interface AdminLocaleInput {
+  code: string;
+  name: string;
+  nativeName: string;
+  isActive: boolean;
+  displayOrder: number;
+}
+
+/** Nested UI texts, shaped like the files in `messages/`. */
+export interface MessageTree {
+  [key: string]: string | MessageTree;
+}
+
+/** The admin's overrides of the UI texts in one language. */
+export interface LocaleConfig {
+  id: string;
+  localeId: string;
+  locale: string;
+  source: string;
+  configJson: MessageTree;
+}
+
+export interface CategoryTranslation {
+  id: string;
+  categoryId: string;
+  locale: string;
+  name: string;
+  description: string | null;
+}
+
+export interface ProductTranslation {
+  productId: string;
+  locale: string;
+  name: string;
+}
+
+type Texts<Field extends string> = Record<Field, string | null>;
+
+/** Original texts next to their translations; null when there is none. */
+export interface TranslatedTexts<Field extends string> {
+  id: string;
+  source: Texts<Field>;
+  translation: Texts<Field> | null;
+}
+
+/** `GET /i18n/products/:id/content/:locale`: every text of one product. */
+export interface ProductContent {
+  locale: string;
+  product: TranslatedTexts<"name" | "shortDescription" | "description">;
+  options: Array<
+    TranslatedTexts<"name"> & { values: TranslatedTexts<"label">[] }
+  >;
+  attributes: TranslatedTexts<"key" | "value" | "group">[];
+}
+
+/** Blank texts fall back to the original; an all-blank entry is removed. */
+export interface ProductContentInput {
+  product: Texts<"name" | "shortDescription" | "description">;
+  options: Array<{ id: string } & Texts<"name">>;
+  optionValues: Array<{ id: string } & Texts<"label">>;
+  attributes: Array<{ id: string } & Texts<"key" | "value" | "group">>;
+}
+
 export interface AdminCoupon extends Coupon {
   usageLimit: number | null;
   usageLimitPerUser: number | null;

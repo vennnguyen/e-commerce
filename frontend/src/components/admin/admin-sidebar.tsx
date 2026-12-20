@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, CreditCard, LayoutDashboard, FolderTree, Package, ReceiptText, Star, TicketPercent } from "lucide-react";
+import { ArrowLeft, CreditCard, LayoutDashboard, FolderTree, Languages, Package, ReceiptText, Star, TicketPercent } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/categories", key: "categories", icon: FolderTree },
   { href: "/admin/coupons", key: "coupons", icon: TicketPercent },
   { href: "/admin/reviews", key: "reviews", icon: Star },
+  { href: "/admin/locales", key: "locales", icon: Languages },
 ] as const;
 
 export function AdminSidebar({ userName }: { userName: string }) {

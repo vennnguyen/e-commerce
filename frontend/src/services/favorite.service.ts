@@ -2,7 +2,11 @@ import axiosInstance from "@/lib/api/axios";
 import type { ProductResponse } from "@/types/api.type";
 
 export const favoriteService = {
-  async page(query: { page: number; limit: number }): Promise<ProductResponse> {
+  async page(query: {
+    page: number;
+    limit: number;
+    locale: string;
+  }): Promise<ProductResponse> {
     const { data } = await axiosInstance.get<ProductResponse>("/favorites", {
       params: query,
     });

@@ -4,6 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 import { useCurrentUser } from "@/hooks/user-auth";
 import { favoriteService } from "@/services/favorite.service";
 
@@ -27,9 +28,10 @@ export const useFavoriteIds = () => {
 
 export const useFavorites = (query: { page: number; limit: number }) => {
   const { data: user } = useCurrentUser();
+  const locale = useLocale();
   return useQuery({
     queryKey: [...favoritesKey(user?.id), "page", query],
-    queryFn: () => favoriteService.page(query),
+    queryFn: () => favoriteService.page({ ...query, locale }),
     enabled: Boolean(user),
     placeholderData: keepPreviousData,
   });

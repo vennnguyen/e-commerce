@@ -10,20 +10,25 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Languages } from "lucide-react";
-import type { Locale } from "@/i18n/request";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 
-const LOCALE_COOKIE = "NEXT_LOCALE";
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60; // 1 year
 
 function setLocaleCookie(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
 }
 
+export interface Language {
+  code: Locale;
+  label: string;
+}
+
 interface LanguageSwitcherProps {
+  languages: Language[];
   className?: string;
 }
 
-export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ languages, className }: LanguageSwitcherProps) {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
 
@@ -46,12 +51,11 @@ export function LanguageSwitcher({ className }: LanguageSwitcherProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => handleLocaleChange("vi")}>
-          {t("vi")} {locale === "vi" && "✓"}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleLocaleChange("en")}>
-          {t("en")} {locale === "en" && "✓"}
-        </DropdownMenuItem>
+        {languages.map(({ code, label }) => (
+          <DropdownMenuItem key={code} lang={code} onClick={() => handleLocaleChange(code)}>
+            {label} {locale === code && "✓"}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

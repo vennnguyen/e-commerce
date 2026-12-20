@@ -23,11 +23,6 @@
   "common": {
     "cart": "Giỏ hàng",
     "language": "Ngôn ngữ",
-    "vi": "Tiếng Việt",
-    "en": "English",
-    "ja": "日本語",
-    "ko": "한국어",
-    "de": "Tiếng Đức",
     "back": "Quay lại",
     "cancel": "Hủy",
     "confirm": "Xác nhận",
@@ -614,7 +609,8 @@
       "orders": "Đơn hàng",
       "payments": "Thanh toán",
       "dashboard": "Tổng quan",
-      "reviews": "Đánh giá"
+      "reviews": "Đánh giá",
+      "locales": "Ngôn ngữ"
     },
     "common": {
       "totalItems": "{total} mục",
@@ -757,7 +753,8 @@
         "variantsMissing": "Đã có tuỳ chọn nhưng chưa có biến thể: bấm \"Tạo biến thể\" hoặc xoá tuỳ chọn.",
         "variantsStale": "Biến thể không khớp tuỳ chọn: bấm \"Cập nhật biến thể\"."
       },
-      "hiddenCategory": "đang ẩn"
+      "hiddenCategory": "đang ẩn",
+      "translations": "Bản dịch"
     },
     "productImages": {
       "title": "Ảnh",
@@ -816,7 +813,8 @@
         "tooLong": "Tối đa {max} ký tự",
         "slug": "Chỉ dùng chữ thường không dấu, số và dấu gạch ngang",
         "order": "Nhập số nguyên không âm"
-      }
+      },
+      "translateNamed": "Dịch {name}"
     },
     "coupons": {
       "title": "Mã giảm giá",
@@ -1108,6 +1106,81 @@
       "deleteDescription": "Đánh giá của {name} về {product} sẽ không còn hiển thị và điểm trung bình được tính lại.",
       "deleted": "Đã xoá đánh giá",
       "deleteFailed": "Không xoá được đánh giá"
+    },
+    "locales": {
+      "title": "Ngôn ngữ",
+      "description": "Các ngôn ngữ khách có thể chọn ở cửa hàng.",
+      "new": "Thêm ngôn ngữ",
+      "default": "Mặc định",
+      "hidden": "Đang ẩn",
+      "editMessages": "Văn bản giao diện",
+      "editNamed": "Sửa {name}",
+      "deleteNamed": "Xoá {name}",
+      "contentHint": "Dịch danh mục ở trang Danh mục, dịch sản phẩm ở nút \"Bản dịch\" trong trang sửa sản phẩm. Phần chưa dịch hiện văn bản gốc tiếng Việt.",
+      "newTitle": "Thêm ngôn ngữ",
+      "editTitle": "Sửa ngôn ngữ",
+      "dialogDescription": "Giao diện của ngôn ngữ mới hiện tiếng Anh cho tới khi bạn dịch các văn bản.",
+      "code": "Mã",
+      "codeHint": "2–3 chữ cái, ví dụ ja",
+      "name": "Tên tiếng Anh",
+      "nativeName": "Tên hiển thị",
+      "nativeNameHint": "Tên trong chính ngôn ngữ đó, ví dụ 日本語",
+      "displayOrder": "Thứ tự",
+      "isActive": "Hiện ở cửa hàng",
+      "save": "Lưu",
+      "saved": "Đã lưu ngôn ngữ",
+      "saveFailed": "Lưu ngôn ngữ thất bại",
+      "deleted": "Đã xoá {name}",
+      "deleteFailed": "Xoá ngôn ngữ thất bại",
+      "deleteTitle": "Xoá ngôn ngữ?",
+      "deleteDescription": "\"{name}\" sẽ bị xoá. Ngôn ngữ còn bản dịch thì không xoá được, hãy ẩn nó.",
+      "errors": {
+        "required": "Không được để trống",
+        "tooLong": "Tối đa {max} ký tự",
+        "code": "Nhập 2–3 chữ cái",
+        "order": "Nhập số nguyên không âm"
+      }
+    },
+    "messages": {
+      "title": "Văn bản giao diện",
+      "description": "Bên trái là văn bản có sẵn. Nhập bên phải để thay; để trống thì dùng văn bản có sẵn.",
+      "search": "Tìm theo khoá hoặc nội dung",
+      "onlyChanged": "Chỉ mục đã thay",
+      "count": "{count} văn bản",
+      "placeholder": "Dùng văn bản có sẵn",
+      "overrideOf": "Văn bản thay cho {key}",
+      "reset": "Dùng lại văn bản có sẵn cho {key}",
+      "invalid": "Không hợp lệ: giữ nguyên các phần trong ngoặc nhọn và thẻ như văn bản gốc.",
+      "showMore": "Xem thêm ({count})",
+      "empty": "Không có văn bản nào khớp.",
+      "notFound": "Không tìm thấy ngôn ngữ này.",
+      "discard": "Hoàn tác",
+      "save": "Lưu",
+      "saved": "Đã lưu văn bản. Cửa hàng cập nhật sau ít giây.",
+      "saveFailed": "Lưu văn bản thất bại",
+      "fixErrors": "Sửa các văn bản không hợp lệ trước khi lưu"
+    },
+    "translations": {
+      "title": "Bản dịch sản phẩm",
+      "language": "Ngôn ngữ dịch",
+      "hidden": "đang ẩn",
+      "categoryTitle": "Dịch \"{name}\"",
+      "categoryDescription": "Tên và mô tả hiện khi khách chọn ngôn ngữ này.",
+      "name": "Tên",
+      "description": "Mô tả",
+      "original": "Gốc: {text}",
+      "nameRequired": "Cần dịch tên nếu đã dịch mô tả",
+      "blankHint": "Để trống thì hiện văn bản gốc.",
+      "optionsTitle": "Tuỳ chọn",
+      "option": "Tuỳ chọn",
+      "translationOf": "Bản dịch của \"{text}\"",
+      "noLocales": "Chưa có ngôn ngữ nào khác để dịch.",
+      "manageLocales": "Quản lý ngôn ngữ",
+      "discard": "Hoàn tác",
+      "save": "Lưu",
+      "saved": "Đã lưu bản dịch",
+      "removed": "Đã xoá bản dịch",
+      "saveFailed": "Lưu bản dịch thất bại"
     }
   },
   "home": {

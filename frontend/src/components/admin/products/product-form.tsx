@@ -13,13 +13,14 @@ import {
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { ExternalLink, Loader2, Plus, X } from "lucide-react";
+import { ExternalLink, Languages, Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAdminCategories } from "@/hooks/use-admin-catalog";
 import {
   useCreateProduct,
   useUpdateProduct,
 } from "@/hooks/use-admin-products";
+import { useBeforeUnload } from "@/hooks/use-before-unload";
 import { toastApiError } from "@/lib/api/api-error";
 import { flattenCategoryTree } from "@/lib/category-tree";
 import type { ProductDetailView } from "@/types/api.type";
@@ -178,13 +179,7 @@ export function ProductForm({ product }: { product?: ProductDetailView }) {
     if (!slugTouched) setValue("slug", slugify(name ?? ""));
   }, [name, slugTouched, setValue]);
 
-  // Warn before leaving with unsaved changes.
-  useEffect(() => {
-    if (!isDirty) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [isDirty]);
+  useBeforeUnload(isDirty);
 
   const onInvalid = () => toast.error(t("fixErrors"));
 
@@ -227,12 +222,20 @@ export function ProductForm({ product }: { product?: ProductDetailView }) {
           </div>
           <div className="flex items-center gap-2">
             {product ? (
-              <Button type="button" variant="ghost" size="sm" asChild>
-                <Link href={`/product/${product.id}`} target="_blank">
-                  <ExternalLink className="h-4 w-4" />
-                  {t("viewInStore")}
-                </Link>
-              </Button>
+              <>
+                <Button type="button" variant="ghost" size="sm" asChild>
+                  <Link href={`/admin/products/${product.id}/translations`}>
+                    <Languages className="h-4 w-4" />
+                    {t("translations")}
+                  </Link>
+                </Button>
+                <Button type="button" variant="ghost" size="sm" asChild>
+                  <Link href={`/product/${product.id}`} target="_blank">
+                    <ExternalLink className="h-4 w-4" />
+                    {t("viewInStore")}
+                  </Link>
+                </Button>
+              </>
             ) : null}
             <Button type="button" variant="outline" asChild>
               <Link href="/admin/products">{t("cancel")}</Link>

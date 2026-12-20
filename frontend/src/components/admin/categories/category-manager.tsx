@@ -5,7 +5,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Languages, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   useAdminCategories,
@@ -15,6 +15,7 @@ import {
 import { toastApiError } from "@/lib/api/api-error";
 import { flattenCategoryTree } from "@/lib/category-tree";
 import type { AdminCategory } from "@/types/api.type";
+import { CategoryTranslationDialog } from "@/components/admin/i18n/category-translation-dialog";
 import { slugify } from "@/components/admin/products/product-form-model";
 import { describedBy, FormRow } from "@/components/admin/products/form-bits";
 import { Badge } from "@/components/ui/badge";
@@ -250,6 +251,7 @@ export function CategoryManager() {
   // undefined: dialog closed; null: creating.
   const [editing, setEditing] = useState<AdminCategory | null | undefined>(undefined);
   const [toDelete, setToDelete] = useState<AdminCategory | null>(null);
+  const [translating, setTranslating] = useState<AdminCategory | null>(null);
 
   const rows = flattenCategoryTree(categories);
 
@@ -313,6 +315,14 @@ export function CategoryManager() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  onClick={() => setTranslating(category)}
+                  aria-label={t("translateNamed", { name: category.name })}
+                >
+                  <Languages className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setEditing(category)}
                   aria-label={t("editNamed", { name: category.name })}
                 >
@@ -339,6 +349,16 @@ export function CategoryManager() {
             category={editing}
             categories={categories}
             onClose={() => setEditing(undefined)}
+          />
+        ) : null}
+      </Dialog>
+
+      <Dialog open={translating !== null} onOpenChange={(open) => !open && setTranslating(null)}>
+        {translating ? (
+          <CategoryTranslationDialog
+            key={translating.id}
+            category={translating}
+            onClose={() => setTranslating(null)}
           />
         ) : null}
       </Dialog>
