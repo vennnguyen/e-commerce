@@ -24,6 +24,7 @@
     "migration:run:prod": "node ./node_modules/typeorm/cli.js migration:run -d dist/config/database/data-source.js",
     "migration:revert": "pnpm typeorm migration:revert -d src/config/database/data-source.ts",
     "seed:demo": "ts-node -r tsconfig-paths/register --transpile-only src/seeds/demo-catalog.seed.ts",
+    "seed:translations": "ts-node -r tsconfig-paths/register --transpile-only src/seeds/demo-translations.seed.ts",
     "migration:show": "pnpm typeorm migration:show -d src/config/database/data-source.ts"
   },
   "dependencies": {
