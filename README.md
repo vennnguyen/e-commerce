@@ -21,16 +21,16 @@ Có hai cách chạy:
 
 - Node.js 22
 - pnpm 11: `npm install -g pnpm@11.20.0`
-- Docker Desktop (để chạy PostgreSQL và Redis)
+- Docker Desktop (để chạy PostgreSQL, Redis và Elasticsearch)
 
-### Bước 1: bật PostgreSQL và Redis
+### Bước 1: bật PostgreSQL, Redis và Elasticsearch
 
 ```bash
 cd backend
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-PostgreSQL mở ở cổng **5433** và Redis ở cổng **36379**, để không trùng với bản đã cài sẵn trên máy.
+PostgreSQL mở ở cổng **5433** và Redis ở cổng **36379**, để không trùng với bản đã cài sẵn trên máy. Elasticsearch ở cổng 9200 và cần khoảng 1 GB bộ nhớ; máy yếu có thể bỏ qua bằng cách thêm `postgres redis` vào cuối lệnh trên.
 
 ### Bước 2: tạo file cấu hình
 
@@ -59,6 +59,7 @@ Các phần sau có thể bỏ trống, hệ thống vẫn chạy:
 | Ảnh sản phẩm | `SUPABASE_*` (backend) | Tải ảnh lên báo lỗi 503 |
 | Chuyển khoản | `PAYOS_*` (backend) | Chỉ thanh toán được COD |
 | Redis | `REDIS_*` (backend) | Đọc thẳng từ PostgreSQL |
+| Elasticsearch | `ELASTICSEARCH_*` (backend) | Tìm kiếm bằng PostgreSQL: phải gõ đúng dấu và đúng chính tả |
 
 ### Bước 3: chạy backend
 
@@ -103,12 +104,13 @@ Nếu có file dữ liệu mẫu trong `backend/seed-data/` (không đưa lên G
 ```bash
 cd backend
 pnpm seed:demo seed-data/demo-catalog.json seed-data/images   # nạp, chạy lại không bị trùng
+pnpm seed:translations                                        # thêm tên tiếng Anh cho danh mục, màu sắc, phiên bản
 pnpm seed:demo --purge                                        # xóa toàn bộ sản phẩm mẫu
 ```
 
 ## Cách 2: chạy cả hệ thống bằng Docker
 
-Chỉ cần Docker, không cần Node.js hay pnpm. Docker dựng PostgreSQL, Redis, backend, frontend và nginx; chỉ nginx mở cổng ra ngoài. Cơ sở dữ liệu ở đây tách riêng với Cách 1.
+Chỉ cần Docker, không cần Node.js hay pnpm. Docker dựng PostgreSQL, Redis, Elasticsearch, backend, frontend và nginx; chỉ nginx mở cổng ra ngoài. Cơ sở dữ liệu ở đây tách riêng với Cách 1.
 
 ### Bước 1: tạo file cấu hình
 
@@ -117,6 +119,8 @@ cp .env.example .env
 ```
 
 Điền `APP_URL`, `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `INTERNAL_API_SECRET` và ba biến `SMTP_*`. Thiếu biến bắt buộc nào, Docker sẽ báo tên biến đó.
+
+Elasticsearch cần khoảng 1,3 GB bộ nhớ. Máy chủ nhỏ thì để trống `COMPOSE_PROFILES` và `ELASTICSEARCH_NODE`; tìm kiếm khi đó dùng PostgreSQL.
 
 Cổng 80 đang bận thì đặt ví dụ `HTTP_PORT=8088` **và** `APP_URL=http://localhost:8088`.
 
@@ -200,7 +204,8 @@ pnpm migration:run
 | Không nhận được email xác minh | Kiểm tra `SMTP_PASS` là App Password, và `INTERNAL_API_SECRET` giống nhau ở hai file |
 | Đã đăng nhập mà API báo 401 | `DB_*` ở hai file phải trỏ cùng một cơ sở dữ liệu |
 | Trang chủ trống hoặc lỗi tải sản phẩm | Backend chưa chạy, hoặc `NEXT_PUBLIC_API_URL` sai |
-| Sửa dữ liệu bằng SQL mà trang chưa đổi | Dữ liệu còn trong bộ nhớ đệm tới 5 phút |
+| Sửa dữ liệu bằng SQL mà trang chưa đổi | Dữ liệu còn trong bộ nhớ đệm tới 5 phút, và trong chỉ mục tìm kiếm tới 10 phút |
+| Tìm không dấu hoặc gõ sai chính tả mà không ra | Elasticsearch chưa chạy. Log backend phải có `elasticsearch.synced` |
 
 ## Nguồn sử dụng lại
 

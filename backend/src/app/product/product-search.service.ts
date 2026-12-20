@@ -309,6 +309,31 @@ export class ProductSearchService {
     return this.paginate(queryBuilder, page, limit, locale);
   }
 
+  /**
+   * The products with these ids, in the same order. Ids that are gone or (with
+   * `isActive`) hidden or shown by now are left out: the search index that
+   * gave them can be a moment behind.
+   */
+  async findByIds(
+    ids: string[],
+    isActive: boolean,
+    localeCode?: string,
+  ): Promise<ProductSearchBody[]> {
+    if (!ids.length) return [];
+    const rows = await this.baseQuery()
+      .where('product.id IN (:...ids)', { ids })
+      .andWhere('product.isActive = :isActive', { isActive })
+      .getMany();
+    const byId = new Map(
+      this.transformToSearchBody(rows).map((product) => [product.id, product]),
+    );
+    const products = ids.flatMap((id) => byId.get(id) ?? []);
+    const locale = await this.locales.resolve(localeCode);
+    return locale
+      ? this.translations.localizeProductList(products, locale)
+      : products;
+  }
+
   async suggest(
     query: string,
     size = 5,

@@ -13,6 +13,7 @@ flowchart LR
   F -->|better-auth ghi phiên| P[(PostgreSQL)]
   A --> P
   A --> R[(Redis)]
+  A --> E[(Elasticsearch)]
   A --> S[Supabase Storage]
   A <-->|tạo link, webhook| Y[payOS]
   A --> M[Gmail SMTP]
@@ -32,6 +33,7 @@ flowchart LR
 | PostgreSQL 16 | Cơ sở dữ liệu chính |
 | TypeORM 1 | Entity, truy vấn, transaction, migration |
 | Redis 7 (ioredis) | Bộ nhớ đệm danh mục/sản phẩm, đếm giới hạn tần suất |
+| Elasticsearch 9 | Tìm kiếm sản phẩm và gợi ý khi gõ |
 | class-validator, class-transformer | Kiểm tra dữ liệu đầu vào theo DTO |
 | Zod | Kiểm tra biến môi trường khi khởi động |
 | Swagger (OpenAPI) | Tài liệu API tại `/docs` |
@@ -81,6 +83,15 @@ flowchart LR
 - **Chống bán quá số lượng:** trừ kho bằng câu `UPDATE` có điều kiện `stock >= số lượng` trong transaction. Hai người cùng mua món cuối thì chỉ một người thành công.
 - Cập nhật sản phẩm ghép bản ghi theo khóa tự nhiên (mã SKU, tên tùy chọn) để giữ nguyên id, nhờ đó giỏ hàng, đơn hàng và bản dịch không bị mất liên kết.
 - Xóa mềm cho dữ liệu cần giữ lịch sử.
+
+### Tìm kiếm
+
+- Tìm không cần dấu ("dien thoai"), gõ dở ("sams"), gõ dính ("iphone15") hoặc sai chính tả nhẹ ("samsng") đều ra kết quả. Từ khóa tiếng Anh tìm được cả sản phẩm tên tiếng Việt.
+- Ba mức so khớp, từ chặt đến lỏng: tên, danh mục, màu sắc, thương hiệu; rồi thông số; cuối cùng mới đến sai chính tả. Hệ thống dùng mức đầu tiên có kết quả, nên kết quả lỏng không lẫn vào kết quả đúng.
+- **Elasticsearch chỉ quyết định sản phẩm nào khớp và thứ tự.** Giá, tồn kho và nội dung hiển thị vẫn đọc từ PostgreSQL nên luôn đúng.
+- **Đồng bộ theo phần khác biệt:** sau mỗi lần dữ liệu đổi, backend so mã băm của từng sản phẩm với chỉ mục và chỉ gửi phần đã đổi. Việc này cũng chạy định kỳ 10 phút, nên chỉ mục tự sửa được khi thiếu hoặc mất dữ liệu.
+- Elasticsearch ngừng thì tìm kiếm tự chuyển sang PostgreSQL, và tự quay lại sau khi đồng bộ xong.
+- Ô tìm kiếm gợi ý sản phẩm khi gõ, dùng được bằng bàn phím và trình đọc màn hình.
 
 ### Giỏ hàng, mã giảm giá, đơn hàng
 
@@ -149,7 +160,6 @@ flowchart LR
 
 | Hạng mục | Ghi chú |
 | --- | --- |
-| Elasticsearch | Tìm kiếm hiện dùng PostgreSQL |
 | Sentry, Axiom | Chưa theo dõi lỗi và log tập trung |
 | Triển khai tự động (CD) | CI có sẵn; đưa lên máy chủ còn làm tay |
 | Kiểm thử tự động cho frontend | Hiện chỉ có lint và kiểm tra kiểu |

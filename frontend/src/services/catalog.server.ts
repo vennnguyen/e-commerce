@@ -30,7 +30,9 @@ export const catalogServer = {
     query: ProductSearchQuery,
     locale?: Locale | null,
   ): Promise<ProductResponse> {
-    return serverApiGet<ProductResponse>("/product/search", {
+    // Free text goes to Elasticsearch (Postgres answers while it is away).
+    const path = query.query ? "/elk-product/search" : "/product/search";
+    return serverApiGet<ProductResponse>(path, {
       params: { ...query, isActive: true },
       locale,
       skipAuth: true,

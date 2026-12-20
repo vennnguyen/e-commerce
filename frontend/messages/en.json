@@ -18,7 +18,12 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "mainNav": "Main navigation",
-    "myOrders": "My orders"
+    "myOrders": "My orders",
+    "openSearch": "Open search",
+    "clearSearch": "Clear search",
+    "suggestions": "Suggested products",
+    "seeAllResults": "See all results for “{query}”",
+    "noSuggestions": "No matching products"
   },
   "common": {
     "cart": "Cart",

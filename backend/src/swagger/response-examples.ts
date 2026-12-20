@@ -230,6 +230,15 @@ export const ResEx = {
       { name: 'iPhone 15', slug: 'iphone-15' },
       { name: 'iPhone 15 Pro', slug: 'iphone-15-pro' },
     ],
+    elkSuggest: [
+      {
+        id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+        name: 'iPhone 15',
+        slug: 'iphone-15',
+        price: 25990000,
+        imageUrl: 'https://cdn.example.com/p/1.jpg',
+      },
+    ],
     list: {
       products: [
         {

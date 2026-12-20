@@ -128,6 +128,15 @@ export interface ResetPasswordResponse {
   message?: string;
 }
 
+/** One row of GET /elk-product/suggest. */
+export interface ProductSuggestion {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  imageUrl: string | null;
+}
+
 /** Query for GET /product/search, which also serves catalog listing (leave `query` empty). */
 export interface ProductSearchQuery {
   query?: string;

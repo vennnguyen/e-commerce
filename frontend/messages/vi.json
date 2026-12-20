@@ -18,7 +18,12 @@
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
     "mainNav": "Điều hướng chính",
-    "myOrders": "Đơn hàng của tôi"
+    "myOrders": "Đơn hàng của tôi",
+    "openSearch": "Mở ô tìm kiếm",
+    "clearSearch": "Xóa nội dung tìm kiếm",
+    "suggestions": "Sản phẩm gợi ý",
+    "seeAllResults": "Xem tất cả kết quả cho “{query}”",
+    "noSuggestions": "Không tìm thấy sản phẩm phù hợp"
   },
   "common": {
     "cart": "Giỏ hàng",
