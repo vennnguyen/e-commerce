@@ -69,7 +69,7 @@ export function Header({ languages }: { languages: Language[] }) {
 
           <div className="flex items-center justify-end gap-3 lg:flex-1">
             <div className="hidden lg:block">
-              <SearchBar shopUrl="" />
+              <SearchBar />
             </div>
             <div className="hidden sm:block">
               <FavoritesButton
@@ -124,7 +124,6 @@ export function Header({ languages }: { languages: Language[] }) {
           onSignOut={() => signOut()}
           shopCatalogHref="/product/catalog"
           signInHref="/auth/signin"
-          shopUrl=""
           languages={languages}
         />
       </div>
