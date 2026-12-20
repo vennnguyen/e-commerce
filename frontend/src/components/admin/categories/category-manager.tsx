@@ -12,6 +12,7 @@ import {
   useDeleteCategory,
   useSaveCategory,
 } from "@/hooks/use-admin-catalog";
+import { useHasTranslations } from "@/hooks/use-i18n";
 import { toastApiError } from "@/lib/api/api-error";
 import { flattenCategoryTree } from "@/lib/category-tree";
 import type { AdminCategory } from "@/types/api.type";
@@ -248,6 +249,7 @@ export function CategoryManager() {
   const tc = useTranslations("admin.common");
   const { data: categories = [], isLoading, isError, refetch } = useAdminCategories();
   const remove = useDeleteCategory();
+  const hasTranslations = useHasTranslations();
   // undefined: dialog closed; null: creating.
   const [editing, setEditing] = useState<AdminCategory | null | undefined>(undefined);
   const [toDelete, setToDelete] = useState<AdminCategory | null>(null);
@@ -312,14 +314,16 @@ export function CategoryManager() {
                 <span className="hidden text-xs text-muted-foreground sm:inline">
                   {t("orderLabel", { order: category.displayOrder })}
                 </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setTranslating(category)}
-                  aria-label={t("translateNamed", { name: category.name })}
-                >
-                  <Languages className="h-4 w-4" />
-                </Button>
+                {hasTranslations ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setTranslating(category)}
+                    aria-label={t("translateNamed", { name: category.name })}
+                  >
+                    <Languages className="h-4 w-4" />
+                  </Button>
+                ) : null}
                 <Button
                   variant="ghost"
                   size="icon"

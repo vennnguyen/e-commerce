@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
@@ -25,10 +24,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, locale] = await Promise.all([
-    getTranslations("layout"),
-    getLocale(),
-  ]);
+  const t = await getTranslations("layout");
   return {
     // Relative canonical/OG URLs resolve against the storefront origin.
     metadataBase: siteUrl(),
@@ -38,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       siteName: SITE_NAME,
       type: "website",
-      locale: locale === "en" ? "en_US" : "vi_VN",
+      locale: "vi_VN",
       images: [DEFAULT_OG_IMAGE],
     },
     twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE.url] },
@@ -85,9 +81,9 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable}`}
     >
       <body className="font-sans antialiased">
-        <Suspense fallback={null}>
-          <RootLayoutIntl>{children}</RootLayoutIntl>
-        </Suspense>
+        {/* No Suspense around this: it would start every response as a 200,
+            so a missing product could no longer answer 404. */}
+        <RootLayoutIntl>{children}</RootLayoutIntl>
       </body>
     </html>
   );

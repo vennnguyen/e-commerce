@@ -51,7 +51,6 @@ pnpm test -- -t "should be defined"                         # single test by nam
 pnpm migration:generate src/migrations/<Name>   # diff entities -> new migration
 pnpm migration:run | migration:revert | migration:show
 pnpm seed:demo seed-data/demo-catalog.json seed-data/images   # demo catalog (DEMO- SKUs), idempotent
-pnpm seed:translations                                        # English names for categories, options and values from a word list; fills gaps only
 pnpm seed:demo --purge                                        # hard-delete every DEMO- product and its image files
 ```
 `seed:demo` goes through the real services (no HTTP, no admin session). Images are `<SKU>-<n>.jpg|png|webp` files (1 is primary); a rerun attaches images to demo products that still have none. `backend/seed-data/` is gitignored: the catalog facts come from a retailer and must not be committed or shipped.
@@ -62,8 +61,11 @@ Frontend (`cd frontend`):
 pnpm dev      # loads .env.dev via dotenv-cli
 pnpm build
 pnpm lint
+pnpm test:e2e                                    # browser tests (Playwright, installed Chrome), about 3 min
+E2E_SKIP_BUILD=1 pnpm test:e2e                   # reuse the last builds (only test files changed)
+pnpm exec playwright test access -g "mạng chậm"  # rerun some tests on the database of the last run
 ```
-The frontend has no tests.
+The browser tests in `frontend/e2e` are the frontend's only tests. `prepare.mjs` drops and recreates the `ecommerce_e2e` database on the dev Postgres, seeds `catalog.json` (made-up products) through `seed:demo`, and builds both apps; Playwright then starts them on 8090 and 3090. Every setting is in `env.mjs`, which blanks payOS, Supabase, Redis and Elasticsearch and gives SMTP a fake login (nothing can be sent): give a new optional service an empty value there too. Accounts are inserted with SQL (`createUser`), never through sign-up, which would send an email. Tests run in parallel on one database: give a test its own product when it checks exact stock.
 
 Production stack (repo root; needs a root `.env`, see `.env.example`):
 ```bash
@@ -72,7 +74,7 @@ docker compose -f docker-compose.yml -f docker-compose.https.yml up -d      # HT
 ```
 Only nginx is published: `/api/v1` goes to the backend (`/api/v1/internal` answers 404), everything else to the frontend. A one-shot `migrate` service runs the compiled migrations (`migration:run:prod`) before the backend starts. `NEXT_PUBLIC_*` values are fixed at image build time, so server code that needs the backend reads `API_INTERNAL_URL` first (`getPublicApiRoot`). `output: "standalone"` is on only with `NEXT_OUTPUT=standalone`, because `next start` does not support it. When you add an env var, also add it to `docker-compose.yml` and the root `.env.example`.
 
-CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every PR. The backend job runs `eslint` without `--fix`, then build and test; the frontend job runs lint and `next build`, which includes the TypeScript check. Both jobs use Node 22, pnpm 11.20.0 and `pnpm install --frozen-lockfile`, so commit the lockfile whenever dependencies change. The components in `frontend/src/components/ui` are Radix-based shadcn components, even though `components.json` says `base-nova`. Use `asChild` there, not Base UI's `render` prop.
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every PR. The backend job runs `eslint` without `--fix`, then build and test; the frontend job runs lint and `next build`, which includes the TypeScript check; the `e2e` job runs the browser tests against a Postgres service and uploads the report when it fails. All jobs use Node 22, pnpm 11.20.0 and `pnpm install --frozen-lockfile`, so commit the lockfile whenever dependencies change. The components in `frontend/src/components/ui` are Radix-based shadcn components, even though `components.json` says `base-nova`. Use `asChild` there, not Base UI's `render` prop.
 
 ## Environment
 
@@ -121,8 +123,9 @@ This is the main thing to understand before changing anything user- or session-r
 
 ## Frontend conventions
 
+- **Suspense.** The root layout has none on purpose: a boundary there starts every response as 200, and `notFound()` can no longer answer 404. A component that calls `useSearchParams` on a page that does not read `searchParams` needs its own boundary (see `/account`, `/auth/signin`), or `next build` fails.
 - **Server components by default.** Keep pages and layouts as server components, and fetch their data there with `server-api.ts`. Put `"use client"` only on the smallest interactive leaf (a button, a form, a dropdown) and pass it data as props, rather than marking a whole page or section as a client component. This keeps the client JS bundle small, which is a stated project goal.
-- **i18n.** i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/{vi,en}.json`. Add every new UI string to both files. Admins can replace any of these texts per language (`/admin/locales/[code]`, stored in `locale_config`); `src/i18n/request.ts` lays them over the file, and only over keys the file has. The list of languages comes from the backend (`i18nServer.locales()`): a hidden one falls back to `vi`, and one without a message file shows the English texts.
+- **i18n.** The store is in Vietnamese only (English was removed on the owner's request, 2026-12-20: do not add it back, and write UI strings in Vietnamese); the multi-language machinery stays, and its switcher and translate buttons hide while there is one language. i18n uses next-intl **without locale routing**. The locale comes from the `NEXT_LOCALE` cookie (default `vi`), and messages are in `frontend/messages/vi.json`. Add every new UI string there. Admins can replace any of these texts per language (`/admin/locales/[code]`, stored in `locale_config`); `src/i18n/request.ts` lays them over the file, and only over keys the file has. The list of languages comes from the backend (`i18nServer.locales()`): a hidden one falls back to `vi`, and one without a message file shows the Vietnamese texts.
 - **Imports and components.** The `@/` alias maps to `frontend/src`. The shadcn/ui primitives in `src/components/ui` are generated (see `components.json`); feature components sit next to them by domain (`auth/`, `header/`).
 - **Data and forms.** Data fetching uses TanStack Query (`src/provider/query-provider.tsx`, `src/lib/query-client.ts`), and forms use react-hook-form + zod. Use `useWatch`, not `watch()`, which the React Compiler lint rejects.
 - **Storefront routes.** These are public, server-rendered catalog pages:
@@ -143,7 +146,7 @@ This is the main thing to understand before changing anything user- or session-r
   - `serverApiGet` adds `?locale=` unless you pass `locale: null`. Pass `null` for endpoints whose query DTO rejects unknown params (e.g. `/dashboard/*`), and on prerendered routes such as the sitemap, because reading the cookie makes them dynamic.
   - It throws `ApiHttpError` with a `status`.
 - **Sessions and redirects.**
-  - Guests get their anonymous session on demand, through `useRequireSession()` before the first cart write, not on page view.
+  - Guests get their anonymous session on demand, through `useRequireSession()` before the first cart write, not on page view. `signIn.anonymous()` replaces whatever session the browser has, so never call it on the cached session alone: the hook asks `/auth/me` first, and `authSessionQuery` throws on 429/5xx instead of reporting "signed out".
   - Pages that need an account send guests to `/auth/signin?redirect=…`. The sign-in form follows `redirect` only for same-site paths (`safeRedirectPath`).
 - **Search.** `SearchBox` (desktop dropdown and phone menu) is a combobox over `/elk-product/suggest`; `catalogServer.search` sends free text to `/elk-product/search` and plain listings to `/product/search`. The admin product list stays on Postgres, which shows a write at once.
 - **Reviews and favorites.** The product page renders the first page of reviews on the server (cached, also in the JSON-LD) and passes it to the client `ProductReviews`, which refetches only for signed-in users. `FavoriteButton` is a `<button>`, so place it beside a card's `<Link>`, never inside. User-specific query keys (`["favorites", userId, …]`) include the user id.

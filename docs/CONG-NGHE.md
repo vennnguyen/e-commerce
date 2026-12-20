@@ -66,6 +66,7 @@ flowchart LR
 | Google OAuth | Đăng nhập Google |
 | Docker, Docker Compose | Môi trường phát triển và bản chạy thật |
 | nginx | Cổng vào duy nhất, HTTPS, nén |
+| Playwright | Mở Chrome thật, kiểm thử trọn luồng mua hàng và quản trị đơn |
 | GitHub Actions | Tự động lint, build, test cho mỗi pull request |
 
 ## 3. Kỹ thuật theo từng phần
@@ -86,7 +87,7 @@ flowchart LR
 
 ### Tìm kiếm
 
-- Tìm không cần dấu ("dien thoai"), gõ dở ("sams"), gõ dính ("iphone15") hoặc sai chính tả nhẹ ("samsng") đều ra kết quả. Từ khóa tiếng Anh tìm được cả sản phẩm tên tiếng Việt.
+- Tìm không cần dấu ("dien thoai"), gõ dở ("sams"), gõ dính ("iphone15") hoặc sai chính tả nhẹ ("samsng") đều ra kết quả.
 - Ba mức so khớp, từ chặt đến lỏng: tên, danh mục, màu sắc, thương hiệu; rồi thông số; cuối cùng mới đến sai chính tả. Hệ thống dùng mức đầu tiên có kết quả, nên kết quả lỏng không lẫn vào kết quả đúng.
 - **Elasticsearch chỉ quyết định sản phẩm nào khớp và thứ tự.** Giá, tồn kho và nội dung hiển thị vẫn đọc từ PostgreSQL nên luôn đúng.
 - **Đồng bộ theo phần khác biệt:** sau mỗi lần dữ liệu đổi, backend so mã băm của từng sản phẩm với chỉ mục và chỉ gửi phần đã đổi. Việc này cũng chạy định kỳ 10 phút, nên chỉ mục tự sửa được khi thiếu hoặc mất dữ liệu.
@@ -109,7 +110,9 @@ flowchart LR
 
 ### Đa ngôn ngữ
 
-- Văn bản giao diện nằm trong `messages/vi.json` và `messages/en.json`. Quản trị viên thay được từng câu ngay trên web; hệ thống kiểm tra biến và thẻ trong câu trước khi lưu.
+Cửa hàng hiện chỉ có tiếng Việt, nút đổi ngôn ngữ tự ẩn. Phần khung bên dưới vẫn có sẵn nếu sau này cần thêm ngôn ngữ.
+
+- Văn bản giao diện nằm trong `messages/vi.json`. Quản trị viên thay được từng câu ngay trên web; hệ thống kiểm tra biến và thẻ trong câu trước khi lưu.
 - Nội dung danh mục và sản phẩm dịch ở các bảng riêng, mỗi ngôn ngữ một dòng. Phần chưa dịch tự hiện tiếng Việt.
 - Thêm ngôn ngữ mới từ trang quản trị, không cần sửa mã.
 
@@ -162,5 +165,3 @@ flowchart LR
 | --- | --- |
 | Sentry, Axiom | Chưa theo dõi lỗi và log tập trung |
 | Triển khai tự động (CD) | CI có sẵn; đưa lên máy chủ còn làm tay |
-| Kiểm thử tự động cho frontend | Hiện chỉ có lint và kiểm tra kiểu |
-| Thông báo lỗi của API bằng tiếng Anh | Hiện luôn là tiếng Việt |

@@ -3,10 +3,9 @@ import { serverApiGet } from "@/lib/api/server-api";
 import { CACHE_SECONDS, CACHE_TAGS } from "@/lib/cache/tags";
 import type { MessageTree, SiteLocale, SiteLocales } from "@/types/api.type";
 
-/** The languages shipped in `messages/`, when the backend cannot be asked. */
+/** The language shipped in `messages/`, when the backend cannot be asked. */
 const BUILT_IN: SiteLocale[] = [
   { id: "vi", code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt", isDefault: true, displayOrder: 0 },
-  { id: "en", code: "en", name: "English", nativeName: "English", isDefault: false, displayOrder: 1 },
 ];
 
 // Every page waits for these two, so a slow backend must not hold them up.

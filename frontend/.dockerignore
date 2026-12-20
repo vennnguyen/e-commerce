@@ -8,3 +8,7 @@ out
 README.md
 AGENTS.md
 CLAUDE.md
+e2e
+playwright.config.ts
+test-results
+playwright-report
